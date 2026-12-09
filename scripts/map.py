@@ -1,35 +1,43 @@
 #!/usr/bin/env python3
 """
-map.py - map clusters of high open Class C HPD violations in Assembly District 86, by portfolio.
+map.py - map clusters of high open Class C HPD violations in NYC Assembly districts, by portfolio.
 
-Adapted from landlord_map.py. Instead of expanding one landlord's portfolios, it asks:
-"which portfolios have 3+ buildings, within a few blocks of each other, that are among the
-AD86 buildings with the most open Class C violations per unit and that meet a program test?"
+For each selected Assembly district (default: all 65) it asks: "which Watchline portfolios have 3+
+buildings, within a few blocks of each other, that are among the district's buildings with the most
+open Class C violations per unit and that meet a program test?" The output is one standalone
+MapLibre HTML page with a borough and district picker and a choice of violation cut.
 
-Pipeline
---------
-  1. Postgres: every AD86 building with 6+ residential units (point-in-polygon on the AD86 boundary),
-     with open Class C violations, violations per unit and its percentile rank, a "pre-1974 and mostly
-     rent stabilized" flag, and DOF exemptions that suggest an affordability program.
+Pipeline (run once per district)
+--------------------------------
+  1. Postgres: every building with 6+ residential units inside the district boundary (point-in-polygon),
+     with open Class C violations, violations per unit and its percentile rank within the district, a
+     "pre-1974 and mostly rent stabilized" flag, DOF exemptions, and open 7A cases.
   2. Keep buildings at or above each violation cut (default: top 10%, 25% and 50%) that pass the
      program test; the page lets you switch between cuts.
   3. Neo4j: each building's Watchline portfolioId (IN_WATCHLINE_PORTFOLIO) and covering Landlord nodes.
-  4. A cluster = 3+ buildings of one portfolio within --radius metres of one of them (default 400 m,
-     about five short Bronx blocks).
+  4. A cluster = 3+ buildings of one portfolio within --radius metres of one of them, the anchor
+     (default 400 m, about five short Bronx blocks).
   5. Neo4j: CONNECTED_BY_* edges between the cluster's Landlord nodes -> ownership evidence.
-  6. Postgres: HPD head officer / corporate owner. Write a standalone MapLibre HTML page.
+  6. Postgres: HPD head officer / corporate owner. Write a standalone HTML page, and optionally a JSON
+     snapshot of the clusters (--snapshot) for scripts/diff_snapshots.py.
 
-Program test ("explicit program" criteria that the data supports today)
-  - built before 1974 and more than half of units rent stabilized (rentstab_v2, 2024), or
-  - a DOF exemption in EXEMPT_CODES (Article XI, 420-c, Mitchell-Lama, NYCHA, UDAAP, HDFC).
-  - an open (PENDING) HPD 7A case (hpd_litigations), or
-  - on the HPD Alternative Enforcement Program list, or an Emergency Repair Program work order since 2024-12-09
-    (OMO + HWO charges, non-demolition), or in HPD's Affordable Housing Production by Building
-    (the last three come from data/programs/program_flags.json, built by scripts/build_programs.py).
+Program test (a building needs at least one)
+  - built before 1974 and more than half of units rent stabilized (rentstab_v2, 2024),
+  - a DOF exemption in EXEMPT_CODES (Article XI, 420-c, Mitchell-Lama, NYCHA, UDAAP, HDFC),
+  - an open (PENDING) HPD 7A case (hpd_litigations),
+  - on the HPD Alternative Enforcement Program list,
+  - an Emergency Repair Program work order since 2024-12-09 (OMO + HWO charges, non-demolition), or
+  - in HPD's Affordable Housing Production by Building.
+  The last three come from data/programs/program_flags.json, built by scripts/build_programs.py.
+
+Districts: boundaries come from --boundary (default data/boundary/all_ad.geojson, 65 districts) and
+names from --names; pick districts with --districts (e.g. 86 or 85,86,87). Fixture mode replays saved
+query results and covers AD86 only.
 
 Usage
 -----
-  python map.py                                  # live: needs NEO4J_* and POSTGRES_DSN
+  python map.py                                  # live, all districts: needs NEO4J_* and DATABASE_URL
+  python map.py --districts 86 --out output/ad86.html   # one district
   python map.py --cuts 0.90,0.75 --default-cut 0.90   # offer only the top 10% and 25% cuts
   python map.py --fixture ../data/fixtures/ad86_clusters.json --out output/ad86_clusters.html
 
@@ -810,7 +818,7 @@ map.on("load", ()=>{
     tip.setLngLat(e.lngLat).setHTML(
       `<b>${esc(p.address)}</b>${top}<br><span class="pp">BBL ${esc(p.bbl)}</span>`+
       `<div class="mrow">${esc(p.units)} res units · built ${esc(yr)}</div>`+
-      `<div class="mrow"><b>${esc(p.openc)}</b> open Class C (${esc(p.pu)} per unit, percentile ${esc(p.pctile)} of AD86 buildings with 6+ units)</div>`+
+      `<div class="mrow"><b>${esc(p.openc)}</b> open Class C (${esc(p.pu)} per unit, percentile ${esc(p.pctile)} among this district's buildings with 6+ units)</div>`+
       `<div class="mrow">${esc(p.recent)} of them inspected since ${esc(RECENT_SINCE)}</div>`+
       `<div class="mrow">Program basis: ${esc(p.basis)||"?"}</div>`+
       `<div class="mrow">HPD head officer: ${esc(p.officer)||"?"}<br>HPD corporate owner: ${esc(p.owner)||"?"}</div>`+
@@ -955,7 +963,7 @@ def main(argv=None):
     ap.add_argument("--min-units", dest="min_units", type=int, default=6, help="minimum residential units (default 6)")
     ap.add_argument("--recent-since", dest="recent_since", default="2024-12-01",
                     help="count violations inspected on/after this date as recent (default 2024-12-01)")
-    ap.add_argument("--out", default=str(ROOT / "output" / "ad86_clusters.html"))
+    ap.add_argument("--out", default=str(ROOT / "output" / "ad_clusters.html"))
     ap.add_argument("--title")
     ap.add_argument("--as-of", dest="as_of", help="date text for the footer (default: today)")
     ap.add_argument("--env-file", dest="env_file", help="path to the .env file (default: search from the current directory up, then the project root)")
