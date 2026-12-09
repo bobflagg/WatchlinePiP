@@ -4,6 +4,8 @@ A map of high-violation multi-family landlord portfolio clusters for each NYC As
 
 **Live map: https://bobflagg.github.io/WatchlinePiP/** (served from `docs/index.html`; it can take a few seconds to load).
 
+**How clusters are built:** [interactive explainer](https://claude.ai/artifact/4m69HUX4hGcJsxqPwwL242) (a private artifact: it opens only for people it has been shared with; the spec and built page are in `docs-src/`).
+
 ## What it shows
 A building is flagged when it is in the top 10 / 25 / 50% of its Assembly district for open HPD
 Class C violations per unit (buildings with 6+ units) **and** meets a program test. A cluster is
