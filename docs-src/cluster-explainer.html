@@ -1,0 +1,410 @@
+<title>Cluster building process</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;1,400&display=swap">
+<style>
+/* Layout: a two-pane study. An SVG map of the algorithm on the left, a sticky drill-down panel on the right. */
+:root{
+  --ground:#F3F5F2;--surface:#FFFFFF;--ink:#18211E;--muted:#56645F;--rule:#D5DCD8;
+  --det:#1F6F63;--det-fill:#E3F1ED;--ml:#5B4BA8;--ml-fill:#ECE9FA;
+  --rem:#A9432B;--rem-fill:#F8E7E1;--io-fill:#EEF1EF;--io:#7A8883;
+  --warn-fill:#FBF3E4;--warn:#8A5A12;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --cond:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  color-scheme:dark;--ground:#111614;--surface:#18201D;--ink:#E4EBE8;--muted:#9AA9A3;--rule:#2C3733;
+  --det:#62C3B1;--det-fill:#16302B;--ml:#A99EEC;--ml-fill:#25213F;
+  --rem:#E88C70;--rem-fill:#3A211A;--io-fill:#1E2724;--io:#7F8F89;--warn-fill:#2E2515;--warn:#E3B566;}}
+:root[data-theme="dark"]{
+  color-scheme:dark;--ground:#111614;--surface:#18201D;--ink:#E4EBE8;--muted:#9AA9A3;--rule:#2C3733;
+  --det:#62C3B1;--det-fill:#16302B;--ml:#A99EEC;--ml-fill:#25213F;
+  --rem:#E88C70;--rem-fill:#3A211A;--io-fill:#1E2724;--io:#7F8F89;--warn-fill:#2E2515;--warn:#E3B566;}
+body{background:var(--ground);color:var(--ink);font:15px/1.6 var(--sans);padding-inline:20px;padding-block:28px 48px}
+.wrap{max-width:1300px;margin:0 auto;display:grid;gap:24px}
+header{display:grid;gap:6px;max-width:76ch}
+.eyebrow{font:500 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font:600 clamp(26px,4vw,36px)/1.15 var(--cond);margin:0;text-wrap:balance;letter-spacing:-.01em}
+header p{margin:0;color:var(--muted)}
+.bar{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;border-block:1px solid var(--rule);padding-block:10px}
+.tabs{display:flex;gap:4px;background:var(--io-fill);padding:3px;border-radius:8px}
+.tabs button{font:500 13px/1 var(--sans);color:var(--muted);background:none;border:0;padding:9px 14px;border-radius:6px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 0 0 1px var(--rule)}
+.legend{display:flex;flex-wrap:wrap;gap:10px 14px;font:12px/1 var(--mono);color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:12px;height:12px;border-radius:3px;border:1px solid}
+.main{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,0.86fr);gap:32px;align-items:start}
+@media (max-width:900px){.main{grid-template-columns:1fr}}
+.diagram{overflow-x:auto}
+.diagram svg{width:100%;max-width:820px;height:auto;display:block;margin:0 auto}
+.hint{font:12px/1.4 var(--mono);color:var(--muted);text-align:center;margin:10px 0 0}
+svg text{font-family:var(--sans)}
+.nt{font:600 14px var(--cond)}
+.ns{font-size:11.5px}
+.n{cursor:pointer;outline:none}
+.n rect{stroke-width:1;transition:stroke-width .12s}
+.n:hover rect{stroke-width:2}
+.n:focus-visible rect{stroke-width:2.5;stroke-dasharray:4 3}
+.n.sel rect{stroke-width:3}
+.det rect{fill:var(--det-fill);stroke:var(--det)} .det text{fill:var(--ink)} .det .ns{fill:var(--det)}
+.ml rect{fill:var(--ml-fill);stroke:var(--ml)} .ml text{fill:var(--ink)} .ml .ns{fill:var(--ml)}
+.io rect{fill:var(--io-fill);stroke:var(--io)} .io text{fill:var(--ink)} .io .ns{fill:var(--muted)}
+.rem rect{fill:var(--rem-fill);stroke:var(--rem)} .rem text{fill:var(--ink)} .rem .ns{fill:var(--rem)}
+.warn rect{fill:var(--warn-fill);stroke:var(--warn)} .warn text{fill:var(--ink)} .warn .ns{fill:var(--warn)}
+.wire{stroke:var(--io);stroke-width:1.3;fill:none}
+.wire-d{stroke:var(--io);stroke-width:1.3;fill:none;stroke-dasharray:5 4}
+.lbl{font:11px var(--mono);fill:var(--muted)}
+.panel{background:var(--surface);border:1px solid var(--rule);border-radius:12px;padding:22px 24px;display:grid;gap:16px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px);max-height:calc(100vh - 32px);overflow-y:auto}
+@media (max-width:900px){.panel{position:static;max-height:none}}
+.kind{display:inline-flex;align-items:center;gap:6px;font:500 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:5px 8px;border-radius:4px;justify-self:start}
+.kind.det{background:var(--det-fill);color:var(--det)} .kind.ml{background:var(--ml-fill);color:var(--ml)}
+.kind.io{background:var(--io-fill);color:var(--muted)} .kind.rem{background:var(--rem-fill);color:var(--rem)}
+.kind.warn{background:var(--warn-fill);color:var(--warn)}
+.panel h2{font:600 24px/1.2 var(--cond);margin:0;text-wrap:balance}
+.panel .lede{margin:0;font-size:16px}
+.panel h3{font:500 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+.panel ul{margin:0;padding-left:18px;display:grid;gap:6px}
+.panel p{margin:0}
+dl.nums{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0;font-variant-numeric:tabular-nums}
+dl.nums dt{font:500 14px var(--mono);white-space:nowrap}
+dl.nums dd{margin:0;color:var(--muted)}
+.ship{background:var(--det-fill);border-radius:8px;padding:14px 16px}
+.ship h3{color:var(--det)}
+.fragile{background:var(--warn-fill);border-radius:8px;padding:14px 16px}
+.fragile h3{color:var(--warn)}
+.ref{font:12px var(--mono);color:var(--muted);overflow-wrap:anywhere}
+.nav{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--rule);padding-top:14px}
+.nav button{font:500 13px var(--sans);background:none;border:1px solid var(--rule);color:var(--ink);padding:8px 12px;border-radius:6px;cursor:pointer;text-align:left}
+.nav button:disabled{opacity:.4;cursor:default}
+.nav button:focus-visible,.tabs button:focus-visible,.pairs button:focus-visible,.ptabs button:focus-visible,.copy:focus-visible,.snip a:focus-visible{outline:2px solid var(--det);outline-offset:2px}
+code{font:12.5px var(--mono);background:var(--io-fill);padding:1px 4px;border-radius:3px}
+/* worked-example widgets */
+.pairs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.pairs button{font:500 12px/1 var(--mono);background:none;border:1px solid var(--rule);color:var(--ink);padding:7px 10px;border-radius:6px;cursor:pointer}
+.pairs button[aria-pressed="true"]{background:var(--ml-fill);border-color:var(--ml);color:var(--ml)}
+.wf-desc{margin:0 0 8px;color:var(--muted);font-size:13.5px}
+.wf{display:grid;font-variant-numeric:tabular-nums}
+.wf .row{display:grid;grid-template-columns:120px minmax(0,1fr) 46px;align-items:center;column-gap:8px;height:22px;font-size:12.5px}
+.wf .lab{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
+.wf .trk{position:relative;height:22px}
+.wf .trk i{position:absolute;top:4px;height:14px;border-radius:2px}
+.wf .trk .zero{top:0;bottom:0;height:auto;width:1px;background:var(--rule);border-radius:0}
+.wf .trk .thr{top:0;bottom:0;height:auto;width:0;border-left:1px dashed var(--muted);border-radius:0}
+.wf .pos{background:var(--det)} .wf .neg{background:var(--rem)}
+.wf .val{text-align:right;font-family:var(--mono);font-size:12px}
+.wf .tot .lab{color:var(--ink);font-weight:500}
+.wf .tot{border-top:1px solid var(--rule);margin-top:4px;height:26px}
+.wf-key{margin:8px 0 0;font:12px/1.4 var(--mono);color:var(--muted)}
+.chk{display:grid;border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+.crow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 54px;gap:4px 10px;align-items:center;padding:8px 10px;font-size:13px;border-top:1px solid var(--rule)}
+.crow:first-child{border-top:0}
+.crow .cl{color:var(--ink);min-width:0;overflow-wrap:anywhere}
+.crow .cv{font:12px var(--mono);color:var(--muted);text-align:right;overflow-wrap:anywhere}
+.crow .cs{font:500 11px/1 var(--mono);text-align:center;padding:4px 0;border-radius:4px}
+.cs.pass{background:var(--det-fill);color:var(--det)} .cs.fail{background:var(--rem-fill);color:var(--rem)} .cs.info{background:var(--io-fill);color:var(--muted)}
+.wf-key.vok{color:var(--det)} .wf-key.vno{color:var(--rem)}
+/* panel tabs and code */
+.ptabs{display:flex;gap:4px;background:var(--io-fill);padding:3px;border-radius:8px;justify-self:start}
+.ptabs button{font:500 12.5px/1 var(--sans);color:var(--muted);background:none;border:0;padding:8px 12px;border-radius:6px;cursor:pointer}
+.ptabs button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 0 0 1px var(--rule)}
+.codenote{margin:0;font:12px/1.5 var(--mono);color:var(--muted)}
+.snip{margin:0;display:grid;gap:6px;min-width:0}
+.snip figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;font-size:13.5px;line-height:1.45}
+.snip figcaption a{font:12px/1.5 var(--mono);color:var(--det);text-decoration:none;overflow-wrap:anywhere}
+.snip figcaption a:hover{text-decoration:underline}
+.acts{display:flex;align-items:center;gap:10px;min-width:0}
+.cbody{background:var(--io-fill);border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+.src{padding-block:10px;font:11.5px/1.55 var(--mono)}
+.ln{display:flex;min-width:0}
+.no{flex:none;box-sizing:content-box;width:2.6em;text-align:right;padding-right:9px;margin-right:11px;color:var(--io);border-right:1px solid var(--rule);user-select:none}
+.tx{flex:1;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;padding-left:min(calc((var(--i) + 4) * 1ch), 50%);text-indent:calc(-4 * 1ch);padding-right:12px}
+.nonum .no{display:none}
+.nonum .tx{padding-left:min(calc((var(--i) + 4) * 1ch + 12px), 50%)}
+@media (min-width:901px){.main.wide{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}}
+.copy{font:500 11px/1 var(--mono);background:var(--surface);color:var(--muted);border:1px solid var(--rule);border-radius:4px;padding:5px 8px;cursor:pointer;flex:none}
+.src .hljs-keyword,.src .hljs-literal,.src .hljs-built_in,.src .hljs-type{color:var(--ml)}
+.src .hljs-string,.src .hljs-regexp{color:var(--det)}
+.src .hljs-comment,.src .hljs-doctag{color:var(--muted);font-style:italic}
+.src .hljs-number,.src .hljs-title,.src .hljs-symbol,.src .hljs-attr{color:var(--warn)}
+.src .hljs-meta,.src .hljs-variable{color:var(--rem)}
+
+/* release-evidence tab */
+.ev-sec{display:grid;gap:8px}
+.ev-tables{margin:0;display:grid;grid-template-columns:minmax(0,14em) minmax(0,1fr);gap:6px 14px}
+@media (max-width:600px){.ev-tables{grid-template-columns:minmax(0,1fr);gap:0}.ev-tables dd{margin-bottom:8px}}
+.ev-tables dt{font:500 12.5px/1.5 var(--mono);color:var(--det);overflow-wrap:anywhere}
+.ev-tables dd{margin:0;color:var(--ink);font-size:14px;min-width:0}
+.panel li,.panel .lede{overflow-wrap:anywhere}
+.ex{margin:0;display:grid;gap:6px;min-width:0}
+.ex figcaption{font-size:13.5px;line-height:1.45}
+.ex figcaption b{font:500 12.5px var(--mono);color:var(--det)}
+.etbl{border:1px solid var(--rule);border-radius:8px;overflow:hidden;background:var(--io-fill)}
+.etbl .tr{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:0 8px;padding:6px 10px;font:11px/1.5 var(--mono);border-top:1px solid var(--rule)}
+.etbl .tr:first-child{border-top:0}
+.etbl .th{font-weight:500;color:var(--muted);background:var(--surface)}
+.etbl .tr span{min-width:0;overflow-wrap:anywhere}
+.ex-src{font:12px/1.5 var(--mono);color:var(--muted);margin:0}
+.ex-src a{color:var(--det);text-decoration:none}
+.ex-src a:hover{text-decoration:underline}
+.ex-note{margin:0;font-size:13px;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){.n rect{transition:none}}
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="eyebrow">Working map · WatchlinePiP</span>
+    <h1>How a building ends up in a cluster</h1>
+    <p>The map shows clusters: three or more buildings of one Watchline portfolio that sit close together, rank high for open Class C violations per unit in their Assembly district, and meet a program test. Click a box on either view to see what the code does, the numbers for AD86 and the pinned code. The ownership grouping comes from a separate pipeline that is being tuned, so the weakest evidence is at stage 5. Numbers are from a run on 2026-12-09 (HPD inspections through 2026-11-26).</p>
+  </header>
+
+  <div class="bar">
+    <div class="tabs" role="tablist" aria-label="Diagram">
+      <button id="tab-pipe" role="tab" aria-selected="true" aria-controls="view-pipe">Pipeline</button>
+      <button id="tab-decide" role="tab" aria-selected="false" aria-controls="view-decide">One building</button>
+    </div>
+    <div class="legend" aria-label="Legend">
+      <span><i class="sw" style="background:var(--det-fill);border-color:var(--det)"></i>Rule</span>
+      <span><i class="sw" style="background:var(--ml-fill);border-color:var(--ml)"></i>Learned model</span>
+      <span><i class="sw" style="background:var(--warn-fill);border-color:var(--warn)"></i>Lower-confidence stage</span>
+      <span><i class="sw" style="background:var(--io-fill);border-color:var(--io)"></i>Data / no join</span>
+      <span><i class="sw" style="background:var(--rem-fill);border-color:var(--rem)"></i>Result</span>
+    </div>
+  </div>
+
+  <div class="main">
+    <div>
+      <div class="diagram" id="view-pipe" role="tabpanel" aria-labelledby="tab-pipe">
+        <svg viewBox="0 0 680 544" role="img" aria-labelledby="t-pipe d-pipe"><title id="t-pipe">Cluster building pipeline</title><desc id="d-pipe">Seven stages from district buildings to a published map.</desc><defs><marker id="arrow-pipe" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="var(--io)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+          <g class="n det" data-id="s1" tabindex="0" role="button"><rect x="190" y="24" width="300" height="52" rx="8"/><text class="nt" x="340" y="44" text-anchor="middle">1 · Buildings in the district</text><text class="ns" x="340" y="64" text-anchor="middle">6+ residential units, from PLUTO</text></g>
+          <line class="wire" x1="340" y1="76" x2="340" y2="96" marker-end="url(#arrow-pipe)"/>
+          <text class="lbl" x="352" y="90">all buildings</text>
+          <g class="n det" data-id="s2" tabindex="0" role="button"><rect x="190" y="98" width="300" height="52" rx="8"/><text class="nt" x="340" y="118" text-anchor="middle">2 · Violations per unit</text><text class="ns" x="340" y="138" text-anchor="middle">percentile within the district</text></g>
+          <line class="wire" x1="340" y1="150" x2="340" y2="170" marker-end="url(#arrow-pipe)"/>
+          <text class="lbl" x="352" y="164">above the cut</text>
+          <g class="n warn" data-id="s3" tabindex="0" role="button"><rect x="190" y="172" width="300" height="52" rx="8"/><text class="nt" x="340" y="192" text-anchor="middle">3 · Program test</text><text class="ns" x="340" y="212" text-anchor="middle">any of six program reasons</text></g>
+          <line class="wire" x1="340" y1="224" x2="340" y2="244" marker-end="url(#arrow-pipe)"/>
+          <text class="lbl" x="352" y="238">pass the test</text>
+          <g class="n ml" data-id="s4" tabindex="0" role="button"><rect x="190" y="246" width="300" height="52" rx="8"/><text class="nt" x="340" y="266" text-anchor="middle">4 · Watchline portfolio</text><text class="ns" x="340" y="286" text-anchor="middle">graph portfolioId for each building</text></g>
+          <line class="wire" x1="340" y1="298" x2="340" y2="318" marker-end="url(#arrow-pipe)"/>
+          <text class="lbl" x="352" y="312">in a portfolio</text>
+          <g class="n det" data-id="s5" tabindex="0" role="button"><rect x="190" y="320" width="300" height="52" rx="8"/><text class="nt" x="340" y="340" text-anchor="middle">5 · Cluster rule</text><text class="ns" x="340" y="360" text-anchor="middle">3+ of one portfolio within 400 m</text></g>
+          <line class="wire" x1="340" y1="372" x2="340" y2="392" marker-end="url(#arrow-pipe)"/>
+          <text class="lbl" x="352" y="386">clusters</text>
+          <g class="n warn" data-id="s6" tabindex="0" role="button"><rect x="190" y="394" width="300" height="52" rx="8"/><text class="nt" x="340" y="414" text-anchor="middle">6 · Ownership evidence</text><text class="ns" x="340" y="434" text-anchor="middle">how the landlord nodes are linked</text></g>
+          <line class="wire" x1="340" y1="446" x2="340" y2="466" marker-end="url(#arrow-pipe)"/>
+          <text class="lbl" x="352" y="460">clusters + evidence</text>
+          <g class="n rem" data-id="s7" tabindex="0" role="button"><rect x="190" y="468" width="300" height="52" rx="8"/><text class="nt" x="340" y="488" text-anchor="middle">7 · Map and snapshot</text><text class="ns" x="340" y="508" text-anchor="middle">page, JSON record of every cluster</text></g>
+          <g class="n io" data-id="files" tabindex="0" role="button"><rect x="524" y="98" width="148" height="126" rx="8"/><text class="nt" x="598" y="151" text-anchor="middle">Program lists</text><text class="nt" x="598" y="169" text-anchor="middle">(files, 7A)</text><text class="ns" x="598" y="202" text-anchor="middle">AEP, ERP, financed</text></g>
+          <path class="wire-d" d="M524 198 L492 198" marker-end="url(#arrow-pipe)"/>
+          <g class="n io" data-id="graph" tabindex="0" role="button"><rect x="524" y="246" width="148" height="200" rx="8"/><text class="nt" x="598" y="346" text-anchor="middle">JustFix</text><text class="nt" x="598" y="364" text-anchor="middle">knowledge graph</text><text class="ns" x="598" y="276" text-anchor="middle">portfolioId</text><text class="ns" x="598" y="424" text-anchor="middle">landlord links</text></g>
+          <path class="wire-d" d="M524 272 L492 272" marker-end="url(#arrow-pipe)"/>
+          <path class="wire-d" d="M524 420 L492 420" marker-end="url(#arrow-pipe)"/>
+        </svg>
+      </div>
+      <div class="diagram" id="view-decide" role="tabpanel" aria-labelledby="tab-decide" hidden>
+        <svg viewBox="0 0 680 478" role="img" aria-labelledby="t-decide d-decide"><title id="t-decide">Decision for one building</title><desc id="d-decide">Five yes/no tests a building must pass to appear in a cluster.</desc><defs><marker id="arrow-decide" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="var(--io)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+          <path class="wire" d="M340 49 L420 49" marker-end="url(#arrow-decide)"/>
+          <text class="lbl" x="348" y="43">no</text>
+          <path class="wire" d="M190 74 L190 100" marker-end="url(#arrow-decide)"/>
+          <text class="lbl" x="200" y="91">yes</text>
+          <path class="wire" d="M340 125 L420 125" marker-end="url(#arrow-decide)"/>
+          <text class="lbl" x="348" y="119">no</text>
+          <path class="wire" d="M190 150 L190 176" marker-end="url(#arrow-decide)"/>
+          <text class="lbl" x="200" y="167">yes</text>
+          <path class="wire" d="M340 201 L420 201" marker-end="url(#arrow-decide)"/>
+          <text class="lbl" x="348" y="195">no</text>
+          <path class="wire" d="M190 226 L190 252" marker-end="url(#arrow-decide)"/>
+          <text class="lbl" x="200" y="243">yes</text>
+          <path class="wire" d="M340 277 L420 277" marker-end="url(#arrow-decide)"/>
+          <text class="lbl" x="348" y="271">no</text>
+          <path class="wire" d="M190 302 L190 328" marker-end="url(#arrow-decide)"/>
+          <text class="lbl" x="200" y="319">yes</text>
+          <path class="wire" d="M340 353 L420 353" marker-end="url(#arrow-decide)"/>
+          <text class="lbl" x="348" y="347">no</text>
+          <path class="wire" d="M190 378 L190 404" marker-end="url(#arrow-decide)"/>
+          <text class="lbl" x="200" y="395">yes</text>
+          <g class="n det" data-id="q1" tabindex="0" role="button"><rect x="40" y="24" width="300" height="50" rx="8"/><text class="nt" x="190" y="44" text-anchor="middle">6+ residential units?</text><text class="ns" x="190" y="62" text-anchor="middle">PLUTO unitsres</text></g>
+          <g class="n io" data-id="o1" tabindex="0" role="button"><rect x="420" y="24" width="220" height="50" rx="8"/><text class="nt" x="530" y="44" text-anchor="middle">Not considered</text><text class="ns" x="530" y="62" text-anchor="middle">building left out</text></g>
+          <g class="n det" data-id="q2" tabindex="0" role="button"><rect x="40" y="100" width="300" height="50" rx="8"/><text class="nt" x="190" y="120" text-anchor="middle">In the top N% for the district?</text><text class="ns" x="190" y="138" text-anchor="middle">open Class C per unit</text></g>
+          <g class="n io" data-id="o2" tabindex="0" role="button"><rect x="420" y="100" width="220" height="50" rx="8"/><text class="nt" x="530" y="120" text-anchor="middle">Below the cut</text><text class="ns" x="530" y="138" text-anchor="middle">building left out</text></g>
+          <g class="n det" data-id="q3" tabindex="0" role="button"><rect x="40" y="176" width="300" height="50" rx="8"/><text class="nt" x="190" y="196" text-anchor="middle">Meets a program test?</text><text class="ns" x="190" y="214" text-anchor="middle">any one of six</text></g>
+          <g class="n io" data-id="o3" tabindex="0" role="button"><rect x="420" y="176" width="220" height="50" rx="8"/><text class="nt" x="530" y="196" text-anchor="middle">No program basis</text><text class="ns" x="530" y="214" text-anchor="middle">building left out</text></g>
+          <g class="n det" data-id="q4" tabindex="0" role="button"><rect x="40" y="252" width="300" height="50" rx="8"/><text class="nt" x="190" y="272" text-anchor="middle">In a Watchline portfolio?</text><text class="ns" x="190" y="290" text-anchor="middle">graph lookup</text></g>
+          <g class="n io" data-id="o4" tabindex="0" role="button"><rect x="420" y="252" width="220" height="50" rx="8"/><text class="nt" x="530" y="272" text-anchor="middle">No portfolio</text><text class="ns" x="530" y="290" text-anchor="middle">building left out</text></g>
+          <g class="n det" data-id="q5" tabindex="0" role="button"><rect x="40" y="328" width="300" height="50" rx="8"/><text class="nt" x="190" y="348" text-anchor="middle">2+ others of the portfolio nearby?</text><text class="ns" x="190" y="366" text-anchor="middle">within 400 m of an anchor, all pass</text></g>
+          <g class="n io" data-id="o5" tabindex="0" role="button"><rect x="420" y="328" width="220" height="50" rx="8"/><text class="nt" x="530" y="348" text-anchor="middle">Not in a cluster</text><text class="ns" x="530" y="366" text-anchor="middle">building left out</text></g>
+          <g class="n rem" data-id="dres" tabindex="0" role="button"><rect x="40" y="404" width="300" height="50" rx="8"/><text class="nt" x="190" y="424" text-anchor="middle">In a cluster: shown on the map</text><text class="ns" x="190" y="442" text-anchor="middle">dot, dashed lines, ownership badge</text></g>
+        </svg>
+      </div>
+      <p class="hint">Select a box, or use Tab and Enter. Each box has an Annotation tab and a Code tab. Code is pinned to WatchlinePiP@f280f1c.</p>
+    </div>
+
+    <aside class="panel" id="panel" aria-live="polite"></aside>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+const SPEC = {"nodes": {"s1": {"kind": "det", "title": "1 · Buildings in the district", "ref": "scripts/map.py · SQL_LOTS", "lede": "For each Assembly district, take every tax lot with 6 or more residential units that lies inside the district boundary.", "what": ["Source is PLUTO (pluto_latest); the unit count is unitsres.", "A lot is inside the district if its latitude and longitude point falls inside the boundary polygon (City Planning file, data/boundary/all_ad.geojson).", "Lots on a district border are placed by that point only; the borough is the one with the most lots in the district."], "nums": [["1,202", "buildings with 6+ units in AD86"]], "open": ["The threshold is 6 units, not the 3+ units the office may have in mind; it is a parameter (--min-units). Whether \"multi-family\" means 3+ or 6+ is an open question."], "code": ["sql_area"], "tag": "Rule"}, "s2": {"kind": "det", "title": "2 · Violations per unit", "ref": "scripts/map.py · SQL_LOTS", "lede": "Count each building's open Class C HPD violations, divide by units, and rank it against every other 6+ unit building in the same district.", "what": ["Open Class C = hpd_violations rows with class C and status Open; inspection date is not used to exclude any.", "The percentile uses percent_rank() over all 6+ unit buildings in the district, before the program test is applied.", "Three cuts are built: top 10% (percentile 0.90), top 25% (0.75, the default) and top 50% (0.50).", "Percentiles are per district, so \"top 25%\" is a different violation level in different districts."], "nums": [["120", "buildings at or above the 90th percentile in AD86"], ["300", "at or above the 75th"], ["601", "at or above the 50th"]], "open": ["About 21% of open Class C violations in AD86 were inspected before 2022. Old and recent violations count equally.", "The popup shows the count since 2024-12-01, but the ranking uses all open violations."], "code": ["sql_viol", "sql_pr"], "tag": "Rule"}, "s3": {"kind": "warn", "title": "3 · Program test", "ref": "scripts/map.py · SQL_LOTS, fetch", "lede": "A building stays only if it has a reason to think it is in an affordability or enforcement program. Any one of six reasons is enough.", "what": ["Built before 1974 and more than half of units rent stabilized (2024 tax-bill counts).", "A DOF exemption: Article XI, 420-c, Mitchell-Lama, NYCHA, UDAAP or HDFC (latest exemption year).", "An open (PENDING) HPD 7A case.", "On the HPD Alternative Enforcement Program list (an address list matched to PLUTO).", "An HPD emergency repair (ERP) work order created since 2024-12-09 (OMO or HWO charges, not demolition).", "In HPD's Affordable Housing Production by Building (any start date).", "The last three come from data/programs/program_flags.json, built by scripts/build_programs.py."], "nums": [["286 of 300", "buildings above the 75th percentile that pass"], ["222 / 32 / 2 / 12 / 227 / 27", "pass by rent stab. / exemption / 7A / AEP / ERP / financed (overlapping)"], ["43", "pass only through ERP"]], "open": ["ERP is broad: about 18,000 buildings citywide have a work order in the window. 43 of the 286 qualify only through it; treat them as the weakest program evidence.", "32 of 250 AEP addresses did not match a PLUTO address.", "Rent stabilization uses tax-bill unit counts, not DHCR registrations; 2390 Creston shows 21 stabilized units of 20."], "code": ["sql_rs", "prog_flag"], "tag": "Broadest test"}, "s4": {"kind": "ml", "title": "4 · Watchline portfolio", "ref": "scripts/map.py · Q['lot_graph']", "lede": "Each surviving building is looked up in the JustFix knowledge graph to get its Watchline portfolioId. Buildings with no portfolio are dropped.", "what": ["Cypher: Lot to Watchline_Portfolio via IN_WATCHLINE_PORTFOLIO; the first portfolioId is used.", "The covering Landlord nodes are fetched in the same query for stage 6.", "The portfolio itself is produced upstream: Landlord nodes are linked by name, address, deed, curation or a probabilistic Splink match, and portfolios are the connected groups. That pipeline is not in this repo and is being tuned."], "nums": [["556 of 557", "candidates at the top-50% cut that are in a portfolio"], ["104", "lots citywide in portfolio 2061-1"]], "open": ["Everything downstream depends on this assignment. When the portfolio pipeline changes, clusters change; that is why snapshots and the diff script exist."], "code": ["cypher_lot"], "tag": "Learned model"}, "s5": {"kind": "det", "title": "5 · Cluster rule", "ref": "scripts/map.py · find_clusters", "lede": "Within each portfolio, a building is an anchor if at least 3 buildings of that portfolio (itself included) lie within 400 m of it. Every building near a qualifying anchor joins the cluster.", "what": ["Only buildings that already passed stages 2 to 4 at that cut are considered, so every member clears the violation cut on its own.", "Distance is great-circle (haversine) between lot points, in metres.", "The test is distance to an anchor, not distance between every pair, so a long chain of buildings can be one cluster.", "A stricter cut's buildings are always a subset of a looser cut's."], "nums": [["19 · 3", "buildings · portfolios at the top 10% cut"], ["47 · 10", "at top 25%"], ["162 · 24", "at top 50%"]], "open": ["400 m is an assumption for the \"5-block radius\"; it is a parameter (--radius).", "The rule is anchor-based, so two members of a cluster can be more than 400 m apart."], "code": ["find_clusters", "dist_m"], "widget": "worked", "tag": "Rule"}, "s6": {"kind": "warn", "title": "6 · Ownership evidence", "ref": "scripts/map.py · evidence", "lede": "For each cluster, the code looks at the Landlord nodes covering its buildings and the Watchline links between them, and labels how strongly the buildings are tied to one owner.", "what": ["One node covers every building: strongest.", "Several nodes with direct links: shown with the link types (NAME, DEED, CURATION, ADDRESS, SPLINK). A note appears when only address or Splink links join them.", "Several nodes with no direct link: the shortest Watchline path (up to 6 hops) is shown, or \"no path\".", "A shared address or a probabilistic match is a hint, not proof, and absence of a link does not show the owners differ."], "nums": [["1 node", "covers all three buildings of 2061-1 (David Tennenbaum, 20 South Broadway)"]], "measured": ["Cluster 2061-1 at the 25% cut was cross-checked against HPD registrations on 2026-12-09: all three buildings list David Tennenbaum as head officer, each through its own LLC. That was an automated check, not a human review."], "open": ["This is the weakest stage: it inherits every assumption of the portfolio pipeline, and the label describes graph links, not legal ownership.", "Not yet checked for any cluster: ACRIS deeds, Department of State filings, Who Owns What."], "code": ["ev_single", "ev_weak"], "tag": "Lower-confidence stage"}, "s7": {"kind": "rem", "title": "7 · Map and snapshot", "ref": "scripts/map.py · build, render, snapshot", "lede": "The results are written to a standalone HTML map and, on request, to a JSON snapshot so later runs can be compared.", "what": ["The page embeds each district's boundary, buildings, dashed cluster lines (a minimum spanning tree) and evidence.", "--snapshot records, for every district and cut, each cluster's portfolio, building BBLs, units, open Class C count and landlord node ids.", "scripts/diff_snapshots.py lists clusters added, removed, changed or moved between two snapshots; hand-verified clusters are flagged if they change."], "nums": [["1,101", "clusters in the baseline snapshot (all 65 districts, all cuts)"]], "open": ["The baseline is from before portfolio-pipeline tuning. See VERIFICATION.md for how to check a cluster."], "code": ["snapshot_fn"], "tag": "Result"}, "files": {"kind": "io", "title": "Program lists (files, 7A)", "ref": "scripts/build_programs.py", "lede": "AEP, ERP and HPD-financed lists, aggregated by BBL into one JSON file; 7A is read from the database.", "what": ["AEP: a provided address list, matched to PLUTO by address.", "ERP: HPD OMO and HWO charges since a cutoff date.", "Financed: HPD Affordable Housing Production by Building.", "7A: hpd_litigations, case type 7A, status PENDING."], "code": ["build_flags"], "tag": "Data / no join"}, "graph": {"kind": "io", "title": "JustFix knowledge graph", "ref": "Neo4j (justfix)", "lede": "Source of portfolios and landlord links. Read-only from this project.", "what": ["Lot, Landlord and Watchline_Portfolio nodes; CONNECTED_BY_* edges flagged inWatchline."], "tag": "Data / no join", "code": []}, "o1": {"kind": "io", "title": "Not considered", "ref": "scripts/map.py", "lede": "Fewer than 6 residential units, or no coordinates. It is never ranked.", "what": ["Fewer than 6 residential units, or no coordinates. It is never ranked."], "tag": "Data / no join", "code": []}, "o2": {"kind": "io", "title": "Below the cut", "ref": "scripts/map.py", "lede": "Open Class C per unit is below the chosen percentile for the district. It can reappear at a looser cut.", "what": ["Open Class C per unit is below the chosen percentile for the district. It can reappear at a looser cut."], "tag": "Data / no join", "code": []}, "o3": {"kind": "io", "title": "No program basis", "ref": "scripts/map.py", "lede": "None of the six program reasons apply, so it is dropped even if its violation rate is high.", "what": ["None of the six program reasons apply, so it is dropped even if its violation rate is high."], "tag": "Data / no join", "code": []}, "o4": {"kind": "io", "title": "No portfolio", "ref": "scripts/map.py", "lede": "No Watchline portfolio in the graph; it cannot be grouped with other buildings.", "what": ["No Watchline portfolio in the graph; it cannot be grouped with other buildings."], "tag": "Data / no join", "code": []}, "o5": {"kind": "io", "title": "Not in a cluster", "ref": "scripts/map.py", "lede": "Fewer than 3 buildings of its portfolio qualify within 400 m of any anchor.", "what": ["Fewer than 3 buildings of its portfolio qualify within 400 m of any anchor."], "tag": "Data / no join", "code": []}, "q1": {"kind": "det", "title": "6+ residential units?", "ref": "scripts/map.py · SQL_LOTS", "lede": "For each Assembly district, take every tax lot with 6 or more residential units that lies inside the district boundary.", "what": ["Source is PLUTO (pluto_latest); the unit count is unitsres.", "A lot is inside the district if its latitude and longitude point falls inside the boundary polygon (City Planning file, data/boundary/all_ad.geojson).", "Lots on a district border are placed by that point only; the borough is the one with the most lots in the district."], "code": ["sql_area"], "tag": "Rule"}, "q2": {"kind": "det", "title": "In the top N% for the district?", "ref": "scripts/map.py · SQL_LOTS", "lede": "Count each building's open Class C HPD violations, divide by units, and rank it against every other 6+ unit building in the same district.", "what": ["Open Class C = hpd_violations rows with class C and status Open; inspection date is not used to exclude any.", "The percentile uses percent_rank() over all 6+ unit buildings in the district, before the program test is applied.", "Three cuts are built: top 10% (percentile 0.90), top 25% (0.75, the default) and top 50% (0.50).", "Percentiles are per district, so \"top 25%\" is a different violation level in different districts."], "code": ["sql_viol", "sql_pr"], "tag": "Rule"}, "q3": {"kind": "det", "title": "Meets a program test?", "ref": "scripts/map.py · SQL_LOTS, fetch", "lede": "A building stays only if it has a reason to think it is in an affordability or enforcement program. Any one of six reasons is enough.", "what": ["Built before 1974 and more than half of units rent stabilized (2024 tax-bill counts).", "A DOF exemption: Article XI, 420-c, Mitchell-Lama, NYCHA, UDAAP or HDFC (latest exemption year).", "An open (PENDING) HPD 7A case.", "On the HPD Alternative Enforcement Program list (an address list matched to PLUTO)."], "code": ["sql_rs", "prog_flag"], "tag": "Rule"}, "q4": {"kind": "det", "title": "In a Watchline portfolio?", "ref": "scripts/map.py · Q['lot_graph']", "lede": "Each surviving building is looked up in the JustFix knowledge graph to get its Watchline portfolioId. Buildings with no portfolio are dropped.", "what": ["Cypher: Lot to Watchline_Portfolio via IN_WATCHLINE_PORTFOLIO; the first portfolioId is used.", "The covering Landlord nodes are fetched in the same query for stage 6.", "The portfolio itself is produced upstream: Landlord nodes are linked by name, address, deed, curation or a probabilistic Splink match, and portfolios are the connected groups. That pipeline is not in this repo and is being tuned."], "code": ["cypher_lot"], "tag": "Rule"}, "q5": {"kind": "det", "title": "2+ others of the portfolio nearby?", "ref": "scripts/map.py · find_clusters", "lede": "Within each portfolio, a building is an anchor if at least 3 buildings of that portfolio (itself included) lie within 400 m of it. Every building near a qualifying anchor joins the cluster.", "what": ["Only buildings that already passed stages 2 to 4 at that cut are considered, so every member clears the violation cut on its own.", "Distance is great-circle (haversine) between lot points, in metres.", "The test is distance to an anchor, not distance between every pair, so a long chain of buildings can be one cluster.", "A stricter cut's buildings are always a subset of a looser cut's."], "code": ["find_clusters", "dist_m"], "widget": "worked", "tag": "Rule"}, "dres": {"kind": "rem", "title": "In a cluster: shown on the map", "ref": "scripts/map.py · build", "lede": "The building appears as a dot in its portfolio's colour, joined by dashed lines to the rest of the cluster, with the ownership badge.", "what": ["Its tier is the strictest cut at which it is in a cluster.", "The popup lists its program basis, violations, head officer and landlord nodes."], "widget": "worked", "tag": "Result", "code": []}}, "snippets": {"sql_area": {"a": 72, "b": 78, "lang": "sql", "caption": "Buildings with 6+ units whose point falls inside the district polygon.", "code": "with area as (\n  select p.bbl, p.address, p.unitsres as units, nullif(p.yearbuilt, 0) as year,\n         p.latitude::float8 as lat, p.longitude::float8 as lon\n  from pluto_latest p\n  where p.unitsres >= %(min_units)s and p.latitude is not null\n    and ST_Intersects(ST_SetSRID(ST_MakePoint(p.longitude::float8, p.latitude::float8), 4326),\n                      ST_SetSRID(ST_GeomFromGeoJSON(%(poly)s), 4326))),", "url": "https://github.com/bobflagg/WatchlinePiP/blob/f280f1c7a1d6ebb55b571ee1c713733de17124e8/scripts/map.py#L72-L78", "label": "WatchlinePiP map.py:72–78"}, "sql_viol": {"a": 79, "b": 84, "lang": "sql", "caption": "Open Class C violations per building.", "code": "viol as (\n  select bbl, count(*) as openc,\n         count(*) filter (where inspectiondate >= %(recent_since)s::date) as recent\n  from hpd_violations\n  where class = 'C' and violationstatus = 'Open' and bbl in (select bbl from area)\n  group by bbl),", "url": "https://github.com/bobflagg/WatchlinePiP/blob/f280f1c7a1d6ebb55b571ee1c713733de17124e8/scripts/map.py#L79-L84", "label": "WatchlinePiP map.py:79–84"}, "sql_pr": {"a": 98, "b": 99, "lang": "sql", "caption": "Violations per unit and its percentile rank within the district.", "code": "round(coalesce(v.openc, 0)::numeric / a.units, 3)::float8 as pu,\nround(percent_rank() over (order by coalesce(v.openc, 0)::float8 / a.units)::numeric, 4)::float8 as pr,", "url": "https://github.com/bobflagg/WatchlinePiP/blob/f280f1c7a1d6ebb55b571ee1c713733de17124e8/scripts/map.py#L98-L99", "label": "WatchlinePiP map.py:98–99"}, "sql_rs": {"a": 100, "b": 102, "lang": "sql", "caption": "Built before 1974 with more than half of units stabilized.", "code": "coalesce(a.year between 1 and 1973 and r.uc2024 > a.units * 0.5, false) as rs,\nr.uc2024 as rsunits,\n(g.bbl is not null) as afford, g.programs,", "url": "https://github.com/bobflagg/WatchlinePiP/blob/f280f1c7a1d6ebb55b571ee1c713733de17124e8/scripts/map.py#L100-L102", "label": "WatchlinePiP map.py:100–102"}, "prog_flag": {"a": 475, "b": 480, "lang": "python", "caption": "Any one reason makes a building a candidate.", "code": "flags = load_program_flags()\nfor l in lots:\n    f = flags.get(l[\"bbl\"], {})\n    l[\"aep\"], l[\"erp\"], l[\"fin\"] = f.get(\"aep\"), f.get(\"erp\"), f.get(\"fin\")\n    l[\"sevena\"] = bool(l.get(\"sevena\"))\n    l[\"prog\"] = bool(l[\"rs\"] or l[\"afford\"] or l[\"sevena\"] or l[\"aep\"] or l[\"erp\"] or l[\"fin\"])", "url": "https://github.com/bobflagg/WatchlinePiP/blob/f280f1c7a1d6ebb55b571ee1c713733de17124e8/scripts/map.py#L475-L480", "label": "WatchlinePiP map.py:475–480"}, "cypher_lot": {"a": 134, "b": 140, "lang": "python", "caption": "Portfolio and covering landlord nodes for each lot.", "code": "\"lot_graph\": \"\"\"\n    UNWIND $bbls AS bbl\n    MATCH (l:Lot {bbl: bbl})\n    OPTIONAL MATCH (l)-[:IN_WATCHLINE_PORTFOLIO]->(p:Watchline_Portfolio)\n    WITH l, head(collect(DISTINCT p.portfolioId)) AS pid\n    RETURN l.bbl AS bbl, pid,\n           [(x:Landlord)-[:COVERS]->(l) | {nodeId: x.nodeId, name: x.name, addr: x.businessAddress}] AS landlords\"\"\",", "url": "https://github.com/bobflagg/WatchlinePiP/blob/f280f1c7a1d6ebb55b571ee1c713733de17124e8/scripts/map.py#L134-L140", "label": "WatchlinePiP map.py:134–140"}, "find_clusters": {"a": 286, "b": 297, "lang": "python", "caption": "Anchor-based cluster rule.", "code": "def find_clusters(cands, radius, min_n):\n    \"\"\"Set of bbls that belong to a cluster: 3+ buildings of one portfolio within `radius` of an anchor.\"\"\"\n    by_pid = collections.defaultdict(list)\n    for c in cands:\n        by_pid[c[\"pid\"]].append(c)\n    members = set()\n    for group in by_pid.values():\n        for a in group:\n            near = [c for c in group if dist_m(a, c) <= radius]\n            if len(near) >= min_n:\n                members.update(c[\"bbl\"] for c in near)\n    return members", "url": "https://github.com/bobflagg/WatchlinePiP/blob/f280f1c7a1d6ebb55b571ee1c713733de17124e8/scripts/map.py#L286-L297", "label": "WatchlinePiP map.py:286–297"}, "dist_m": {"a": 279, "b": 283, "lang": "python", "caption": "Great-circle distance in metres.", "code": "def dist_m(a, b):\n    p1, p2 = math.radians(a[\"lat\"]), math.radians(b[\"lat\"])\n    dl = math.radians(b[\"lon\"] - a[\"lon\"])\n    h = math.sin((p2 - p1) / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2\n    return 2 * EARTH_R * math.asin(math.sqrt(h))", "url": "https://github.com/bobflagg/WatchlinePiP/blob/f280f1c7a1d6ebb55b571ee1c713733de17124e8/scripts/map.py#L279-L283", "label": "WatchlinePiP map.py:279–283"}, "ev_single": {"a": 335, "b": 337, "lang": "python", "caption": "One covering node is the strongest evidence.", "code": "if len(ids) == 1:\n    return {\"strength\": \"single\", \"label\": f\"One landlord node covers all {n_b} buildings\",\n            \"details\": [f\"{nodes[ids[0]]['name']} · {nodes[ids[0]].get('addr') or ''}\"]}", "url": "https://github.com/bobflagg/WatchlinePiP/blob/f280f1c7a1d6ebb55b571ee1c713733de17124e8/scripts/map.py#L335-L337", "label": "WatchlinePiP map.py:335–337"}, "ev_weak": {"a": 373, "b": 379, "lang": "python", "caption": "Flags clusters joined only by address or Splink links.", "code": "    weak = len({sfind(i) for i in ids}) > 1\n    return {\"strength\": \"linked\",\n            \"label\": f\"{len(ids)} landlord nodes, directly linked ({', '.join(types)})\"\n                     + (\"; some links are address/Splink only\" if weak else \"\"),\n            \"details\": details}\n\nreps = [c[0] for c in comps.values()]", "url": "https://github.com/bobflagg/WatchlinePiP/blob/f280f1c7a1d6ebb55b571ee1c713733de17124e8/scripts/map.py#L373-L379", "label": "WatchlinePiP map.py:373–379"}, "snapshot_fn": {"a": 886, "b": 897, "lang": "python", "caption": "What a snapshot records.", "code": "def snapshot(results, args):\n    \"\"\"Machine-readable record of a run: parameters plus, per district and cut, each cluster's\n    portfolio and building BBLs. Compare two runs with scripts/diff_snapshots.py.\"\"\"\n    out = {\"generated\": datetime.date.today().isoformat(), \"code_rev\": _git_rev(),\n           \"data_through\": results[0][\"data\"][\"meta\"].get(\"data_through\"),\n           \"label\": args.snapshot_label,\n           \"params\": {\"cuts\": args.cuts, \"radius\": args.radius, \"min_cluster\": args.min_cluster,\n                      \"min_units\": args.min_units, \"recent_since\": args.recent_since,\n                      \"fixture\": bool(args.fixture)},\n           \"districts\": {}}\n    for r in results:\n        d, groups = r[\"data\"], {}", "url": "https://github.com/bobflagg/WatchlinePiP/blob/f280f1c7a1d6ebb55b571ee1c713733de17124e8/scripts/map.py#L886-L897", "label": "WatchlinePiP map.py:886–897"}, "build_flags": {"a": 33, "b": 41, "lang": "python", "caption": "ERP and financed flags by BBL.", "code": "flags = {}\nerp_n = 0\nfor fn in (\"omo_by_bbl.json\", \"hwo_by_bbl.json\"):\n    for r in load(fn):\n        if r.get(\"last\", \"\")[:10] >= args.erp_since:\n            flags.setdefault(r[\"bbl\"], {})[\"erp\"] = max(flags.get(r[\"bbl\"], {}).get(\"erp\", \"\"), r[\"last\"][:10])\nerp_n = sum(\"erp\" in v for v in flags.values())\nfor r in load(\"financed_by_bbl.json\"):\n    flags.setdefault(r[\"bbl\"], {})[\"fin\"] = r[\"last\"][:10]", "url": "https://github.com/bobflagg/WatchlinePiP/blob/f280f1c7a1d6ebb55b571ee1c713733de17124e8/scripts/build_programs.py#L33-L41", "label": "WatchlinePiP build_programs.py:33–41"}}, "widgets": {"worked": {"type": "checks", "title": "Worked buildings, AD86 top 25% cut", "default": "2300 Grand Concourse", "cases": {"2300 Grand Concourse": {"note": "68 units, built 1940, owner 2300 GC LLC.", "rows": [["6+ units", "68", "pass"], ["Percentile in AD86 (need ≥ 75)", "79.3 (54 open C, 0.79 per unit)", "pass"], ["Program test", "68 of 68 stabilized; ERP order 2026-11-20", "pass"], ["Watchline portfolio", "2061-1", "pass"], ["Within 400 m of an anchor with 2 others", "106 m to 2295 GC, 310 m to 2390 Creston", "pass"]], "verdict": {"ok": true, "text": "In cluster 2061-1 at the 25% cut."}}, "2390 Creston Avenue": {"note": "20 units, built 1911, owner 2390 C LLC.", "rows": [["6+ units", "20", "pass"], ["Percentile in AD86 (need ≥ 75)", "96.8 (53 open C, 2.65 per unit)", "pass"], ["Program test", "21 of 20 stabilized (source quirk)", "pass"], ["Watchline portfolio", "2061-1", "pass"], ["Within 400 m of an anchor with 2 others", "310 m to 2300 GC, 339 m to 2295 GC", "pass"]], "verdict": {"ok": true, "text": "In cluster 2061-1; the highest violation rate of the three."}}, "2380 Creston Avenue": {"note": "20 units, built 1915, owner 2380 C LLC; same portfolio, different head officer.", "rows": [["6+ units", "20", "pass"], ["Percentile in AD86 (need ≥ 75)", "66.0 (10 open C, 0.50 per unit)", "fail"], ["Program test", "21 of 20 stabilized; ERP order 2026-03-06", "pass"], ["Watchline portfolio", "2061-1 (via a second landlord node)", "pass"], ["Within 400 m of an anchor with 2 others", "not reached", "info"]], "verdict": {"ok": false, "text": "Left out at 25%. At the 50% cut it joins 2061-1, linked through a second landlord node; that link is unchecked."}}}}}, "labels": {"what": "What it does", "nums": "AD86 numbers", "measured": "Measured", "open": "Open / fragile", "tab_note": "Annotation", "tab_code": "Code", "tab_evidence": "Release evidence", "ev_recorded": "What is recorded", "ev_tables": "Where it is stored", "ev_rows": "Real rows", "ev_limits": "What it cannot tell you"}, "order": {"pipe": ["s1", "s2", "s3", "s4", "s5", "s6", "s7", "files", "graph"], "decide": ["q1", "o1", "q2", "o2", "q3", "o3", "q4", "o4", "q5", "o5", "dres"]}, "views": [{"id": "pipe", "label": "Pipeline", "default_node": "s1"}, {"id": "decide", "label": "One building", "default_node": "q1"}], "default_node": "s5"};
+const D = SPEC.nodes, SN = SPEC.snippets, WIDGETS = SPEC.widgets || {}, LABELS = SPEC.labels, ORDER = SPEC.order;
+const viewOf = {};
+Object.entries(ORDER).forEach(([v, ids]) => ids.forEach(id => { viewOf[id] = v; }));
+const CODE = {};
+Object.entries(D).forEach(([id, d]) => { CODE[id] = d.code || []; });
+const panel = document.getElementById("panel");
+let view = SPEC.views[0].id, current = SPEC.default_node, tab = "note";
+const wstate = {};
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const hasCode = id => CODE[id].length > 0;
+
+/* ---- worked-example widgets ---- */
+function waterfallHTML(w, key){
+  const c = w.cases[key];
+  const rows = (w.base || []).concat(c.steps || []);
+  let sum = rows.reduce((s, r) => s + r[1], 0);
+  if (c.total != null && Math.abs(c.total - sum) > 0.005) { rows.push([c.remainder_label || "Other", +(c.total - sum).toFixed(2)]); sum = c.total; }
+  const total = c.total != null ? c.total : sum, MIN = w.min, MAX = w.max, THR = w.threshold;
+  const pct = v => ((v - MIN) / (MAX - MIN) * 100).toFixed(2);
+  const marks = `<i class="zero" style="left:${pct(0)}%"></i><i class="thr" style="left:${pct(THR)}%"></i>`;
+  let run = 0;
+  const body = rows.map(([lab, v]) => {
+    const a = run, b = run + v; run = b;
+    return `<div class="row"><span class="lab">${esc(lab)}</span><span class="trk">${marks}<i class="${v >= 0 ? "pos" : "neg"}" style="left:${pct(Math.min(a, b))}%;width:${(Math.abs(v) / (MAX - MIN) * 100).toFixed(2)}%"></i></span><span class="val">${v >= 0 ? "+" : "−"}${Math.abs(v).toFixed(1)}</span></div>`;
+  }).join("");
+  const ok = total >= THR;
+  const tot = `<div class="row tot"><span class="lab">${esc(w.total_label || "Total")}</span><span class="trk">${marks}<i class="${ok ? "pos" : "neg"}" style="left:${pct(Math.min(0, total))}%;width:${(Math.abs(total) / (MAX - MIN) * 100).toFixed(2)}%"></i></span><span class="val">${total.toFixed(1)}</span></div>`;
+  return `<p class="wf-desc">${esc(c.note || "")}</p><div class="wf" role="img" aria-label="${esc(key)}: total ${total.toFixed(1)} ${esc(w.unit || "")} against ${THR.toFixed(1)} needed">${body}${tot}</div>
+    <p class="wf-key">Dashed line: ${THR.toFixed(1)} ${esc(w.unit || "")}${w.threshold_label ? ", " + esc(w.threshold_label) : ""}. Total ${total.toFixed(1)}, so ${esc(ok ? (w.pass_text || "the threshold is met") : (w.fail_text || "the threshold is not met"))}.</p>`;
+}
+function checksHTML(w, key){
+  const c = w.cases[key];
+  return `<p class="wf-desc">${esc(c.note || "")}</p><div class="chk">${c.rows.map(([l, v, s]) => `<div class="crow"><span class="cl">${esc(l)}</span><span class="cv">${esc(v)}</span><span class="cs ${s}">${s === "pass" ? "pass" : s === "fail" ? "fail" : "info"}</span></div>`).join("")}</div>
+    <p class="wf-key ${c.verdict.ok ? "vok" : "vno"}">${esc(c.verdict.text)}</p>`;
+}
+function widgetHTML(name){
+  const w = WIDGETS[name]; if(!w) return "";
+  return `<section class="wbox" data-w="${esc(name)}"><h3>${esc(w.title || "Worked examples")}</h3><div class="pairs">${Object.keys(w.cases).map(k => `<button type="button" data-k="${esc(k)}" aria-pressed="false">${esc(k)}</button>`).join("")}</div><div class="wbody"></div></section>`;
+}
+function initWidget(){
+  const box = panel.querySelector(".wbox"); if(!box) return;
+  const name = box.dataset.w, w = WIDGETS[name];
+  if(!wstate[name]) wstate[name] = w.default || Object.keys(w.cases)[0];
+  const draw = () => {
+    box.querySelectorAll(".pairs button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === wstate[name]));
+    box.querySelector(".wbody").innerHTML = w.type === "checks" ? checksHTML(w, wstate[name]) : waterfallHTML(w, wstate[name]);
+  };
+  box.querySelectorAll(".pairs button").forEach(b => { b.onclick = () => { wstate[name] = b.dataset.k; draw(); }; });
+  draw();
+}
+
+/* ---- code tab: verbatim excerpts, wrapped with a hanging indent ---- */
+function hl(code, lang){
+  try { if(window.hljs && lang) return hljs.highlight(code, {language: lang, ignoreIllegals: true}).value; } catch(e) {}
+  return esc(code);
+}
+function splitLines(html){
+  const out = [], open = []; let cur = "";
+  for (const t of html.match(/<span[^>]*>|<\/span>|\n|[^<\n]+/g) || []) {
+    if (t === "\n") { out.push(cur + "</span>".repeat(open.length)); cur = open.join(""); }
+    else { if (t[0] === "<") { if (t[1] === "/") open.pop(); else open.push(t); } cur += t; }
+  }
+  out.push(cur); return out;
+}
+function codeRows(s){
+  const raw = s.code.split("\n"), rows = splitLines(hl(s.code, s.lang));
+  if (rows.length !== raw.length) return esc(s.code);
+  return rows.map((h, i) => {
+    const ind = raw[i].match(/^ */)[0].length;
+    return `<div class="ln"><span class="no" aria-hidden="true">${s.a ? s.a + i : ""}</span><span class="tx" style="--i:${ind}">${h.replace(/^((?:<span[^>]*>)*) */, "$1")}</span></div>`;
+  }).join("");
+}
+function codeHTML(id){
+  return `<p class="codenote">Excerpts from the repositories, unedited apart from removing shared indentation. Long lines wrap with a hanging indent. Line numbers match the linked source.</p>` +
+    CODE[id].map(k => {
+      const s = SN[k];
+      return `<figure class="snip"><figcaption><span>${esc(s.caption)}</span><span class="acts"><button class="copy" type="button" data-k="${esc(k)}">Copy</button><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)} ↗</a></span></figcaption>
+        <div class="cbody"><div class="src${s.a ? "" : " nonum"}" role="group" aria-label="Code excerpt">${codeRows(s)}</div></div></figure>`;
+    }).join("");
+}
+
+/* ---- release-evidence tab: what is recorded, where it is stored, real rows ---- */
+const hasEv = id => !!(D[id] && D[id].evidence);
+function exampleHTML(x){
+  const n = x.cols.length;
+  // column widths follow the longest value, so ids stay on one line and a long detail cannot take the row
+  const w = x.cols.map((c, i) => Math.max(4, Math.min(26, Math.max(c.length, ...x.rows.map(r => String(r[i]).length)))));
+  const g = `grid-template-columns:${w.map(v => `minmax(0,${v}fr)`).join(" ")}`;
+  const head = `<div class="tr th" style="${g}">${x.cols.map(c => `<span>${esc(c)}</span>`).join("")}</div>`;
+  const rows = x.rows.map(r => `<div class="tr" style="${g}">${r.map(v => `<span>${esc(v)}</span>`).join("")}</div>`).join("");
+  const more = x.total > x.rows.length ? `${x.rows.length} of ${x.total} matching rows shown. ` : (x.total > 1 ? `All ${x.total} matching rows. ` : "");
+  return `<figure class="ex"><figcaption><b>${esc(x.table)}</b> · ${esc(x.caption)}</figcaption><div class="etbl" role="table" aria-label="${esc(x.table)}">${head}${rows}</div>
+    <p class="ex-src">${more}${esc(x.source)}${x.url ? ` · <a href="${esc(x.url)}" target="_blank" rel="noopener">release ↗</a>` : ""}</p>${x.note ? `<p class="ex-note">${esc(x.note)}</p>` : ""}</figure>`;
+}
+function evidenceHTML(id){
+  const e = D[id].evidence;
+  return `<p class="lede">${esc(e.lede)}</p>
+    <section><h3>${esc(LABELS.ev_recorded)}</h3><ul>${e.recorded.map(w => `<li>${esc(w)}</li>`).join("")}</ul></section>
+    <section class="ev-sec"><h3>${esc(LABELS.ev_tables)}</h3><dl class="ev-tables">${e.tables.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("")}</dl></section>
+    ${e.examples && e.examples.length ? `<section class="ev-sec"><h3>${esc(LABELS.ev_rows)}</h3>${e.examples.map(exampleHTML).join("")}</section>` : ""}
+    ${e.limits && e.limits.length ? `<section class="fragile"><h3>${esc(LABELS.ev_limits)}</h3><ul>${e.limits.map(w => `<li>${esc(w)}</li>`).join("")}</ul></section>` : ""}`;
+}
+
+/* ---- panel ---- */
+function show(id, focusPanel){
+  const d = D[id]; if(!d) return;
+  current = id; view = viewOf[id]; setTab(view);
+  document.querySelectorAll(".n").forEach(n => {
+    const on = n.dataset.id === id; n.classList.toggle("sel", on); n.setAttribute("aria-pressed", on);
+  });
+  const list = ORDER[view], i = list.indexOf(id);
+  const shortTitle = t => esc(t.replace(/^\d+[a-z]? · /, ""));
+  const useCode = tab === "code" && hasCode(id), useEv = tab === "ev" && hasEv(id) && !useCode;
+  document.querySelector(".main").classList.toggle("wide", useCode || useEv);
+  const body = useCode ? codeHTML(id) : useEv ? evidenceHTML(id) : `
+     <p class="lede">${esc(d.lede)}</p>
+     <section><h3>${esc(LABELS.what)}</h3><ul>${d.what.map(w => `<li>${esc(w)}</li>`).join("")}</ul></section>
+     ${d.widget ? widgetHTML(d.widget) : ""}
+     ${d.nums && d.nums.length ? `<section><h3>${esc(LABELS.nums)}</h3><dl class="nums">${d.nums.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("")}</dl></section>` : ""}
+     ${d.measured && d.measured.length ? `<section class="ship"><h3>${esc(LABELS.measured)}</h3><ul>${d.measured.map(w => `<li>${esc(w)}</li>`).join("")}</ul></section>` : ""}
+     ${d.open && d.open.length ? `<section class="fragile"><h3>${esc(LABELS.open)}</h3><ul>${d.open.map(w => `<li>${esc(w)}</li>`).join("")}</ul></section>` : ""}`;
+  panel.innerHTML =
+    `<span class="kind ${d.kind}">${esc(d.tag)}</span>
+     <h2 tabindex="-1">${esc(d.title)}</h2>
+     ${hasCode(id) || hasEv(id) ? `<div class="ptabs" role="tablist" aria-label="Panel view"><button type="button" role="tab" data-t="note" aria-selected="${!useCode && !useEv}">${esc(LABELS.tab_note)}</button>${hasEv(id) ? `<button type="button" role="tab" data-t="ev" aria-selected="${useEv}">${esc(LABELS.tab_evidence)}</button>` : ""}${hasCode(id) ? `<button type="button" role="tab" data-t="code" aria-selected="${useCode}">${esc(LABELS.tab_code)}</button>` : ""}</div>` : ""}
+     ${body}
+     <p class="ref">${esc(d.ref)}</p>
+     <div class="nav"><button id="prev" ${i <= 0 ? "disabled" : ""}>← ${i > 0 ? shortTitle(D[list[i - 1]].title) : "Previous"}</button>
+     <button id="next" ${i >= list.length - 1 ? "disabled" : ""}>${i < list.length - 1 ? shortTitle(D[list[i + 1]].title) : "Next"} →</button></div>`;
+  document.getElementById("prev").onclick = () => show(list[i - 1], true);
+  document.getElementById("next").onclick = () => show(list[i + 1], true);
+  panel.querySelectorAll(".ptabs button").forEach(b => { b.onclick = () => { tab = b.dataset.t; show(id, false); }; });
+  panel.querySelectorAll(".copy").forEach(b => { b.onclick = () => {
+    const code = SN[b.dataset.k].code;
+    const done = () => { b.textContent = "Copied"; setTimeout(() => { b.textContent = "Copy"; }, 1500); };
+    const fallback = () => { const r = document.createRange(); r.selectNodeContents(b.closest("figure").querySelector(".src")); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); b.textContent = "Press Ctrl+C"; };
+    if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done, fallback); else fallback();
+  }; });
+  initWidget();
+  try { history.replaceState(null, "", "#" + id + (useCode ? "-code" : useEv ? "-evidence" : "")); } catch(e) {}
+  if(focusPanel){
+    panel.querySelector("h2").focus({preventScroll: true});
+    if(window.matchMedia("(max-width:900px)").matches) panel.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth", block: "start"});
+  }
+}
+function setTab(v){
+  SPEC.views.forEach(x => {
+    document.getElementById("view-" + x.id).hidden = x.id !== v;
+    document.getElementById("tab-" + x.id).setAttribute("aria-selected", x.id === v);
+  });
+}
+document.querySelectorAll(".n").forEach(n => {
+  n.addEventListener("click", () => show(n.dataset.id, true));
+  n.addEventListener("keydown", e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); show(n.dataset.id, true); } });
+});
+SPEC.views.forEach(x => { document.getElementById("tab-" + x.id).onclick = () => show(view === x.id ? current : x.default_node); });
+let h = (location.hash || "").slice(1);
+if(h.endsWith("-code")){ tab = "code"; h = h.slice(0, -5); }
+else if(h.endsWith("-evidence")){ tab = "ev"; h = h.slice(0, -9); }
+show(D[h] ? h : SPEC.default_node, false);
+</script>

@@ -7,7 +7,8 @@ A map of high-violation multi-family landlord portfolio clusters for each NYC As
 ## What it shows
 A building is flagged when it is in the top 10 / 25 / 50% of its Assembly district for open HPD
 Class C violations per unit (buildings with 6+ units) **and** meets a program test. A cluster is
-3+ flagged buildings of the same Watchline portfolio within 400 m of each other.
+3+ flagged buildings of the same Watchline portfolio within 400 m of an anchor building (so members can be
+more than 400 m apart).
 
 Program test (any of):
 - built before 1974 with more than half of units rent stabilized (2024)

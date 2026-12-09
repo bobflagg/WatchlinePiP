@@ -1,7 +1,7 @@
 # Verifying the cluster results
 
 Handoff notes for whoever checks the map's results. The map lists **clusters**: 3+ buildings of one
-Watchline portfolio, within 400 m of each other, that clear a violations-per-unit cut and meet a
+Watchline portfolio, within 400 m of an anchor building, that clear a violations-per-unit cut and meet a
 program test. The groupings are algorithmic inferences, leads to verify, not determinations of
 legal ownership. Verification is how a lead becomes something the office can rely on.
 
@@ -70,7 +70,9 @@ For each building (BBL) in the cluster, using the snapshot for the BBL list:
   Treat the last two as needing a human decision. Say what you could and could not confirm.
 
 **5. Spatial rule**
-- Pairwise distances between buildings within 400 m (the map's dashed lines show the connections).
+- Each building is within 400 m of an anchor building that has 2+ others of the portfolio within 400 m. This is
+  not a pairwise rule, so members can be farther apart than 400 m; check distances to the anchor (the map's dashed
+  lines show the connections). See `docs-src/cluster-explainer.html` for the full process.
 - Note: a cluster is "3+ buildings that clear the cut together", so a looser-cut cluster can include
   buildings that are not in the stricter one.
 
