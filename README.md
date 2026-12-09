@@ -1,7 +1,6 @@
 # WatchlinePiP
 
-A map of high-violation multi-family landlord portfolio clusters for each NYC Assembly district
-(built for Assemblymember Yudelka Tapia, AD86, Bronx), using JustFix's Watchline data.
+A map of high-violation multi-family landlord portfolio clusters for each NYC Assembly district, using JustFix and Watchline data.
 
 **Live map: https://bobflagg.github.io/WatchlinePiP/** (served from `docs/index.html`; it can take a few seconds to load).
 
