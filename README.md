@@ -55,12 +55,19 @@ uv run python scripts/diff_snapshots.py data/snapshots/2026-12-09-baseline.json 
 ```
 The diff lists clusters that were added, removed, changed or moved (renumbered portfolios). Pass
 `--verified FILE` (a JSON list of hand-checked clusters; see the script's docstring) to flag
-verified clusters whose buildings changed. `data/snapshots/2026-12-09-baseline.json` is the baseline
+verified clusters whose buildings changed. Record a hand-checked cluster (it copies the buildings from a
+snapshot) with:
+
+```bash
+uv run python scripts/verify_cluster.py data/snapshots/2026-12-09-baseline.json --district 86 --cut 25 \
+    --pid 2061-1 --reviewer "Name" --notes "what was checked"
+```
+Entries are stored in `data/verified_clusters.json` (empty until someone has verified a cluster). `data/snapshots/2026-12-09-baseline.json` is the baseline
 before portfolio pipeline tuning.
 
 ## Layout
 - `scripts/map.py` – queries, clustering, HTML page
-- `scripts/diff_snapshots.py` – compare two cluster snapshots
+- `scripts/diff_snapshots.py` – compare two cluster snapshots; `scripts/verify_cluster.py` – record verified clusters
 - `scripts/build_programs.py` – builds `data/programs/program_flags.json`
 - `data/boundary/` – Assembly district boundaries; `data/fixtures/` – saved AD86 query results
 - `artifacts/` – AEP list and district names
