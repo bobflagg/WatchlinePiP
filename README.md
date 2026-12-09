@@ -47,6 +47,8 @@ and Esri light-gray basemap tiles, so it needs internet access when viewed but n
 Options: `--cuts`, `--default-cut`, `--radius`, `--min-cluster`, `--min-units`; see `--help`.
 
 ## Verifying results across pipeline changes
+See [VERIFICATION.md](VERIFICATION.md) for the full checklist and handoff notes.
+
 Save a snapshot of each run and diff it against the previous one:
 
 ```bash
