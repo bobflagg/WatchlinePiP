@@ -3,6 +3,8 @@
 A map of high-violation multi-family landlord portfolio clusters for each NYC Assembly district
 (built for Assemblymember Yudelka Tapia, AD86, Bronx), using JustFix's Watchline data.
 
+**Live map: https://bobflagg.github.io/WatchlinePiP/** (served from `docs/index.html`; it can take a few seconds to load).
+
 ## What it shows
 A building is flagged when it is in the top 10 / 25 / 50% of its Assembly district for open HPD
 Class C violations per unit (buildings with 6+ units) **and** meets a program test. A cluster is
@@ -39,6 +41,8 @@ uv run python scripts/map.py --out output/ad_clusters.html                  # al
 uv run python scripts/map.py --districts 86 --out output/ad86.html          # one district
 uv run python scripts/map.py --fixture data/fixtures/ad86_clusters.json --districts 86   # offline, AD86 only
 ```
+To refresh the published map, build with `--out docs/index.html` and push.
+
 The output is a single HTML file with the data embedded. It loads MapLibre GL from the jsDelivr CDN
 and Esri light-gray basemap tiles, so it needs internet access when viewed but no other files.
 Options: `--cuts`, `--default-cut`, `--radius`, `--min-cluster`, `--min-units`; see `--help`.
