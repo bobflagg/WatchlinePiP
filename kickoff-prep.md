@@ -10,7 +10,7 @@ A map of Assembly District 86 showing clusters of badly maintained buildings fro
 - **The 5-block cluster rule is what limits results.** With the strictest violation cut, 86 buildings in 54 portfolios qualify, but only 2 portfolios have 3 or more close together.
 - **Under a strict ownership match, the top-10% cut leaves one cluster,** and it belongs to what looks like a nonprofit. The other top-10% cluster (`1167-1`) joins two owners only through a shared business address. Expect to relax the cut.
 - **The program / rent-stabilization test filters little.** About 78% of pre-1974, 6+ unit lots are majority rent stabilized.
-- **A working interactive map now exists** for all 65 Assembly districts: https://bobflagg.github.io/WatchlinePiP/ (code in the repo of the same name). Pick a borough, then a district, then a violation cut (top 10 / 25 / 50%, default 25%); hover a portfolio in the legend to highlight its buildings.
+- **A working interactive map now exists** for all 65 Assembly districts: https://bobflagg.github.io/WatchlinePiP/ (code in the repo of the same name). Pick a borough, then a district, then a violation cut (top 10 / 25 / 50%, default now 10%); hover a portfolio in the legend to highlight its buildings.
 - **Program lists are now in:** 7A, AEP, Emergency Repair (ERP) and HPD-financed housing count toward the program test, along with the earlier rent-stabilization and DOF exemption tests. The first-pass numbers below predate this.
 
 ## Current map results (AD86, provisional, don't circulate)

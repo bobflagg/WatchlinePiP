@@ -323,7 +323,7 @@
    "what": [
     "Open Class C = hpd_violations rows with class C and status Open; inspection date is not used to exclude any.",
     "The percentile uses percent_rank() over all 6+ unit buildings in the district, before the program test is applied.",
-    "Three cuts are built: top 10% (percentile 0.90), top 25% (0.75, the default) and top 50% (0.50).",
+    "Three cuts are built: top 10% (percentile 0.90), top 25% (0.75) and top 50% (0.50). The page opens on the top 10% cut.",
     "Percentiles are per district, so \"top 25%\" is a different violation level in different districts."
    ],
    "nums": [
@@ -593,7 +593,7 @@
    "what": [
     "Open Class C = hpd_violations rows with class C and status Open; inspection date is not used to exclude any.",
     "The percentile uses percent_rank() over all 6+ unit buildings in the district, before the program test is applied.",
-    "Three cuts are built: top 10% (percentile 0.90), top 25% (0.75, the default) and top 50% (0.50).",
+    "Three cuts are built: top 10% (percentile 0.90), top 25% (0.75) and top 50% (0.50). The page opens on the top 10% cut.",
     "Percentiles are per district, so \"top 25%\" is a different violation level in different districts."
    ],
    "code": [

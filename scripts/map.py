@@ -38,7 +38,7 @@ Usage
 -----
   python map.py                                  # live, all districts: needs NEO4J_* and DATABASE_URL
   python map.py --districts 86 --out output/ad86.html   # one district
-  python map.py --cuts 0.90,0.75 --default-cut 0.90   # offer only the top 10% and 25% cuts
+  python map.py --cuts 0.90,0.75 --default-cut 0.75   # offer only the top 10% and 25% cuts, open on 25%
   python map.py --fixture ../data/fixtures/ad86_clusters.json --out output/ad86_clusters.html
 
 Environment (live mode)
@@ -956,8 +956,8 @@ def main(argv=None):
     ap.add_argument("--cuts", default="0.90,0.75,0.50",
                     help="comma-separated violations-per-unit percentile cuts offered on the map "
                          "(0.75 = top 25%%; default 0.90,0.75,0.50)")
-    ap.add_argument("--default-cut", dest="default_cut", type=float, default=0.75,
-                    help="cut selected when the page opens (must be one of --cuts; default 0.75)")
+    ap.add_argument("--default-cut", dest="default_cut", type=float, default=0.90,
+                    help="cut selected when the page opens (must be one of --cuts; default 0.90, the top 10%)")
     ap.add_argument("--radius", type=float, default=400, help="cluster radius in metres (default 400)")
     ap.add_argument("--min-cluster", dest="min_cluster", type=int, default=3, help="buildings per cluster (default 3)")
     ap.add_argument("--min-units", dest="min_units", type=int, default=6, help="minimum residential units (default 6)")
