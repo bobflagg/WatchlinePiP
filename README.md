@@ -46,8 +46,21 @@ The output is a single HTML file with the data embedded. It loads MapLibre GL fr
 and Esri light-gray basemap tiles, so it needs internet access when viewed but no other files.
 Options: `--cuts`, `--default-cut`, `--radius`, `--min-cluster`, `--min-units`; see `--help`.
 
+## Verifying results across pipeline changes
+Save a snapshot of each run and diff it against the previous one:
+
+```bash
+uv run python scripts/map.py --snapshot data/snapshots/NEW.json --snapshot-label "pipeline v2" --out output/x.html
+uv run python scripts/diff_snapshots.py data/snapshots/2026-12-09-baseline.json data/snapshots/NEW.json
+```
+The diff lists clusters that were added, removed, changed or moved (renumbered portfolios). Pass
+`--verified FILE` (a JSON list of hand-checked clusters; see the script's docstring) to flag
+verified clusters whose buildings changed. `data/snapshots/2026-12-09-baseline.json` is the baseline
+before portfolio pipeline tuning.
+
 ## Layout
 - `scripts/map.py` – queries, clustering, HTML page
+- `scripts/diff_snapshots.py` – compare two cluster snapshots
 - `scripts/build_programs.py` – builds `data/programs/program_flags.json`
 - `data/boundary/` – Assembly district boundaries; `data/fixtures/` – saved AD86 query results
 - `artifacts/` – AEP list and district names

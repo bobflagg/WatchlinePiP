@@ -871,6 +871,44 @@ def render(results, args):
         page = page.replace(key, js_json(val))
     return page
 
+# --------------------------------------------------------------------------- snapshot
+
+
+def _git_rev():
+    try:
+        import subprocess
+        r = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True)
+        return r.stdout.strip() or None
+    except OSError:
+        return None
+
+
+def snapshot(results, args):
+    """Machine-readable record of a run: parameters plus, per district and cut, each cluster's
+    portfolio and building BBLs. Compare two runs with scripts/diff_snapshots.py."""
+    out = {"generated": datetime.date.today().isoformat(), "code_rev": _git_rev(),
+           "data_through": results[0]["data"]["meta"].get("data_through"),
+           "label": args.snapshot_label,
+           "params": {"cuts": args.cuts, "radius": args.radius, "min_cluster": args.min_cluster,
+                      "min_units": args.min_units, "recent_since": args.recent_since,
+                      "fixture": bool(args.fixture)},
+           "districts": {}}
+    for r in results:
+        d, groups = r["data"], {}
+        for cut in args.cuts:
+            g = collections.defaultdict(list)
+            for c in d["cl"]:
+                if c["bbl"] in d["members"][cut]:
+                    g[c["pid"]].append(c)
+            groups[str(tier_label(cut))] = {
+                pid: {"bbls": sorted(m["bbl"] for m in ms), "units": sum(m["units"] for m in ms),
+                      "open_c": sum(m["openc"] for m in ms),
+                      "nodes": sorted({x["nodeId"] for m in ms for x in m["landlords"]})}
+                for pid, ms in sorted(g.items())}
+        out["districts"][str(r["ad"])] = groups
+    return out
+
+
 # --------------------------------------------------------------------------- main
 
 
@@ -922,6 +960,9 @@ def main(argv=None):
     ap.add_argument("--as-of", dest="as_of", help="date text for the footer (default: today)")
     ap.add_argument("--env-file", dest="env_file", help="path to the .env file (default: search from the current directory up, then the project root)")
     ap.add_argument("--fixture", help="replay saved query results instead of connecting")
+    ap.add_argument("--snapshot", help="also write a JSON snapshot of the clusters (for scripts/diff_snapshots.py)")
+    ap.add_argument("--snapshot-label", dest="snapshot_label", default="",
+                    help="free text stored in the snapshot, e.g. the portfolio pipeline version")
     ap.add_argument("--dump-fixture", help="save the query results used for this run")
     args = ap.parse_args(argv)
     args.names_path = args.names
@@ -955,6 +996,10 @@ def main(argv=None):
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(page, encoding="utf-8")
+    if args.snapshot:
+        Path(args.snapshot).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.snapshot).write_text(json.dumps(snapshot(results, args), indent=1) + "\n", encoding="utf-8")
+        print(f"Wrote snapshot {args.snapshot}", file=sys.stderr)
     if args.dump_fixture and isinstance(db, LiveBackend):
         db.dump(args.dump_fixture)
     for r in results:
