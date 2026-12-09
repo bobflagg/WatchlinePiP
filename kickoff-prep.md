@@ -10,9 +10,14 @@ A map of Assembly District 86 showing clusters of badly maintained buildings fro
 - **The 5-block cluster rule is what limits results.** With the strictest violation cut, 86 buildings in 54 portfolios qualify, but only 2 portfolios have 3 or more close together.
 - **Under a strict ownership match, the top-10% cut leaves one cluster,** and it belongs to what looks like a nonprofit. The other top-10% cluster (`1167-1`) joins two owners only through a shared business address. Expect to relax the cut.
 - **The program / rent-stabilization test filters little.** About 78% of pre-1974, 6+ unit lots are majority rent stabilized.
-- **Enforcement program and subsidy data are still missing.**
+- **A working interactive map now exists** for all 65 Assembly districts: https://bobflagg.github.io/WatchlinePiP/ (code in the repo of the same name). Pick a borough, then a district, then a violation cut (top 10 / 25 / 50%, default 25%); hover a portfolio in the legend to highlight its buildings.
+- **Program lists are now in:** 7A, AEP, Emergency Repair (ERP) and HPD-financed housing count toward the program test, along with the earlier rent-stabilization and DOF exemption tests. The first-pass numbers below predate this.
 
-## First-pass results (provisional, don't circulate)
+## Current map results (AD86, provisional, don't circulate)
+
+With the program lists added, AD86 has 162 buildings in clusters: **3 portfolios at the top-10% cut, 10 at top 25%, 24 at top 50%** (portfolios with 3+ buildings within 400 m). Cuts are percentiles computed within each district among 6+ unit buildings, so they mean different things in different districts. Four districts (AD31, AD59, AD62, AD63) have no clusters at the default cut. The tables below are the earlier first pass, before the program lists, and are superseded for counts.
+
+## First-pass results (earlier version)
 
 **Assumptions:** the AD86 boundary (1,724 lots with 3+ residential units); results limited to 6+ units; Watchline portfolios; open Class C violations per unit; a cluster is 3+ buildings within 400 m of one of them; "program" means certain DOF exemptions, or built before 1974 with a majority of units stabilized in 2024.
 
@@ -83,12 +88,14 @@ Portfolios are the graph's `portfolioId` values (the Postgres table matches them
 | Registrations, deeds | Loaded, through Oct 30, 2026 |
 | PLUTO | 26v3 |
 | Rent stabilization | 2018–2024 unit counts from tax bills, not DHCR registrations |
-| Affordability | Partial: DOF exemptions only (Article XI, 420-c, Mitchell-Lama, NYCHA, UDAAP etc.) |
-| AEP, Emergency Repair, 7A and other enforcement programs | **Not loaded** |
-| HPD-financed preservation and subsidy lists | **Not loaded** |
-| AD86 boundary | City Planning file in `data/boundary/ad86.geojson` (not loaded into the database) |
+| Affordability | DOF exemptions (Article XI, 420-c, Mitchell-Lama, NYCHA, UDAAP, HDFC) |
+| 7A | In the database (`hpd_litigations`); only open (PENDING) cases count, 32 citywide |
+| AEP | The AEP building list (250 buildings, addresses only), matched to PLUTO by address: 218 matched, 32 not (mostly spelling differences) |
+| Emergency Repair (ERP) | HPD OMO and HWO charges from NYC Open Data (not in the database); counts any work order since 2024-12-09, which is about 18,000 buildings citywide, so it is broad |
+| HPD-financed | HPD Affordable Housing Production by Building (NYC Open Data, `hg8x-zxpr`), about 6,400 BBLs |
+| District boundaries | All 65 Assembly districts from City Planning in `data/boundary/all_ad.geojson`; names from `artifacts/assembly-district-names.json` |
 
-Ask JustFix whether they already have the two missing datasets in their NYCDB.
+AEP, ERP and financed data are loaded from files in `data/programs/` (rebuilt by `scripts/build_programs.py`), not from the database. Ask JustFix whether they already have these in their NYCDB, and whether ERP should be narrower.
 
 ## Background
 
@@ -99,6 +106,8 @@ Ask JustFix whether they already have the two missing datasets in their NYCDB.
 
 ## Proposed plan to January
 
-1. **Week of Dec 14:** agree definitions; add enforcement program and subsidy data.
-2. **Week of Dec 21:** rerun with the new data; hand-check ownership links in candidate clusters.
-3. **Early January:** interactive map plus building list, with the evidence for each link and criterion.
+Done before the meeting: interactive map for all districts, per-district percentile cuts, and 7A, AEP, ERP and HPD-financed in the program test.
+
+1. **Week of Dec 14:** agree definitions (including how broad ERP should be); fix the 32 unmatched AEP addresses.
+2. **Week of Dec 21:** hand-check ownership links in candidate clusters; add a building list or outreach sheet if wanted.
+3. **Early January:** final interactive map with the evidence for each link and criterion; decide hosting (the repo is public for now) and whether to make it private.
