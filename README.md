@@ -1,0 +1,55 @@
+# WatchlinePiP
+
+A map of high-violation multi-family landlord portfolio clusters for each NYC Assembly district
+(built for Assemblymember Yudelka Tapia, AD86, Bronx), using JustFix's Watchline data.
+
+## What it shows
+A building is flagged when it is in the top 10 / 25 / 50% of its Assembly district for open HPD
+Class C violations per unit (buildings with 6+ units) **and** meets a program test. A cluster is
+3+ flagged buildings of the same Watchline portfolio within 400 m of each other.
+
+Program test (any of):
+- built before 1974 with more than half of units rent stabilized (2024)
+- DOF exemption: Article XI, 420-c, Mitchell-Lama, NYCHA, UDAAP, HDFC
+- open HPD 7A case
+- on the HPD Alternative Enforcement Program (AEP) list
+- HPD Emergency Repair Program (ERP) work order since 2024-12-09
+- HPD-financed affordable housing
+
+## Setup
+Python 3.13 with [uv](https://docs.astral.sh/uv/):
+
+```bash
+uv sync
+cp .env.example .env   # then fill in Neo4j (JustFix knowledge graph) and Postgres (Watchline) credentials
+```
+
+## Build the program flags
+`data/programs/` holds HPD downloads aggregated by BBL (NYC Open Data: OMO charges `mdbu-nrqn`,
+HWO charges `sbnd-xujn`, Affordable Housing Production by Building `hg8x-zxpr`). The AEP list is in
+`artifacts/` (addresses only; matched to PLUTO). Rebuild the combined flags with:
+
+```bash
+uv run python scripts/build_programs.py [--erp-since 2024-12-09]
+```
+
+## Build the map
+```bash
+uv run python scripts/map.py --out output/ad_clusters.html                  # all 65 districts
+uv run python scripts/map.py --districts 86 --out output/ad86.html          # one district
+uv run python scripts/map.py --fixture data/fixtures/ad86_clusters.json --districts 86   # offline, AD86 only
+```
+The output is a single HTML file with the data embedded. It loads MapLibre GL from the jsDelivr CDN
+and Esri light-gray basemap tiles, so it needs internet access when viewed but no other files.
+Options: `--cuts`, `--default-cut`, `--radius`, `--min-cluster`, `--min-units`; see `--help`.
+
+## Layout
+- `scripts/map.py` – queries, clustering, HTML page
+- `scripts/build_programs.py` – builds `data/programs/program_flags.json`
+- `data/boundary/` – Assembly district boundaries; `data/fixtures/` – saved AD86 query results
+- `artifacts/` – AEP list and district names
+- `kickoff-prep.md` – briefing notes
+
+## Known gaps
+- 32 of 250 AEP addresses did not match a PLUTO address.
+- ERP is broad (any work order in the window). Fixture mode lacks 7A data.

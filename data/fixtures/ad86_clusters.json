@@ -1,0 +1,2095 @@
+{
+ "_about": "Saved query results for scripts/map.py --fixture (collected 2026-12-09 through the MCP connections, not by map.py itself). Holds only the buildings in the top-50% clusters (150 of the 1,202 AD86 buildings with 6+ units); the percentile column pr is stored per building. Sections ending in '+' use a compact pipe-delimited row format (see FixtureBackend in map.py).",
+ "meta": [
+  {
+   "data_through": "2026-11-26",
+   "n_area": 1202
+  }
+ ],
+ "lots": [
+  {
+   "bbl": "2028780023",
+   "address": "1630 MONTGOMERY AVENUE",
+   "units": 39,
+   "year": 1927,
+   "lat": 40.8483244,
+   "lon": -73.9200944,
+   "openc": 61,
+   "recent": 41,
+   "pu": 1.564,
+   "pr": 0.9226,
+   "rs": true,
+   "rsunits": 39,
+   "afford": false,
+   "programs": null
+  },
+  {
+   "bbl": "2028780169",
+   "address": "1705 ANDREWS AVENUE SOUTH",
+   "units": 66,
+   "year": 1928,
+   "lat": 40.849778,
+   "lon": -73.9184805,
+   "openc": 146,
+   "recent": 123,
+   "pu": 2.212,
+   "pr": 0.9559,
+   "rs": true,
+   "rsunits": 65,
+   "afford": false,
+   "programs": null
+  },
+  {
+   "bbl": "2028790121",
+   "address": "1815 UNIVERSITY AVENUE",
+   "units": 26,
+   "year": 1922,
+   "lat": 40.8511178,
+   "lon": -73.9152619,
+   "openc": 39,
+   "recent": 0,
+   "pu": 1.5,
+   "pr": 0.9117,
+   "rs": true,
+   "rsunits": 25,
+   "afford": true,
+   "programs": "ARTICLE XI"
+  },
+  {
+   "bbl": "2028790123",
+   "address": "1805 UNIVERSITY AVENUE",
+   "units": 26,
+   "year": 1923,
+   "lat": 40.8510109,
+   "lon": -73.9153668,
+   "openc": 79,
+   "recent": 1,
+   "pu": 3.038,
+   "pr": 0.975,
+   "rs": true,
+   "rsunits": 24,
+   "afford": true,
+   "programs": "ARTICLE XI"
+  },
+  {
+   "bbl": "2030310027",
+   "address": "2358 WEBSTER AVENUE",
+   "units": 27,
+   "year": 1917,
+   "lat": 40.8575644,
+   "lon": -73.8943553,
+   "openc": 42,
+   "recent": 28,
+   "pu": 1.556,
+   "pr": 0.9201,
+   "rs": true,
+   "rsunits": 26,
+   "afford": false,
+   "programs": null
+  },
+  {
+   "bbl": "2030310034",
+   "address": "2374 WEBSTER AVENUE",
+   "units": 8,
+   "year": 1909,
+   "lat": 40.858006,
+   "lon": -73.8940654,
+   "openc": 17,
+   "recent": 12,
+   "pu": 2.125,
+   "pr": 0.9534,
+   "rs": true,
+   "rsunits": 8,
+   "afford": false,
+   "programs": null
+  },
+  {
+   "bbl": "2030310038",
+   "address": "2382 WEBSTER AVENUE",
+   "units": 8,
+   "year": 1909,
+   "lat": 40.8583626,
+   "lon": -73.8938443,
+   "openc": 22,
+   "recent": 9,
+   "pu": 2.75,
+   "pr": 0.97,
+   "rs": true,
+   "rsunits": 8,
+   "afford": true,
+   "programs": "420C"
+  },
+  {
+   "bbl": "2030310053",
+   "address": "4611 PARK AVENUE",
+   "units": 8,
+   "year": 1910,
+   "lat": 40.8577779,
+   "lon": -73.8937766,
+   "openc": 18,
+   "recent": 16,
+   "pu": 2.25,
+   "pr": 0.9567,
+   "rs": true,
+   "rsunits": 8,
+   "afford": true,
+   "programs": "ARTICLE XI"
+  },
+  {
+   "bbl": "2030320002",
+   "address": "2406 WEBSTER AVENUE",
+   "units": 8,
+   "year": 1909,
+   "lat": 40.8588536,
+   "lon": -73.893511,
+   "openc": 20,
+   "recent": 11,
+   "pu": 2.5,
+   "pr": 0.9634,
+   "rs": true,
+   "rsunits": 8,
+   "afford": true,
+   "programs": "420C"
+  },
+  {
+   "bbl": "2030320005",
+   "address": "2416 WEBSTER AVENUE",
+   "units": 8,
+   "year": 1909,
+   "lat": 40.8590785,
+   "lon": -73.8933082,
+   "openc": 26,
+   "recent": 11,
+   "pu": 3.25,
+   "pr": 0.98,
+   "rs": true,
+   "rsunits": 8,
+   "afford": false,
+   "programs": null
+  },
+  {
+   "bbl": "2030500022",
+   "address": "2270 WASHINGTON AVENUE",
+   "units": 20,
+   "year": 1907,
+   "lat": 40.8549145,
+   "lon": -73.8930618,
+   "openc": 33,
+   "recent": 16,
+   "pu": 1.65,
+   "pr": 0.9292,
+   "rs": true,
+   "rsunits": 20,
+   "afford": true,
+   "programs": "ARTICLE XI"
+  },
+  {
+   "bbl": "2030610022",
+   "address": "2027 MONTEREY AVENUE",
+   "units": 40,
+   "year": 1913,
+   "lat": 40.8485426,
+   "lon": -73.8944456,
+   "openc": 39,
+   "recent": 19,
+   "pu": 0.975,
+   "pr": 0.8326,
+   "rs": false,
+   "rsunits": null,
+   "afford": true,
+   "programs": "ARTICLE XI"
+  },
+  {
+   "bbl": "2030610032",
+   "address": "2005 MONTEREY AVENUE",
+   "units": 15,
+   "year": 1913,
+   "lat": 40.8478924,
+   "lon": -73.8947936,
+   "openc": 18,
+   "recent": 14,
+   "pu": 1.2,
+   "pr": 0.8801,
+   "rs": false,
+   "rsunits": null,
+   "afford": true,
+   "programs": "ARTICLE XI"
+  },
+  {
+   "bbl": "2030610034",
+   "address": "547 EAST 178 STREET",
+   "units": 18,
+   "year": 1913,
+   "lat": 40.8477553,
+   "lon": -73.8948733,
+   "openc": 18,
+   "recent": 3,
+   "pu": 1,
+   "pr": 0.8343,
+   "rs": false,
+   "rsunits": null,
+   "afford": true,
+   "programs": "ARTICLE XI"
+  },
+  {
+   "bbl": "2031430169",
+   "address": "2249 WEBSTER AVENUE",
+   "units": 21,
+   "year": 1913,
+   "lat": 40.855505,
+   "lon": -73.8964589,
+   "openc": 15,
+   "recent": 8,
+   "pu": 0.714,
+   "pr": 0.7602,
+   "rs": true,
+   "rsunits": 21,
+   "afford": false,
+   "programs": null
+  },
+  {
+   "bbl": "2031430171",
+   "address": "2247 WEBSTER AVENUE",
+   "units": 21,
+   "year": 1913,
+   "lat": 40.8554035,
+   "lon": -73.8965169,
+   "openc": 24,
+   "recent": 8,
+   "pu": 1.143,
+   "pr": 0.8684,
+   "rs": true,
+   "rsunits": 21,
+   "afford": false,
+   "programs": null
+  },
+  {
+   "bbl": "2031450025",
+   "address": "2283 TIEBOUT AVENUE",
+   "units": 16,
+   "year": 1925,
+   "lat": 40.8563843,
+   "lon": -73.8975564,
+   "openc": 33,
+   "recent": 22,
+   "pu": 2.063,
+   "pr": 0.9517,
+   "rs": true,
+   "rsunits": 16,
+   "afford": false,
+   "programs": null
+  },
+  {
+   "bbl": "2031450028",
+   "address": "2273 TIEBOUT AVENUE",
+   "units": 16,
+   "year": 1925,
+   "lat": 40.8561841,
+   "lon": -73.8977989,
+   "openc": 35,
+   "recent": 30,
+   "pu": 2.188,
+   "pr": 0.9542,
+   "rs": true,
+   "rsunits": 16,
+   "afford": false,
+   "programs": null
+  },
+  {
+   "bbl": "2031460067",
+   "address": "2311 TIEBOUT AVENUE",
+   "units": 20,
+   "year": 2013,
+   "lat": 40.8570839,
+   "lon": -73.8972734,
+   "openc": 41,
+   "recent": 30,
+   "pu": 2.05,
+   "pr": 0.9509,
+   "rs": false,
+   "rsunits": 20,
+   "afford": true,
+   "programs": "420C"
+  },
+  {
+   "bbl": "2031510010",
+   "address": "2322 RYER AVENUE",
+   "units": 21,
+   "year": 1916,
+   "lat": 40.8576752,
+   "lon": -73.8985269,
+   "openc": 39,
+   "recent": 27,
+   "pu": 1.857,
+   "pr": 0.9425,
+   "rs": true,
+   "rsunits": 20,
+   "afford": false,
+   "programs": null
+  },
+  {
+   "bbl": "2031510046",
+   "address": "2327 VALENTINE AVENUE",
+   "units": 26,
+   "year": 1915,
+   "lat": 40.8577187,
+   "lon": -73.8981147,
+   "openc": 33,
+   "recent": 22,
+   "pu": 1.269,
+   "pr": 0.8868,
+   "rs": true,
+   "rsunits": 25,
+   "afford": false,
+   "programs": null
+  },
+  {
+   "bbl": "2031520003",
+   "address": "2380 RYER AVENUE",
+   "units": 36,
+   "year": 1925,
+   "lat": 40.8593323,
+   "lon": -73.8978194,
+   "openc": 27,
+   "recent": 10,
+   "pu": 0.75,
+   "pr": 0.7777,
+   "rs": true,
+   "rsunits": 36,
+   "afford": true,
+   "programs": "420C"
+  },
+  {
+   "bbl": "2031580015",
+   "address": "2254 GRAND CONCOURSE",
+   "units": 12,
+   "year": 1950,
+   "lat": 40.8565674,
+   "lon": -73.8997504,
+   "openc": 35,
+   "recent": 15,
+   "pu": 2.917,
+   "pr": 0.9717,
+   "rs": true,
+   "rsunits": 12,
+   "afford": false,
+   "programs": null
+  },
+  {
+   "bbl": "2031590001",
+   "address": "2300 GRAND CONCOURSE",
+   "units": 68,
+   "year": 1940,
+   "lat": 40.8574699,
+   "lon": -73.8992574,
+   "openc": 54,
+   "recent": 27,
+   "pu": 0.794,
+   "pr": 0.7935,
+   "rs": true,
+   "rsunits": 68,
+   "afford": false,
+   "programs": null
+  },
+  {
+   "bbl": "2031630021",
+   "address": "2295 GRAND CONCOURSE",
+   "units": 31,
+   "year": 1930,
+   "lat": 40.8573805,
+   "lon": -73.9005083,
+   "openc": 26,
+   "recent": 9,
+   "pu": 0.839,
+   "pr": 0.8052,
+   "rs": true,
+   "rsunits": 31,
+   "afford": false,
+   "programs": null
+  },
+  {
+   "bbl": "2031640011",
+   "address": "2320 CRESTON AVENUE",
+   "units": 43,
+   "year": 1936,
+   "lat": 40.8584918,
+   "lon": -73.9002066,
+   "openc": 50,
+   "recent": 22,
+   "pu": 1.163,
+   "pr": 0.8743,
+   "rs": true,
+   "rsunits": 39,
+   "afford": false,
+   "programs": null
+  },
+  {
+   "bbl": "2031650011",
+   "address": "2390 CRESTON AVENUE",
+   "units": 20,
+   "year": 1911,
+   "lat": 40.8602585,
+   "lon": -73.89917,
+   "openc": 53,
+   "recent": 9,
+   "pu": 2.65,
+   "pr": 0.9675,
+   "rs": true,
+   "rsunits": 21,
+   "afford": false,
+   "programs": null
+  },
+  {
+   "bbl": "2031650022",
+   "address": "2414 CRESTON AVENUE",
+   "units": 30,
+   "year": 1914,
+   "lat": 40.8609636,
+   "lon": -73.8988002,
+   "openc": 21,
+   "recent": 14,
+   "pu": 0.7,
+   "pr": 0.7552,
+   "rs": true,
+   "rsunits": 30,
+   "afford": true,
+   "programs": "ARTICLE XI"
+  },
+  {
+   "bbl": "2031710031",
+   "address": "2259 CRESTON AVENUE",
+   "units": 42,
+   "year": 1937,
+   "lat": 40.857203,
+   "lon": -73.9016184,
+   "openc": 65,
+   "recent": 47,
+   "pu": 1.548,
+   "pr": 0.9192,
+   "rs": true,
+   "rsunits": 41,
+   "afford": false,
+   "programs": null
+  },
+  {
+   "bbl": "2031820004",
+   "address": "2240 WALTON AVENUE",
+   "units": 31,
+   "year": 1993,
+   "lat": 40.8572482,
+   "lon": -73.9031655,
+   "openc": 52,
+   "recent": 44,
+   "pu": 1.677,
+   "pr": 0.9317,
+   "rs": false,
+   "rsunits": 31,
+   "afford": true,
+   "programs": "420C"
+  },
+  {
+   "bbl": "2031820019",
+   "address": "2270 WALTON AVENUE",
+   "units": 54,
+   "year": 1993,
+   "lat": 40.8579313,
+   "lon": -73.9027488,
+   "openc": 54,
+   "recent": 43,
+   "pu": 1,
+   "pr": 0.8343,
+   "rs": false,
+   "rsunits": 53,
+   "afford": true,
+   "programs": "420C"
+  },
+  {
+   "bbl": "2031820045",
+   "address": "2255 MORRIS AVENUE",
+   "units": 43,
+   "year": 1941,
+   "lat": 40.8574152,
+   "lon": -73.9026664,
+   "openc": 38,
+   "recent": 14,
+   "pu": 0.884,
+   "pr": 0.816,
+   "rs": true,
+   "rsunits": 42,
+   "afford": false,
+   "programs": null
+  },
+  {
+   "bbl": "2031830033",
+   "address": "2352 WALTON AVENUE",
+   "units": 26,
+   "year": 1923,
+   "lat": 40.8598406,
+   "lon": -73.9015783,
+   "openc": 33,
+   "recent": 18,
+   "pu": 1.269,
+   "pr": 0.8868,
+   "rs": true,
+   "rsunits": 25,
+   "afford": false,
+   "programs": null
+  },
+  {
+   "bbl": "2031830037",
+   "address": "2356 WALTON AVENUE",
+   "units": 34,
+   "year": 1921,
+   "lat": 40.8600135,
+   "lon": -73.9014805,
+   "openc": 35,
+   "recent": 23,
+   "pu": 1.029,
+   "pr": 0.846,
+   "rs": true,
+   "rsunits": 34,
+   "afford": false,
+   "programs": null
+  },
+  {
+   "bbl": "2031840036",
+   "address": "2440 WALTON AVENUE",
+   "units": 16,
+   "year": 1926,
+   "lat": 40.8618076,
+   "lon": -73.9004366,
+   "openc": 35,
+   "recent": 26,
+   "pu": 2.188,
+   "pr": 0.9542,
+   "rs": true,
+   "rsunits": 14,
+   "afford": false,
+   "programs": null
+  },
+  {
+   "bbl": "2031950016",
+   "address": "38 WEST 182 STREET",
+   "units": 43,
+   "year": 1924,
+   "lat": 40.8573963,
+   "lon": -73.9063321,
+   "openc": 50,
+   "recent": 41,
+   "pu": 1.163,
+   "pr": 0.8743,
+   "rs": true,
+   "rsunits": 42,
+   "afford": true,
+   "programs": "ARTICLE XI"
+  },
+  {
+   "bbl": "2031980020",
+   "address": "2322 GRAND AVENUE",
+   "units": 22,
+   "year": 1922,
+   "lat": 40.8608365,
+   "lon": -73.9042883,
+   "openc": 30,
+   "recent": 1,
+   "pu": 1.364,
+   "pr": 0.8968,
+   "rs": true,
+   "rsunits": 22,
+   "afford": false,
+   "programs": null
+  },
+  {
+   "bbl": "2031990001",
+   "address": "41 WEST 184 STREET",
+   "units": 20,
+   "year": 1916,
+   "lat": 40.8612617,
+   "lon": -73.9040273,
+   "openc": 36,
+   "recent": 15,
+   "pu": 1.8,
+   "pr": 0.9376,
+   "rs": true,
+   "rsunits": 21,
+   "afford": false,
+   "programs": null
+  },
+  {
+   "bbl": "2032120053",
+   "address": "2348 UNIVERSITY AVENUE",
+   "units": 9,
+   "year": 1908,
+   "lat": 40.8620092,
+   "lon": -73.9051615,
+   "openc": 9,
+   "recent": 4,
+   "pu": 1,
+   "pr": 0.8343,
+   "rs": true,
+   "rsunits": 8,
+   "afford": false,
+   "programs": null
+  },
+  {
+   "bbl": "2032120078",
+   "address": "2409 GRAND AVENUE",
+   "units": 12,
+   "year": 1909,
+   "lat": 40.8622525,
+   "lon": -73.9040151,
+   "openc": 14,
+   "recent": 0,
+   "pu": 1.167,
+   "pr": 0.8768,
+   "rs": true,
+   "rsunits": 14,
+   "afford": false,
+   "programs": null
+  },
+  {
+   "bbl": "2032180064",
+   "address": "2291 UNIVERSITY AVENUE",
+   "units": 15,
+   "year": 1916,
+   "lat": 40.860932,
+   "lon": -73.906985,
+   "openc": 41,
+   "recent": 16,
+   "pu": 2.733,
+   "pr": 0.9692,
+   "rs": true,
+   "rsunits": 15,
+   "afford": false,
+   "programs": null
+  }
+ ],
+ "lot_graph": [
+  {
+   "bbl": "2030610022",
+   "pid": "10754-1",
+   "landlords": [
+    {
+     "nodeId": 36116,
+     "name": "EVELIN CASTILLO",
+     "addr": "955 EAST 163 STREET LOBBY, BRONX NY"
+    }
+   ]
+  },
+  {
+   "bbl": "2030610032",
+   "pid": "10754-1",
+   "landlords": [
+    {
+     "nodeId": 36116,
+     "name": "EVELIN CASTILLO",
+     "addr": "955 EAST 163 STREET LOBBY, BRONX NY"
+    }
+   ]
+  },
+  {
+   "bbl": "2030610034",
+   "pid": "10754-1",
+   "landlords": [
+    {
+     "nodeId": 36116,
+     "name": "EVELIN CASTILLO",
+     "addr": "955 EAST 163 STREET LOBBY, BRONX NY"
+    }
+   ]
+  },
+  {
+   "bbl": "2030310027",
+   "pid": "17792-1",
+   "landlords": [
+    {
+     "nodeId": 45881,
+     "name": "HENG LY",
+     "addr": "2751 GRAND CONCOURSE, BRONX NY"
+    }
+   ]
+  },
+  {
+   "bbl": "2030310034",
+   "pid": "17792-1",
+   "landlords": [
+    {
+     "nodeId": 45881,
+     "name": "HENG LY",
+     "addr": "2751 GRAND CONCOURSE, BRONX NY"
+    }
+   ]
+  },
+  {
+   "bbl": "2030310038",
+   "pid": "17792-1",
+   "landlords": [
+    {
+     "nodeId": 45881,
+     "name": "HENG LY",
+     "addr": "2751 GRAND CONCOURSE, BRONX NY"
+    }
+   ]
+  },
+  {
+   "bbl": "2030310053",
+   "pid": "17792-1",
+   "landlords": [
+    {
+     "nodeId": 45881,
+     "name": "HENG LY",
+     "addr": "2751 GRAND CONCOURSE, BRONX NY"
+    }
+   ]
+  },
+  {
+   "bbl": "2030320002",
+   "pid": "17792-1",
+   "landlords": [
+    {
+     "nodeId": 45881,
+     "name": "HENG LY",
+     "addr": "2751 GRAND CONCOURSE, BRONX NY"
+    }
+   ]
+  },
+  {
+   "bbl": "2030320005",
+   "pid": "17792-1",
+   "landlords": [
+    {
+     "nodeId": 45881,
+     "name": "HENG LY",
+     "addr": "2751 GRAND CONCOURSE, BRONX NY"
+    }
+   ]
+  },
+  {
+   "bbl": "2031450025",
+   "pid": "17792-1",
+   "landlords": [
+    {
+     "nodeId": 45881,
+     "name": "HENG LY",
+     "addr": "2751 GRAND CONCOURSE, BRONX NY"
+    }
+   ]
+  },
+  {
+   "bbl": "2031450028",
+   "pid": "17792-1",
+   "landlords": [
+    {
+     "nodeId": 45881,
+     "name": "HENG LY",
+     "addr": "2751 GRAND CONCOURSE, BRONX NY"
+    }
+   ]
+  },
+  {
+   "bbl": "2031460067",
+   "pid": "17792-1",
+   "landlords": [
+    {
+     "nodeId": 45881,
+     "name": "HENG LY",
+     "addr": "2751 GRAND CONCOURSE, BRONX NY"
+    }
+   ]
+  },
+  {
+   "bbl": "2031510010",
+   "pid": "17792-1",
+   "landlords": [
+    {
+     "nodeId": 45881,
+     "name": "HENG LY",
+     "addr": "2751 GRAND CONCOURSE, BRONX NY"
+    }
+   ]
+  },
+  {
+   "bbl": "2031510046",
+   "pid": "17792-1",
+   "landlords": [
+    {
+     "nodeId": 45881,
+     "name": "HENG LY",
+     "addr": "2751 GRAND CONCOURSE, BRONX NY"
+    }
+   ]
+  },
+  {
+   "bbl": "2031520003",
+   "pid": "17792-1",
+   "landlords": [
+    {
+     "nodeId": 45881,
+     "name": "HENG LY",
+     "addr": "2751 GRAND CONCOURSE, BRONX NY"
+    }
+   ]
+  },
+  {
+   "bbl": "2031580015",
+   "pid": "17792-1",
+   "landlords": [
+    {
+     "nodeId": 45881,
+     "name": "HENG LY",
+     "addr": "2751 GRAND CONCOURSE, BRONX NY"
+    }
+   ]
+  },
+  {
+   "bbl": "2031650022",
+   "pid": "17792-1",
+   "landlords": [
+    {
+     "nodeId": 45881,
+     "name": "HENG LY",
+     "addr": "2751 GRAND CONCOURSE, BRONX NY"
+    }
+   ]
+  },
+  {
+   "bbl": "2031820004",
+   "pid": "17792-1",
+   "landlords": [
+    {
+     "nodeId": 45881,
+     "name": "HENG LY",
+     "addr": "2751 GRAND CONCOURSE, BRONX NY"
+    }
+   ]
+  },
+  {
+   "bbl": "2031820019",
+   "pid": "17792-1",
+   "landlords": [
+    {
+     "nodeId": 45881,
+     "name": "HENG LY",
+     "addr": "2751 GRAND CONCOURSE, BRONX NY"
+    }
+   ]
+  },
+  {
+   "bbl": "2031830033",
+   "pid": "17792-1",
+   "landlords": [
+    {
+     "nodeId": 45881,
+     "name": "HENG LY",
+     "addr": "2751 GRAND CONCOURSE, BRONX NY"
+    }
+   ]
+  },
+  {
+   "bbl": "2031830037",
+   "pid": "17792-1",
+   "landlords": [
+    {
+     "nodeId": 45881,
+     "name": "HENG LY",
+     "addr": "2751 GRAND CONCOURSE, BRONX NY"
+    }
+   ]
+  },
+  {
+   "bbl": "2031950016",
+   "pid": "17792-1",
+   "landlords": [
+    {
+     "nodeId": 45881,
+     "name": "HENG LY",
+     "addr": "2751 GRAND CONCOURSE, BRONX NY"
+    }
+   ]
+  },
+  {
+   "bbl": "2031980020",
+   "pid": "10595-1",
+   "landlords": [
+    {
+     "nodeId": 47861,
+     "name": "IAN LAGOWITZ",
+     "addr": "24 CHURCH STREET, M NJ"
+    }
+   ]
+  },
+  {
+   "bbl": "2031990001",
+   "pid": "10595-1",
+   "landlords": [
+    {
+     "nodeId": 47861,
+     "name": "IAN LAGOWITZ",
+     "addr": "24 CHURCH STREET, M NJ"
+    }
+   ]
+  },
+  {
+   "bbl": "2032180064",
+   "pid": "10595-1",
+   "landlords": [
+    {
+     "nodeId": 47861,
+     "name": "IAN LAGOWITZ",
+     "addr": "24 CHURCH STREET, M NJ"
+    }
+   ]
+  },
+  {
+   "bbl": "2030500022",
+   "pid": "16532-1",
+   "landlords": [
+    {
+     "nodeId": 23069,
+     "name": "CONSOLATO CICCIU",
+     "addr": "660 EAST 183 STREET, BRONX NY"
+    }
+   ]
+  },
+  {
+   "bbl": "2031430169",
+   "pid": "16532-1",
+   "landlords": [
+    {
+     "nodeId": 23065,
+     "name": "CONSALATO CICCIU",
+     "addr": "660 EAST 183 STREET, BRONX NY"
+    }
+   ]
+  },
+  {
+   "bbl": "2031430171",
+   "pid": "16532-1",
+   "landlords": [
+    {
+     "nodeId": 23069,
+     "name": "CONSOLATO CICCIU",
+     "addr": "660 EAST 183 STREET, BRONX NY"
+    }
+   ]
+  },
+  {
+   "bbl": "2028780023",
+   "pid": "1167-1",
+   "landlords": [
+    {
+     "nodeId": 94207,
+     "name": "RCHRISTOPHER BRAMWELL",
+     "addr": "221-10 JAMAICA AVENUE 3 FL, QUEENS NY"
+    }
+   ]
+  },
+  {
+   "bbl": "2028780169",
+   "pid": "1167-1",
+   "landlords": [
+    {
+     "nodeId": 94207,
+     "name": "RCHRISTOPHER BRAMWELL",
+     "addr": "221-10 JAMAICA AVENUE 3 FL, QUEENS NY"
+    }
+   ]
+  },
+  {
+   "bbl": "2028790121",
+   "pid": "1167-1",
+   "landlords": [
+    {
+     "nodeId": 28327,
+     "name": "DERRICK LOVETT",
+     "addr": "22110 JAMAICA AVENUE 3 FL, BRONX NY"
+    }
+   ]
+  },
+  {
+   "bbl": "2028790123",
+   "pid": "1167-1",
+   "landlords": [
+    {
+     "nodeId": 28327,
+     "name": "DERRICK LOVETT",
+     "addr": "22110 JAMAICA AVENUE 3 FL, BRONX NY"
+    }
+   ]
+  },
+  {
+   "bbl": "2031640011",
+   "pid": "2678-1",
+   "landlords": [
+    {
+     "nodeId": 68598,
+     "name": "LEZE GAZIVODA",
+     "addr": "4419 THIRD AVENUE 4C, BRONX NY"
+    }
+   ]
+  },
+  {
+   "bbl": "2031710031",
+   "pid": "2678-1",
+   "landlords": [
+    {
+     "nodeId": 68598,
+     "name": "LEZE GAZIVODA",
+     "addr": "4419 THIRD AVENUE 4C, BRONX NY"
+    }
+   ]
+  },
+  {
+   "bbl": "2031820045",
+   "pid": "2678-1",
+   "landlords": [
+    {
+     "nodeId": 68597,
+     "name": "LEZE GAZIVODA",
+     "addr": "419 THIRD AVENUE 4C, BRONX NY"
+    }
+   ]
+  },
+  {
+   "bbl": "2031590001",
+   "pid": "2061-1",
+   "landlords": [
+    {
+     "nodeId": 26862,
+     "name": "DAVID TENNENBAUM",
+     "addr": "20 SOUTH BROADWAY 300, Y NY"
+    }
+   ]
+  },
+  {
+   "bbl": "2031630021",
+   "pid": "2061-1",
+   "landlords": [
+    {
+     "nodeId": 26862,
+     "name": "DAVID TENNENBAUM",
+     "addr": "20 SOUTH BROADWAY 300, Y NY"
+    }
+   ]
+  },
+  {
+   "bbl": "2031650011",
+   "pid": "2061-1",
+   "landlords": [
+    {
+     "nodeId": 26862,
+     "name": "DAVID TENNENBAUM",
+     "addr": "20 SOUTH BROADWAY 300, Y NY"
+    }
+   ]
+  },
+  {
+   "bbl": "2031840036",
+   "pid": "1036-2",
+   "landlords": [
+    {
+     "nodeId": 109509,
+     "name": "TIMOUR SHAFRAN",
+     "addr": "11 GRACE AVENUE, BROOKLYN NY"
+    }
+   ]
+  },
+  {
+   "bbl": "2032120053",
+   "pid": "1036-2",
+   "landlords": [
+    {
+     "nodeId": 98897,
+     "name": "RYAN ZAR",
+     "addr": "11 GRACE AVENUE 400B, QUEENS NY"
+    }
+   ]
+  },
+  {
+   "bbl": "2032120078",
+   "pid": "1036-2",
+   "landlords": [
+    {
+     "nodeId": 109510,
+     "name": "TIMOUR SHAFRAN",
+     "addr": "11 GRACE AVENUE, QUEENS NY"
+    }
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "a": 23065,
+   "b": 23069,
+   "type": "CONNECTED_BY_ADDRESS",
+   "weight": 2.684211
+  },
+  {
+   "a": 23065,
+   "b": 23069,
+   "type": "CONNECTED_BY_SPLINK",
+   "weight": 10.0
+  },
+  {
+   "a": 68597,
+   "b": 68598,
+   "type": "CONNECTED_BY_SPLINK",
+   "weight": 10.0
+  },
+  {
+   "a": 98897,
+   "b": 109509,
+   "type": "CONNECTED_BY_ADDRESS",
+   "weight": 2.0434783
+  },
+  {
+   "a": 98897,
+   "b": 109510,
+   "type": "CONNECTED_BY_ADDRESS",
+   "weight": 2.0434783
+  },
+  {
+   "a": 109509,
+   "b": 109510,
+   "type": "CONNECTED_BY_ADDRESS",
+   "weight": 3.0
+  },
+  {
+   "a": 109509,
+   "b": 109510,
+   "type": "CONNECTED_BY_NAME",
+   "weight": 2.5
+  }
+ ],
+ "path": [
+  {
+   "a": 94207,
+   "b": 28327,
+   "hops": 2,
+   "nodes": [
+    {
+     "nodeId": 94207,
+     "name": "RCHRISTOPHER BRAMWELL",
+     "addr": "221-10 JAMAICA AVENUE 3 FL, QUEENS NY"
+    },
+    {
+     "nodeId": 28326,
+     "name": "DERRICK LOVETT",
+     "addr": "221-10 JAMAICA AVENUE, QUEENS NY"
+    },
+    {
+     "nodeId": 28327,
+     "name": "DERRICK LOVETT",
+     "addr": "22110 JAMAICA AVENUE 3 FL, BRONX NY"
+    }
+   ],
+   "edges": [
+    {
+     "type": "CONNECTED_BY_ADDRESS",
+     "weight": 2.0
+    },
+    {
+     "type": "CONNECTED_BY_SPLINK",
+     "weight": 10.0
+    }
+   ]
+  }
+ ],
+ "portfolio_info": [
+  {
+   "pid": "17792-1",
+   "nLots": 134
+  },
+  {
+   "pid": "16532-1",
+   "nLots": 74
+  },
+  {
+   "pid": "1167-1",
+   "nLots": 212
+  },
+  {
+   "pid": "2061-1",
+   "nLots": 104
+  },
+  {
+   "pid": "2678-1",
+   "nLots": 76
+  },
+  {
+   "pid": "10595-1",
+   "nLots": 97
+  },
+  {
+   "pid": "10754-1",
+   "nLots": 38
+  },
+  {
+   "pid": "1036-2",
+   "nLots": 240
+  }
+ ],
+ "hpd": [
+  {
+   "bbl": "2028780023",
+   "type": "CorporateOwner",
+   "name": "ARISTA UAC PROPERTIES, LLC"
+  },
+  {
+   "bbl": "2028780023",
+   "type": "HeadOfficer",
+   "name": "RCHRISTOPHER BRAMWELL"
+  },
+  {
+   "bbl": "2028780169",
+   "type": "CorporateOwner",
+   "name": "ARISTA UAC PROPERTIES, LLC"
+  },
+  {
+   "bbl": "2028780169",
+   "type": "HeadOfficer",
+   "name": "RCHRISTOPHER BRAMWELL"
+  },
+  {
+   "bbl": "2028790121",
+   "type": "CorporateOwner",
+   "name": "MBD WEST APTS., LLC"
+  },
+  {
+   "bbl": "2028790121",
+   "type": "HeadOfficer",
+   "name": "DERRICK LOVETT"
+  },
+  {
+   "bbl": "2028790123",
+   "type": "CorporateOwner",
+   "name": "MBD WEST APTS., LLC"
+  },
+  {
+   "bbl": "2028790123",
+   "type": "HeadOfficer",
+   "name": "DERRICK LOVETT"
+  },
+  {
+   "bbl": "2030310027",
+   "type": "CorporateOwner",
+   "name": "NEW FORDHAM HDFC"
+  },
+  {
+   "bbl": "2030310027",
+   "type": "HeadOfficer",
+   "name": "HENG LY"
+  },
+  {
+   "bbl": "2030310034",
+   "type": "CorporateOwner",
+   "name": "NEW FORDHAM HDFC"
+  },
+  {
+   "bbl": "2030310034",
+   "type": "HeadOfficer",
+   "name": "HENG LY"
+  },
+  {
+   "bbl": "2030310038",
+   "type": "CorporateOwner",
+   "name": "WEBSTER RYER HDFC"
+  },
+  {
+   "bbl": "2030310038",
+   "type": "HeadOfficer",
+   "name": "HENG LY"
+  },
+  {
+   "bbl": "2030310053",
+   "type": "CorporateOwner",
+   "name": "METRO PARK HDFC"
+  },
+  {
+   "bbl": "2030310053",
+   "type": "HeadOfficer",
+   "name": "HENG LY"
+  },
+  {
+   "bbl": "2030320002",
+   "type": "CorporateOwner",
+   "name": "WEBSTER RYER HDFC"
+  },
+  {
+   "bbl": "2030320002",
+   "type": "HeadOfficer",
+   "name": "HENG LY"
+  },
+  {
+   "bbl": "2030320005",
+   "type": "CorporateOwner",
+   "name": "NEW FORDHAM HDFC"
+  },
+  {
+   "bbl": "2030320005",
+   "type": "HeadOfficer",
+   "name": "HENG LY"
+  },
+  {
+   "bbl": "2030500022",
+   "type": "CorporateOwner",
+   "name": "WASHINGTON AVENUE HDFC"
+  },
+  {
+   "bbl": "2030500022",
+   "type": "HeadOfficer",
+   "name": "CONSOLATO CICCIU"
+  },
+  {
+   "bbl": "2030610022",
+   "type": "CorporateOwner",
+   "name": "2015 MONTEREY AVE LLC"
+  },
+  {
+   "bbl": "2030610022",
+   "type": "HeadOfficer",
+   "name": "EVELIN CASTILLO"
+  },
+  {
+   "bbl": "2030610032",
+   "type": "CorporateOwner",
+   "name": "2015 MONTEREY AVE LLC"
+  },
+  {
+   "bbl": "2030610032",
+   "type": "HeadOfficer",
+   "name": "EVELIN CASTILLO"
+  },
+  {
+   "bbl": "2030610034",
+   "type": "CorporateOwner",
+   "name": "2015 MONTEREY AVE LLC"
+  },
+  {
+   "bbl": "2030610034",
+   "type": "HeadOfficer",
+   "name": "EVELIN CASTILLO"
+  },
+  {
+   "bbl": "2031430169",
+   "type": "CorporateOwner",
+   "name": "2249 WEBSTER AVE HDFC"
+  },
+  {
+   "bbl": "2031430169",
+   "type": "HeadOfficer",
+   "name": "CONSALATO CICCIU"
+  },
+  {
+   "bbl": "2031430171",
+   "type": "CorporateOwner",
+   "name": "2247 WEBSTER AVE HDFC"
+  },
+  {
+   "bbl": "2031430171",
+   "type": "HeadOfficer",
+   "name": "CONSOLATO CICCIU"
+  },
+  {
+   "bbl": "2031450025",
+   "type": "CorporateOwner",
+   "name": "United Neighbors"
+  },
+  {
+   "bbl": "2031450025",
+   "type": "HeadOfficer",
+   "name": "Heng Ly"
+  },
+  {
+   "bbl": "2031450028",
+   "type": "CorporateOwner",
+   "name": "United Neighbors"
+  },
+  {
+   "bbl": "2031450028",
+   "type": "HeadOfficer",
+   "name": "Heng Ly"
+  },
+  {
+   "bbl": "2031460067",
+   "type": "CorporateOwner",
+   "name": "TIEBOUT GREEN LLC"
+  },
+  {
+   "bbl": "2031460067",
+   "type": "HeadOfficer",
+   "name": "HENG LY"
+  },
+  {
+   "bbl": "2031510010",
+   "type": "CorporateOwner",
+   "name": "United Neighbors"
+  },
+  {
+   "bbl": "2031510010",
+   "type": "HeadOfficer",
+   "name": "Heng Ly"
+  },
+  {
+   "bbl": "2031510046",
+   "type": "CorporateOwner",
+   "name": "United Neighbors"
+  },
+  {
+   "bbl": "2031510046",
+   "type": "HeadOfficer",
+   "name": "Heng Ly"
+  },
+  {
+   "bbl": "2031520003",
+   "type": "CorporateOwner",
+   "name": "WEBSTER RYER HDFC"
+  },
+  {
+   "bbl": "2031520003",
+   "type": "HeadOfficer",
+   "name": "HENG LY"
+  },
+  {
+   "bbl": "2031580015",
+   "type": "CorporateOwner",
+   "name": "United Neighbors"
+  },
+  {
+   "bbl": "2031580015",
+   "type": "HeadOfficer",
+   "name": "Heng Ly"
+  },
+  {
+   "bbl": "2031590001",
+   "type": "CorporateOwner",
+   "name": "2300 GC LLC"
+  },
+  {
+   "bbl": "2031590001",
+   "type": "HeadOfficer",
+   "name": "DAVID TENNENBAUM"
+  },
+  {
+   "bbl": "2031630021",
+   "type": "CorporateOwner",
+   "name": "2295 GC LLC"
+  },
+  {
+   "bbl": "2031630021",
+   "type": "HeadOfficer",
+   "name": "DAVID TENNENBAUM"
+  },
+  {
+   "bbl": "2031640011",
+   "type": "CorporateOwner",
+   "name": "2320 CRESTON AVE"
+  },
+  {
+   "bbl": "2031640011",
+   "type": "HeadOfficer",
+   "name": "LEZE GAZIVODA"
+  },
+  {
+   "bbl": "2031650011",
+   "type": "CorporateOwner",
+   "name": "2390 C LLC"
+  },
+  {
+   "bbl": "2031650011",
+   "type": "HeadOfficer",
+   "name": "DAVID TENNENBAUM"
+  },
+  {
+   "bbl": "2031650022",
+   "type": "CorporateOwner",
+   "name": "CRESTON HEIGHTS LLC"
+  },
+  {
+   "bbl": "2031650022",
+   "type": "HeadOfficer",
+   "name": "HENG LY"
+  },
+  {
+   "bbl": "2031710031",
+   "type": "CorporateOwner",
+   "name": "2259 REALTY LLC"
+  },
+  {
+   "bbl": "2031710031",
+   "type": "HeadOfficer",
+   "name": "LEZE GAZIVODA"
+  },
+  {
+   "bbl": "2031820004",
+   "type": "CorporateOwner",
+   "name": "TWO WALTONS HDFC"
+  },
+  {
+   "bbl": "2031820004",
+   "type": "HeadOfficer",
+   "name": "HENG LY"
+  },
+  {
+   "bbl": "2031820019",
+   "type": "CorporateOwner",
+   "name": "TWO WALTONS HDFC"
+  },
+  {
+   "bbl": "2031820019",
+   "type": "HeadOfficer",
+   "name": "HENG LY"
+  },
+  {
+   "bbl": "2031820045",
+   "type": "CorporateOwner",
+   "name": "2255 MORRIS AVE LLC"
+  },
+  {
+   "bbl": "2031820045",
+   "type": "HeadOfficer",
+   "name": "LEZE GAZIVODA"
+  },
+  {
+   "bbl": "2031830033",
+   "type": "CorporateOwner",
+   "name": "NEW FORDHAM HDFC"
+  },
+  {
+   "bbl": "2031830033",
+   "type": "HeadOfficer",
+   "name": "HENG LY"
+  },
+  {
+   "bbl": "2031830037",
+   "type": "CorporateOwner",
+   "name": "NEW FORDHAM HDFC"
+  },
+  {
+   "bbl": "2031830037",
+   "type": "HeadOfficer",
+   "name": "HENG LY"
+  },
+  {
+   "bbl": "2031840036",
+   "type": "CorporateOwner",
+   "name": "POINT 2440 REALTY LLC"
+  },
+  {
+   "bbl": "2031840036",
+   "type": "HeadOfficer",
+   "name": "Timour Shafran"
+  },
+  {
+   "bbl": "2031950016",
+   "type": "CorporateOwner",
+   "name": "182ND STREET HDFC"
+  },
+  {
+   "bbl": "2031950016",
+   "type": "HeadOfficer",
+   "name": "HENG LY"
+  },
+  {
+   "bbl": "2031980020",
+   "type": "CorporateOwner",
+   "name": "CAP 2322 GRAND AVE PROPERTY OWNER LLC"
+  },
+  {
+   "bbl": "2031980020",
+   "type": "HeadOfficer",
+   "name": "Ian Lagowitz"
+  },
+  {
+   "bbl": "2031990001",
+   "type": "CorporateOwner",
+   "name": "CAP 41 W 184 PROPERTY OWNER LLC"
+  },
+  {
+   "bbl": "2031990001",
+   "type": "HeadOfficer",
+   "name": "Ian Lagowitz"
+  },
+  {
+   "bbl": "2032120053",
+   "type": "CorporateOwner",
+   "name": "POINT 2348 REALTY LLC"
+  },
+  {
+   "bbl": "2032120053",
+   "type": "HeadOfficer",
+   "name": "RYAN Zar"
+  },
+  {
+   "bbl": "2032120078",
+   "type": "CorporateOwner",
+   "name": "POINT GRAND HOLDINGS LLC"
+  },
+  {
+   "bbl": "2032120078",
+   "type": "HeadOfficer",
+   "name": "Timour Shafran"
+  },
+  {
+   "bbl": "2032180064",
+   "type": "CorporateOwner",
+   "name": "CAP 2291 UNIVERSE ST PROPERTY OWNER LLC"
+  },
+  {
+   "bbl": "2032180064",
+   "type": "HeadOfficer",
+   "name": "Ian Lagowitz"
+  }
+ ],
+ "lots+": {
+  "cols": "bbl,address,units:int,year:int,lat:float,lon:float,openc:int,recent:int,pu:float,pr:float,rs:bool,rsunits:int,afford:bool,programs",
+  "rows": [
+   "2027900059|343 EAST 173 STREET|21|1915|40.8436582|-73.9053141|9|6|0.429|0.6137|t|21|f|",
+   "2027950032|1769 EASTBURN AVENUE|26|1926|40.8461092|-73.9086359|8|1|0.308|0.5204|t|26|f|",
+   "2027950034|1761 EASTBURN AVENUE|27|1926|40.8459445|-73.9086505|20|10|0.741|0.7744|t|27|f|",
+   "2027950038|1755 EASTBURN AVENUE|27|1927|40.8457634|-73.9086652|19|14|0.704|0.7585|t|26|f|",
+   "2027970021|1772 WEEKS AVENUE|21|1916|40.8462178|-73.9071647|9|3|0.429|0.6137|t|20|t|ARTICLE XI",
+   "2027970023|1776 WEEKS AVENUE|21|1916|40.846355|-73.9071536|9|3|0.429|0.6137|t|20|t|ARTICLE XI",
+   "2027990035|1775 CLAY AVENUE|49|1941|40.8461776|-73.9050105|15|6|0.306|0.5187|t|49|f|",
+   "2027990045|1755 CLAY AVENUE|36|1938|40.8456095|-73.9050583|13|4|0.361|0.567|t|35|f|",
+   "2028000006|1814 WEEKS AVENUE|9|1910|40.8472168|-73.9070801|7|4|0.778|0.791|t|9|f|",
+   "2028020014|220 MT HOPE PLACE|32|1923|40.8480527|-73.9055067|11|7|0.344|0.5529|t|32|f|",
+   "2028020017|226 MT HOPE PLACE|32|1923|40.848003|-73.905232|33|12|1.031|0.8468|t|32|f|",
+   "2028020046|255 EAST 176 STREET|54|1939|40.8476018|-73.9045712|22|3|0.407|0.5987|t|55|f|",
+   "2028020066|233 EAST 176 STREET|16|1912|40.8477039|-73.9053192|25|9|1.563|0.9217|t|17|f|",
+   "2028020068|229 EAST 176 STREET|16|1912|40.8477233|-73.905471|8|4|0.5|0.6603|t|17|f|",
+   "2028070067|2031 CRESTON AVENUE|30|1919|40.8523427|-73.9055512|12|10|0.4|0.5895|t|25|f|",
+   "2028110024|1964 GRAND CONCOURSE|35|1923|40.8508211|-73.9043497|11|5|0.314|0.5254|t|35|f|",
+   "2028630010|2000 DAVIDSON AVENUE|16|1925|40.8526503|-73.9092631|7|2|0.438|0.6245|t|20|f|",
+   "2028630014|2016 DAVIDSON AVENUE|16|1926|40.8530562|-73.9088938|24|18|1.5|0.9117|t|13|f|",
+   "2028630015|2020 DAVIDSON AVENUE|16|1925|40.853155|-73.9088033|10|3|0.625|0.7269|t|11|f|",
+   "2028780083|1633 UNIVERSITY AVENUE|59|1924|40.848502|-73.9188255|36|31|0.61|0.7211|t|59|f|",
+   "2029080015|442 EAST 176 STREET|24|1910|40.8460826|-73.8997879|32|20|1.333|0.8943|t|24|t|ARTICLE XI",
+   "2029080017|446 EAST 176 STREET|24|1931|40.8460276|-73.8996253|14|6|0.583|0.7111|t|24|t|ARTICLE XI",
+   "2029170006|1824 WASHINGTON AVENUE|8|1931|40.8450031|-73.8988353|7|6|0.875|0.811|t|8|t|ARTICLE XI",
+   "2030300140|2246 WEBSTER AVENUE|21|1913|40.8551587|-73.8959099|11|7|0.524|0.6869|t|19|f|",
+   "2030310017|2334 WEBSTER AVENUE|28|1913|40.8569499|-73.8947576|20|4|0.714|0.7602|t|25|f|",
+   "2030310021|2348 WEBSTER AVENUE|63|2005|40.8572928|-73.8945293|27|18|0.429|0.6137|f|63|t|420C",
+   "2030310029|2362 WEBSTER AVENUE|26|1917|40.8576906|-73.8942756|10|2|0.385|0.5795|t|25|f|",
+   "2030310051|4619 PARK AVENUE|8|1910|40.8579507|-73.893657|5|5|0.625|0.7269|t|8|t|ARTICLE XI",
+   "2030320055|4673 PARK AVENUE|7|1910|40.8586281|-73.8929944|3|1|0.429|0.6137|t|8|f|",
+   "2030370060|4470 PARK AVENUE|20|1912|40.8542878|-73.8950401|6|5|0.3|0.5079|t|20|t|ARTICLE XI",
+   "2030370062|4478 PARK AVENUE|31|1916|40.854414|-73.8949676|14|9|0.452|0.6328|t|30|f|",
+   "2030370075|2183 WASHINGTON AVENUE|21|1910|40.8539196|-73.8945961|14|11|0.667|0.7444|t|21|t|ARTICLE XI",
+   "2030500025|480 EAST 183 STREET|20|1907|40.8550188|-73.8929677|10|6|0.5|0.6603|t|20|t|ARTICLE XI",
+   "2030610026|2019 MONTEREY AVENUE|54|1914|40.8482244|-73.8946376|26|11|0.481|0.652|f||t|ARTICLE XI",
+   "2030610036|551 EAST 178 STREET|45|1926|40.8476889|-73.8943421|24|1|0.533|0.6903|f||t|ARTICLE XI",
+   "2030620017|547 EAST 180 STREET|20|1916|40.8506165|-73.8932928|6|5|0.3|0.5079|t|20|t|420C",
+   "2030690063|2070 ARTHUR AVENUE|27|1915|40.8486224|-73.8916912|55|44|2.037|0.9492|t|24|f|",
+   "2030690065|2074 ARTHUR AVENUE|27|1915|40.8487486|-73.8916187|14|7|0.519|0.6828|t|23|f|",
+   "2030690078|612 EAST 180 STREET|26|1913|40.8490034|-73.8911954|24|12|0.923|0.8243|t|25|f|",
+   "2030700005|2110 ARTHUR AVENUE|27|1914|40.8497581|-73.8910532|13|10|0.481|0.652|t|27|f|",
+   "2031430122|2097 WEBSTER AVENUE|8|1909|40.8526247|-73.898296|5|0|0.625|0.7269|t|8|f|",
+   "2031430140|2200 TIEBOUT AVENUE|74|1937|40.8549216|-73.8978623|30|9|0.405|0.5962|t|71|f|",
+   "2031450031|2263 TIEBOUT AVENUE|16|1925|40.8560195|-73.8978968|11|11|0.688|0.7494|t|16|f|",
+   "2031450032|2259 TIEBOUT AVENUE|16|1925|40.8559345|-73.8979548|5|3|0.313|0.5229|t|16|f|",
+   "2031460055|2345 TIEBOUT AVENUE|66|1940|40.8577561|-73.8969542|22|11|0.333|0.5379|t|67|f|",
+   "2031460063|2321 TIEBOUT AVENUE|52|1917|40.8572732|-73.8971683|22|20|0.423|0.6078|t|52|t|420C",
+   "2031460069|2307 TIEBOUT AVENUE|26|1931|40.8569577|-73.8973459|14|9|0.538|0.6911|t|25|f|",
+   "2031500041|2229 VALENTINE AVENUE|43|1936|40.8558228|-73.8989273|19|9|0.442|0.6286|t|42|f|",
+   "2031510012|2326 RYER AVENUE|26|1916|40.8578069|-73.8984724|17|9|0.654|0.741|t|25|f|",
+   "2031510030|2363 VALENTINE AVENUE|39|1916|40.858679|-73.8977228|15|9|0.385|0.5795|t|38|f|",
+   "2031520029|2385 VALENTINE AVENUE|46|1922|40.8592497|-73.8974833|26|16|0.565|0.7027|t|46|f|",
+   "2031560018|2077 ANTHONY AVENUE|20|1923|40.8531028|-73.9020293|7|4|0.35|0.5587|t|20|f|",
+   "2031560096|2080 GRAND CONCOURSE|53|1920|40.8535832|-73.902119|21|18|0.396|0.5887|t|54|f|",
+   "2031560129|2082 ANTHONY AVENUE|60|1940|40.853146|-73.9012232|25|4|0.417|0.6045|t|60|f|",
+   "2031570011|2172 ANTHONY AVENUE|22|1916|40.8548337|-73.9008556|14|0|0.636|0.7344|t|22|t|ARTICLE XI",
+   "2031600005|2064 CRESTON AVENUE|30|1922|40.8532197|-73.9040462|13|9|0.433|0.6203|t|30|f|",
+   "2031600009|2070 CRESTON AVENUE|30|1922|40.8534145|-73.9038615|9|2|0.3|0.5079|t|30|f|",
+   "2031610001|2084 CRESTON AVENUE|52|1920|40.8539986|-73.9033438|29|11|0.558|0.6986|t|51|f|",
+   "2031620009|2170 CRESTON AVENUE|29|1931|40.8553344|-73.9021959|18|14|0.621|0.7261|t|29|f|",
+   "2031640015|2332 CRESTON AVENUE|43|1913|40.8587414|-73.900058|28|2|0.651|0.7402|t|43|f|",
+   "2031650004|2380 CRESTON AVENUE|20|1915|40.8598635|-73.899402|10|4|0.5|0.6603|t|21|f|",
+   "2031690009|2078 MORRIS AVENUE|72|1926|40.8539969|-73.9044825|42|32|0.583|0.7111|t|71|f|",
+   "2031690043|2095 CRESTON AVENUE|79|1928|40.854323|-73.9038566|92|49|1.165|0.8759|t|78|f|",
+   "2031690051|2083 CRESTON AVENUE|25|1921|40.8537716|-73.9042442|13|2|0.52|0.6844|t|25|f|",
+   "2031690053|2075 CRESTON AVENUE|31|1921|40.8536207|-73.9043854|20|3|0.645|0.7386|t|28|f|",
+   "2031690055|2063 CRESTON AVENUE|40|1922|40.8534397|-73.9045447|17|13|0.425|0.6112|t|40|f|",
+   "2031700015|2192 MORRIS AVENUE|44|1950|40.8558318|-73.9029869|27|6|0.614|0.7219|t|43|f|",
+   "2031700032|2229 CRESTON AVENUE|33|1915|40.8563279|-73.9021366|36|18|1.091|0.8609|t|33|f|",
+   "2031710042|121 EAST 182 STREET|32|1965|40.8566132|-73.9019699|19|5|0.594|0.7161|t|30|f|",
+   "2031710044|111 EAST 182 STREET|22|1926|40.8567726|-73.9022227|17|9|0.773|0.7885|t|21|f|",
+   "2031720008|2314 MORRIS AVENUE|37|1923|40.8585943|-73.9012765|12|12|0.324|0.5337|t|37|t|420C",
+   "2031720040|2301 CRESTON AVENUE|29|1921|40.8580068|-73.9010966|9|3|0.31|0.5212|t|28|f|",
+   "2031730054|2385 CRESTON AVENUE|73|1925|40.86027|-73.8998063|30|5|0.411|0.6028|t|73|f|",
+   "2031740024|62 EAST 190 STREET|26|1916|40.8628574|-73.8988407|11|2|0.423|0.6078|t|26|t|ARTICLE XI",
+   "2031800016|2159 MORRIS AVENUE|21|1917|40.8554483|-73.9039309|7|6|0.333|0.5379|t|20|f|",
+   "2031810001|2170 WALTON AVENUE|36|1924|40.8559644|-73.9039663|24|13|0.667|0.7444|t|36|f|",
+   "2031810022|62 EAST 182 STREET|24|1921|40.8566965|-73.9031302|10|5|0.417|0.6045|t|24|t|ARTICLE XI",
+   "2031820050|2249 MORRIS AVENUE|49|1927|40.8571656|-73.9028222|15|11|0.306|0.5187|t|49|f|",
+   "2031820058|2237 MORRIS AVENUE|30|1936|40.8569489|-73.9029563|14|5|0.467|0.6428|t|30|f|",
+   "2031830013|2324 WALTON AVENUE|60|1950|40.8590862|-73.9020458|21|12|0.35|0.5587|t|60|f|",
+   "2031860032|2195 WALTON AVENUE|42|1929|40.8565986|-73.9041787|26|18|0.619|0.7236|t|42|f|",
+   "2031870047|2323 WALTON AVENUE|66|1928|40.8591636|-73.9026096|25|17|0.379|0.5787|t|66|f|",
+   "2031930001|2042 GRAND AVENUE|50|1923|40.854135|-73.9089502|26|20|0.52|0.6844|t|50|t|420C",
+   "2031930021|2073 DAVIDSON AVENUE|33|1923|40.8547188|-73.9080095|69|27|2.091|0.9525|t|34|f|",
+   "2031930024|2065 DAVIDSON AVENUE|43|1925|40.8545186|-73.9081941|22|13|0.512|0.6786|t|42|t|420C",
+   "2031950012|2176 GRAND AVENUE|54|1954|40.8571412|-73.9064879|18|5|0.333|0.5379|t|54|f|",
+   "2031950022|28 WEST 182 STREET|30|1927|40.857267|-73.9059563|14|8|0.467|0.6428|t|33|f|",
+   "2031950051|2170 DAVIDSON AVENUE|31|1924|40.8568771|-73.9057327|38|5|1.226|0.8818|t|34|f|",
+   "2031960001|2200 GRAND AVENUE|49|1932|40.8578051|-73.9061327|28|22|0.571|0.7061|t|49|f|",
+   "2031960023|17 WEST 182 STREET|65|1936|40.8574942|-73.9052547|84|59|1.292|0.8918|t|65|f|",
+   "2031960038|2201 JEROME AVENUE|61|1941|40.8574335|-73.9048571|36|26|0.59|0.7144|t|60|f|",
+   "2031960056|2280 GRAND AVENUE|26|1924|40.8587653|-73.9055457|18|12|0.692|0.7519|t|26|f|",
+   "2031960058|2265 DAVIDSON AVENUE|49|1926|40.8585839|-73.9052567|34|15|0.694|0.7527|t|49|f|",
+   "2031970001|2280 GRAND AVENUE|50|1927|40.8590972|-73.90535|18|10|0.36|0.5654|t|50|f|",
+   "2031970009|2285 DAVIDSON AVENUE|51|1923|40.8592286|-73.9048581|23|16|0.451|0.6311|t|51|t|ARTICLE XI",
+   "2031990031|2419 DAVIDSON AVENUE|33|1922|40.862227|-73.9029739|21|10|0.636|0.7344|t|32|f|",
+   "2031990059|2390 DAVIDSON AVENUE|38|1938|40.8613568|-73.9028993|25|15|0.658|0.7427|t|38|f|",
+   "2031990072|2420 DAVIDSON AVENUE|27|1923|40.8620344|-73.9024681|11|7|0.407|0.5987|t|26|f|",
+   "2032060022|2081 GRAND AVENUE|52|1924|40.855079|-73.9087537|33|18|0.635|0.7336|t|52|f|",
+   "2032080015|2243 GRAND AVENUE|19|1909|40.8583022|-73.9064501|10|5|0.526|0.6886|t|23|f|",
+   "2032080043|2265 GRAND AVENUE|21|1925|40.8589496|-73.9060587|7|3|0.333|0.5379|t|20|f|",
+   "2032110009|2170 UNIVERSITY AVENUE|111|1959|40.8578046|-73.9089054|49|23|0.441|0.6278|t|112|f|",
+   "2032120026|2294 UNIVERSITY AVENUE|27|1923|40.860583|-73.9064758|8|3|0.296|0.5062|t|27|f|",
+   "2032120028|2300 UNIVERSITY AVENUE|27|1923|40.8607092|-73.9063635|9|2|0.333|0.5379|t|27|f|",
+   "2032180009|2272 ANDREWS AVENUE NORTH|27|1923|40.8604963|-73.9078461|17|11|0.63|0.7327|t|27|t|ARTICLE XI",
+   "2032180058|2305 UNIVERSITY AVENUE|54|1924|40.8612639|-73.9066845|40|37|0.741|0.7744|t|56|f|",
+   "2032250007|111 WEST 183 STREET|48|1941|40.8604725|-73.9090246|40|29|0.833|0.8027|t|48|t|420C",
+   "2032250022|2295 ANDREWS AVENUE NORTH|36|1922|40.8612402|-73.9079246|11|7|0.306|0.5162|t|38|t|ARTICLE XI",
+   "2032250052|135 WEST 183 STREET|52|1924|40.860663|-73.9104271|21|5|0.404|0.5953|t|51|t|ARTICLE XI"
+  ]
+ },
+ "hpd+": {
+  "cols": "bbl,officer,corp",
+  "rows": [
+   "2027900059|JOSH HUBI|343 E 173 LLC",
+   "2027950032|MILKJOR SHLLAKU|SHLLAKU HOLDINGS, LLC",
+   "2027950034|MILKJOR SHLLAKU|SHLLAKU HOLDINGS LLC",
+   "2027950038|MILKJOR SHLLAKU|SHLLAKU HOLDINGS, LLC",
+   "2027970021|CONSOLATO CICCIU|WEEKS AVENUE HDFC",
+   "2027970023|CONSOLATO CICCIU|WEEKS AVENUE HDFC",
+   "2027990035|JOSH HUBI|1775 CLAY REALTY LLC",
+   "2027990045|JOSH HUBI|1755 CLAY LLC",
+   "2028000006|CONSOLATO CICCIU|WEEKS AVENUE HDFC",
+   "2028020014|ANGEL ORTIZ|YAROK REALTY INC.",
+   "2028020017|ANGEL ORTIZ|2062 HOLDING CORP",
+   "2028020046|JOSH HUBI|255 E LLC",
+   "2028020066|SOL BERGER|FORDHAM STUDIOS CO. LLC",
+   "2028020068|SOL BERGER|FORDHAM STUDIOS CO. LLC",
+   "2028070067|RAMON ESCOBAR|WALTON CLUSTER LP",
+   "2028110024|ANGIE Rodriguez|1964 GC LLC",
+   "2028630010|SAM KLEIN|2000 HOLDINGS LLC",
+   "2028630014|SAM KLEIN|2016 REALTY LLC",
+   "2028630015|SAM KLEIN|2020 DAVIDSON LLC",
+   "2028780083|RCHRISTOPHER BRAMWELL|ARISTA UAC PROPERTIES, LLC",
+   "2029080015|ALEXANDER HAJIBAY|VIP 1 PARTNERS LLC",
+   "2029080017|ALEXZANDEr HAJIBAy|VIP 1 PARTNERS LLC",
+   "2029170006|ALEXANDER HAJIBAY|VIP 1 PARNTERS LLC",
+   "2030300140|CONSOLATO CICCIU|2246 WEBSTER AVE HDFC",
+   "2030310017|AARON BAUER|2334, LLC",
+   "2030310021|HENG LY|JACOBS PLACE LLC",
+   "2030310029|HENG LY|NEW FORDHAM HDFC",
+   "2030310051|HENG LY|PARK GATES LLC",
+   "2030320055|HENG LY|4673 HDFC",
+   "2030370060|CONSOLATO CICCIU|BATHGATE BELMONT APT HDFC",
+   "2030370062|CONSOLATO CICCIU|440 E. 182 ST. HDFC",
+   "2030370075|CONSOLATO CICCIU|BATHGATE BELMONT APARTMENT HDFC",
+   "2030500025|CONSOLATO CICCIU|WASHINGTON AVENUE HDFC",
+   "2030610026|EVELIN CASTILLO|2015 MONTEREY AVE LLC",
+   "2030610036|EVELIN CASTILLO|2015 MONTEREY AVE LLC",
+   "2030620017|CONSOLATO CICCIU|TRI-BEL, L.P.",
+   "2030690063|JACOB EISENSTEIN|2070 ARTHUR LLC",
+   "2030690065|Jacob Eisenstein|2070 ARTHOR LLc",
+   "2030690078|ISAAC WEINBERG|612 GV LLC",
+   "2030700005|ISAAC WEINBERG|2110 GV LLC",
+   "2031430122|CALVIN SEECHARAN|LSAG REALTY LLC",
+   "2031430140|ANTHONY GAZIVODA|A & E TIEBOUT REALTY LLC",
+   "2031450031|Heng Ly|United Neighbors",
+   "2031450032|Heng Ly|United Neighbors",
+   "2031460055|JOSH HUBI|2345 TIEBOUT LLC",
+   "2031460063|JUMELIA ABRAHAMSON|RECLAIM HDFC",
+   "2031460069|Heng Ly|United Neighbors",
+   "2031500041|AARON BAUER|VAL BAU REALTY COPORATION",
+   "2031510012|Heng Ly|Fordham Bedford Housing Corporation",
+   "2031510030|AARON BAUER|GESHER REALTY CORPORATION",
+   "2031520029|HENG LY|2385 VALENTINE AVE HDFC",
+   "2031560018|SEFIK GUNES|2077 A LLC",
+   "2031560096|SEFIK GUNES|2080 GC LLC",
+   "2031560129|AARON BAUER|LANFRAN REALTY CORP",
+   "2031570011|HENG LY|2172 ANTHONY AVE HDFC",
+   "2031600005|RAMON ESCOBAR|WALTON CLUSTER LP",
+   "2031600009|RAMON ESCOBAR|WALTON CLUSTER LP",
+   "2031610001|YEHUDA SPIRA|2084 CRESTON LLC",
+   "2031620009|HENRIK BERISHA|ONCREST HOLDINGS LLC",
+   "2031640015|MARTIN MEYER|1940 HOLDINGS LTD",
+   "2031650004|SENAD TOSKIC|2380 C LLC",
+   "2031690009|ANGELA GAZIVODA|2078 MORRIS LLC",
+   "2031690043|JUDAH SPIRA|2095 CRESTON LLC",
+   "2031690051|JOSEPH MURIANA|RECLAIM ROUND II HDFC",
+   "2031690053|JUDAH SPIRA|2075 CRESTON LLC",
+   "2031690055|JUDAH SPIRA|2065 CRESTON LLC",
+   "2031700015|ANTHONY GAZIVODA|MOSTAR REALTY LLC",
+   "2031700032|ANTHONY GAZIVODA|CONCREST REALTY LLC",
+   "2031710042|ANGELA GAZIVODA|STARI EQUITIES LLC",
+   "2031710044|MARTIN MEYER|111 EAST 182 CORP",
+   "2031720008|HENG LY|BURNSIDE HDFC",
+   "2031720040|SEFIK GUNES|2301 C LLC",
+   "2031730054|MARTIN MEYER|2385 LLC",
+   "2031740024|Heng Ly|Fordham Bedford Housing Corporation",
+   "2031800016|Heng Ly|United Neighbors",
+   "2031810001|RAMON ESCOBAR|WALTON CLUSTER LP",
+   "2031810022|HENG LY|182ND STREET HDFC",
+   "2031820050|Heng Ly|United Neighbors",
+   "2031820058|ANTHONY GAZIVODA|DOBRO HOLDINGS LLC",
+   "2031830013|JOSH HUBI|2324 LLC",
+   "2031860032|ANGELA GAZIVODA|2195 WALTON LLC",
+   "2031870047|HENG LY|2323 WALTON AVE HDFC",
+   "2031930001|JUMELIA ABRAHAMSON|RECLAIM HDFC",
+   "2031930021|JOSEPH YEGANEH|BCBG MGMT LLC",
+   "2031930024|Heng Ly|West Side Bronx",
+   "2031950012|JOSH HUBI|2176 LLC",
+   "2031950022|KENNY NASAB|ELIYAH MGMT LLC",
+   "2031950051|ARASH MERABI|JUDAH MGMT LLC",
+   "2031960001|ANTHONY GAZIVODA|2200 GRAND LLC",
+   "2031960023|ANTHONY GAZIVODA|17 WEST 182 LLC",
+   "2031960038|JOSH HUBI|1 WEST LLC",
+   "2031960056|SEFIK GUNES|2264 G LLC",
+   "2031960058|MARK ENGEL|2265 DAVIDSON REALTY LLC",
+   "2031970001|SEFIK GUNES|GRAND 1 LLC",
+   "2031970009|HENG LY|METRO PARK HDFC",
+   "2031990031|SEFIK GUNES|2419 D LLC",
+   "2031990059|SEFIK GUNES|2390 LLC",
+   "2031990072|SEFIK GUNES|2420 LLC",
+   "2032060022|HENG LY|56-58 W 180TH ST HDFC",
+   "2032080015|ARASH MERABI|BH 26 MGMT LLC",
+   "2032080043|ANGIE Rodriguez|2265 GRAND LLC",
+   "2032110009|DAVID SCHORR|2170 U LLC",
+   "2032120026|STEVE FINKELSTEIN|2294-2300 LLC",
+   "2032120028|STEVE FINKELSTEIN|2294-2300 LLC",
+   "2032180009|MARK ENGEL|NEWSTART REALTY HDFC, INC",
+   "2032180058|STEVE FINKELSTEIN|2305 AVENUE LLC D",
+   "2032250007|Heng Ly|West Side Bronx",
+   "2032250022|HENG LY|METRO PARK HDFC",
+   "2032250052|MARK ENGEL|135 REALTY HDFC, INC"
+  ]
+ },
+ "lot_graph+": {
+  "cols": "bbl,pid,ids",
+  "rows": [
+   "2027900059|2923-1|60870",
+   "2027950032|27728-1|81376",
+   "2027950034|27728-1|81376",
+   "2027950038|27728-1|81376",
+   "2027970021|16532-1|23069",
+   "2027970023|16532-1|23069",
+   "2027990035|2923-1|60870",
+   "2027990045|2923-1|60870",
+   "2028000006|16532-1|23069",
+   "2028020014|550-1|6886",
+   "2028020017|550-1|6886",
+   "2028020046|2923-1|60870",
+   "2028020066|550-1|104697",
+   "2028020068|550-1|104697",
+   "2028070067|78900-1|93525",
+   "2028110024|2923-1|7531",
+   "2028630010|12881-1|99799",
+   "2028630014|12881-1|99799",
+   "2028630015|12881-1|99799",
+   "2028780083|1167-1|94207",
+   "2029080015|125-1|3637",
+   "2029080017|125-1|3942",
+   "2029170006|125-1|3637",
+   "2030300140|16532-1|23069",
+   "2030310017|76-1|88",
+   "2030310021|17792-1|45881",
+   "2030310029|17792-1|45881",
+   "2030310051|17792-1|45881",
+   "2030320055|17792-1|45881",
+   "2030370060|16532-1|23069",
+   "2030370062|16532-1|23069",
+   "2030370075|16532-1|23069",
+   "2030500025|16532-1|23069",
+   "2030610026|10754-1|36116",
+   "2030610036|10754-1|36116",
+   "2030620017|16532-1|23069",
+   "2030690063|42805-1|50357",
+   "2030690065|42805-1|50357",
+   "2030690078|42805-1|49237",
+   "2030700005|42805-1|49237",
+   "2031430122|3353-1|16675",
+   "2031430140|3353-1|8961",
+   "2031450031|17792-1|45881",
+   "2031450032|17792-1|45881",
+   "2031460055|2923-1|60870",
+   "2031460063|17792-1|62407",
+   "2031460069|17792-1|45881",
+   "2031500041|76-1|88",
+   "2031510012|17792-1|45881",
+   "2031510030|76-1|88",
+   "2031520029|17792-1|45881",
+   "2031560018|2923-1|101572",
+   "2031560096|2923-1|101572",
+   "2031560129|76-1|88",
+   "2031570011|17792-1|45881",
+   "2031600005|78900-1|93526",
+   "2031600009|78900-1|93527",
+   "2031610001|45691-1|116288",
+   "2031620009|3353-1|45918",
+   "2031640015|28727-1|76334",
+   "2031650004|2061-1|101714",
+   "2031690009|3353-1|7052",
+   "2031690043|45691-1|61770",
+   "2031690051|17792-1|60195",
+   "2031690053|45691-1|61770",
+   "2031690055|45691-1|61770",
+   "2031700015|3353-1|8961",
+   "2031700032|3353-1|8961",
+   "2031710042|3353-1|7052",
+   "2031710044|28727-1|76334",
+   "2031720008|17792-1|45881",
+   "2031720040|2923-1|101572",
+   "2031730054|28727-1|76334",
+   "2031740024|17792-1|45881",
+   "2031800016|17792-1|45881",
+   "2031810001|78900-1|93526",
+   "2031810022|17792-1|45881",
+   "2031820050|17792-1|45881",
+   "2031820058|3353-1|8961",
+   "2031830013|2923-1|60870",
+   "2031860032|3353-1|7053",
+   "2031870047|17792-1|45881",
+   "2031930001|17792-1|62407",
+   "2031930021|8262-1|60676",
+   "2031930024|17792-1|45881",
+   "2031950012|2923-1|60870",
+   "2031950022|8262-1|64692",
+   "2031950051|8262-1|10168",
+   "2031960001|3353-1|8961",
+   "2031960023|3353-1|8961",
+   "2031960038|2923-1|60870",
+   "2031960056|2923-1|101572",
+   "2031960058|54353-1|75630",
+   "2031970001|2923-1|101572",
+   "2031970009|17792-1|45881",
+   "2031990031|2923-1|101572",
+   "2031990059|2923-1|101573",
+   "2031990072|2923-1|101572",
+   "2032060022|17792-1|45881",
+   "2032080015|8262-1|10167",
+   "2032080043|2923-1|7531",
+   "2032110009|2923-1|26694",
+   "2032120026|8051-1|106054",
+   "2032120028|8051-1|106054",
+   "2032180009|54353-1|75628",
+   "2032180058|8051-1|106054",
+   "2032250007|17792-1|45881",
+   "2032250022|17792-1|45881",
+   "2032250052|54353-1|75628"
+  ]
+ },
+ "landlord_nodes": {
+  "cols": "nodeId:int,name,addr",
+  "rows": [
+   "101572|SEFIK GUNES|452 EAST 149 STREET 401, BRONX NY",
+   "101573|SEFIK GUNES|5676 RIVERDALE AVENUE 307, BRONX NY",
+   "10167|ARASH MERABI|1826 MONROE AVENUE MGMNT, BRONX NY",
+   "10168|ARASH MERABI|1826 MONROE AVENUE MGMT, BRONX NY",
+   "101714|SENAD TOSKIC|20 SOUTH BROADWAY 300, Y NY",
+   "104697|SOL BERGER|2562 BRIGGS AVENUE, BRONX NY",
+   "106054|STEVE FINKELSTEIN|111 BROOK STREET 105, SCARSDALE NY",
+   "116288|YEHUDA SPIRA|27 AUDUBON AVENUE BSMT, MANHATTAN NY",
+   "16675|CALVIN SEECHARAN|3331 WHITE PLAINS ROAD 101, BRONX NY",
+   "23069|CONSOLATO CICCIU|660 EAST 183 STREET, BRONX NY",
+   "26694|DAVID SCHORR|5676 RIVERDALE AVENUE 307, BRONX NY",
+   "36116|EVELIN CASTILLO|955 EAST 163 STREET LOBBY, BRONX NY",
+   "3637|ALEXANDER HAJIBAY|6 EAST 45 STREET 2 FL, MANHATTAN NY",
+   "3942|ALEXZANDER HAJIBAY|6 EAST 45 STREET 2 FL, MANHATTAN NY",
+   "45881|HENG LY|2751 GRAND CONCOURSE, BRONX NY",
+   "45918|HENRIK BERISHA|3331 WHITE PLAINS ROAD 101, BRONX NY",
+   "49237|ISAAC WEINBERG|244 WEST 54 STREET 702, MANHATTAN NY",
+   "50357|JACOB EISENSTEIN|244 WEST 54 STREET 702, MANHATTAN NY",
+   "60195|JOSEPH MURIANA|2751 GRAND CONCOURSE, BRONX NY",
+   "60676|JOSEPH YEGANEH|1826 MONROE AVENUE MGMT, BRONX NY",
+   "60870|JOSH HUBI|332 EAST 149 STREET 100, BRONX NY",
+   "61770|JUDAH SPIRA|27 AUDUBON AVENUE BSMT, MANHATTAN NY",
+   "62407|JUMELIA ABRAHAMSON|2751 GRAND CONCOURSE, BRONX NY",
+   "64692|KENNY NASAB|1826 MONROE AVENUE MGMNT, BRONX NY",
+   "6886|ANGEL ORTIZ|2562 BRIGGS AVENUE, BRONX NY",
+   "7052|ANGELA GAZIVODA|3331 WHITE PLAINS ROAD 101, BRONX NY",
+   "7053|ANGELA GAZIVODA|3331 WHITE PLAINS ROAD SUITE TENTH 101, BRONX NY",
+   "7531|ANGIE RODRIGUEZ|452 EAST 149 STREET 401, BRONX NY",
+   "75628|MARK ENGEL|1601 BRONXDALE AVENUE 201, BRONX NY",
+   "75630|MARK ENGEL|1601 BRONXDALE, BRONX NY",
+   "76334|MARTIN MEYER|1139 EAST 12 STREET, BROOKLYN NY",
+   "81376|MILKJOR SHLLAKU|1178 EAST 180 STREET, BRONX NY",
+   "88|AARON BAUER|1624 WEBSTER AVENUE, BRONX NY",
+   "8961|ANTHONY GAZIVODA|3331 WHITE PLAINS ROAD 101, BRONX NY",
+   "93525|RAMON ESCOBAR|2432 GRAND CONCOURSE 504, BRONX NY",
+   "93526|RAMON ESCOBAR|2432 GRAND CONCOURSE 504, BRONX NY",
+   "93527|RAMON ESCOBAR|2432 GRAND COURSE 504, BRONX NY",
+   "94207|RCHRISTOPHER BRAMWELL|221-10 JAMAICA AVENUE 3 FL, QUEENS NY",
+   "99799|SAM KLEIN|3810 14 AVENUE, BROOKLYN NY"
+  ]
+ },
+ "edges+": {
+  "cols": "a:int,b:int,type,weight:float",
+  "rows": [
+   "3637|3942|CONNECTED_BY_ADDRESS|2.761905",
+   "3637|3942|CONNECTED_BY_DEED|10.0",
+   "3637|3942|CONNECTED_BY_SPLINK|10.0",
+   "6886|104697|CONNECTED_BY_ADDRESS|2.0",
+   "7052|7053|CONNECTED_BY_SPLINK|10.0",
+   "7052|8961|CONNECTED_BY_ADDRESS|2.5",
+   "7052|16675|CONNECTED_BY_ADDRESS|2.0",
+   "7052|45918|CONNECTED_BY_ADDRESS|2.0",
+   "7531|101572|CONNECTED_BY_ADDRESS|2.0",
+   "8961|16675|CONNECTED_BY_ADDRESS|2.0",
+   "8961|45918|CONNECTED_BY_ADDRESS|2.0",
+   "10167|10168|CONNECTED_BY_ADDRESS|3.0",
+   "10167|10168|CONNECTED_BY_NAME|2.5",
+   "10167|10168|CONNECTED_BY_SPLINK|10.0",
+   "10167|60676|CONNECTED_BY_ADDRESS|2.0",
+   "10167|64692|CONNECTED_BY_ADDRESS|2.0",
+   "10168|60676|CONNECTED_BY_ADDRESS|2.0",
+   "10168|64692|CONNECTED_BY_ADDRESS|2.0",
+   "16675|45918|CONNECTED_BY_ADDRESS|2.0",
+   "26694|101572|CONNECTED_BY_DEED|10.0",
+   "26694|101573|CONNECTED_BY_ADDRESS|2.0416667",
+   "26862|101714|CONNECTED_BY_ADDRESS|2.0344828",
+   "45881|60195|CONNECTED_BY_ADDRESS|2.0",
+   "45881|62407|CONNECTED_BY_ADDRESS|2.0",
+   "49237|50357|CONNECTED_BY_DEED|10.0",
+   "60195|62407|CONNECTED_BY_ADDRESS|2.030303",
+   "60676|64692|CONNECTED_BY_ADDRESS|2.0",
+   "60870|101573|CONNECTED_BY_DEED|10.0",
+   "61770|116288|CONNECTED_BY_ADDRESS|2.388889",
+   "61770|116288|CONNECTED_BY_DEED|10.0",
+   "75628|75630|CONNECTED_BY_SPLINK|10.0",
+   "93525|93526|CONNECTED_BY_SPLINK|10.0",
+   "93525|93527|CONNECTED_BY_NAME|2.35714286565781",
+   "93525|93527|CONNECTED_BY_SPLINK|10.0",
+   "93526|93527|CONNECTED_BY_SPLINK|10.0"
+  ]
+ },
+ "portfolio_info+": {
+  "cols": "pid,nLots:int",
+  "rows": [
+   "2923-1|196",
+   "27728-1|26",
+   "550-1|21",
+   "78900-1|26",
+   "12881-1|78",
+   "125-1|162",
+   "76-1|46",
+   "42805-1|41",
+   "3353-1|73",
+   "45691-1|29",
+   "28727-1|9",
+   "8262-1|34",
+   "54353-1|100",
+   "8051-1|72"
+  ]
+ },
+ "boro": [
+  {
+   "borocode": "2",
+   "n": 1
+  }
+ ]
+}

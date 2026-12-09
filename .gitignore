@@ -1,0 +1,22 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Credentials
+.env
+.env.*
+!.env.example
+
+# Local-only
+.claude/settings.local.json
+ignore-this-directory/
+
+# Generated map pages (undecided where/whether to publish; see README)
+output/
