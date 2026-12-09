@@ -178,7 +178,7 @@ map.on("load", ()=>{
     tip.setLngLat(e.lngLat).setHTML(
       `<b>${esc(p.address)}</b>${top}<br><span class="pp">BBL ${esc(p.bbl)}</span>`+
       `<div class="mrow">${esc(p.units)} res units · built ${esc(yr)}</div>`+
-      `<div class="mrow"><b>${esc(p.openc)}</b> open Class C (${esc(p.pu)} per unit, percentile ${esc(p.pctile)} of AD86 buildings with 6+ units)</div>`+
+      `<div class="mrow"><b>${esc(p.openc)}</b> open Class C (${esc(p.pu)} per unit, percentile ${esc(p.pctile)} among this district's buildings with 6+ units)</div>`+
       `<div class="mrow">${esc(p.recent)} of them inspected since ${esc(RECENT_SINCE)}</div>`+
       `<div class="mrow">Program basis: ${esc(p.basis)||"?"}</div>`+
       `<div class="mrow">HPD head officer: ${esc(p.officer)||"?"}<br>HPD corporate owner: ${esc(p.owner)||"?"}</div>`+
