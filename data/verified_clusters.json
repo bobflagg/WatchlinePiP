@@ -1,1 +1,17 @@
-[]
+[
+ {
+  "district": 86,
+  "cut": 25,
+  "pid": "2061-1",
+  "bbls": [
+   "2031590001",
+   "2031630021",
+   "2031650011"
+  ],
+  "reviewer": "Claude (automated cross-check, not human review)",
+  "date": "2026-12-09",
+  "notes": "Checked 2026-12-09 against PLUTO, HPD registrations, HPD violations (DB and NYC Open Data wvxf-dwi5), litigations. All 3 buildings (2300 and 2295 Grand Concourse, 2390 Creston) registered to David Tennenbaum at 20 South Broadway via separate LLCs; pairwise distances 106, 310, 339 m (within 400 m); in AD86; pctiles 79.3, 80.5, 96.8 (all >= 75). Open Class C 54+26+53=133 matches DB; live Open Data shows 137 (2300 GC 58), likely violations added after the DB snapshot. Rent stab units 21 of 20 at 2390 Creston is a source quirk. Not checked: ownership beyond HPD registrations (ACRIS deeds, DOS entity filings), field conditions.",
+  "snapshot": "2026-12-09",
+  "label": "baseline before portfolio pipeline tuning"
+ }
+]
