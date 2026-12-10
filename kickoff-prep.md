@@ -10,12 +10,32 @@ A map of Assembly District 86 showing clusters of badly maintained buildings fro
 - **The 5-block cluster rule is what limits results.** With the strictest violation cut, 86 buildings in 54 portfolios qualify, but only 2 portfolios have 3 or more close together.
 - **Under a strict ownership match, the top-10% cut leaves one cluster,** and it belongs to what looks like a nonprofit. The other top-10% cluster (`1167-1`) joins two owners only through a shared business address. Expect to relax the cut.
 - **The program / rent-stabilization test filters little.** About 78% of pre-1974, 6+ unit lots are majority rent stabilized.
-- **A working interactive map now exists** for all 65 Assembly districts: https://bobflagg.github.io/WatchlinePiP/ (code in the repo of the same name). Pick a borough, then a district, then a violation cut (top 10 / 25 / 50%, default now 10%); hover a portfolio in the legend to highlight its buildings.
+- **A working interactive map now exists** for all 65 Assembly districts: https://bobflagg.github.io/WatchlinePiP/ (code in the repo of the same name). Pick a borough, then a district, then how many ranked portfolios to show (top 10 / top 20 / all, default top 10); hover a portfolio in the legend to highlight its buildings.
+- **"Top ten" is settled (Joel, after the kickoff):** ten was a loose cap to keep the output actionable, and "top" means violations per unit across each portfolio's surfaced buildings. The map now ranks portfolios with clusters by open Class C per unit, pooled over their cluster buildings (total violations / total units), with the mean of building rates shown alongside. Buildings must be in their district's top 50% to count; the 400 m rule stays.
 - **Program lists are now in:** 7A, AEP, Emergency Repair (ERP) and HPD-financed housing count toward the program test, along with the earlier rent-stabilization and DOF exemption tests. The first-pass numbers below predate this.
 
 ## Current map results (AD86, provisional, don't circulate)
 
-With the program lists added, AD86 has 162 buildings in clusters: **3 portfolios at the top-10% cut, 10 at top 25%, 24 at top 50%** (portfolios with 3+ buildings within 400 m). Cuts are percentiles computed within each district among 6+ unit buildings, so they mean different things in different districts. Four districts (AD31, AD59, AD62, AD63) have no clusters at the default cut. The tables below are the earlier first pass, before the program lists, and are superseded for counts.
+With the program lists added and buildings limited to the district's top 50%, AD86 has **24 portfolios with clusters (162 buildings); the top 10 cover 37 buildings and the top 20 cover 131.** Percentiles are computed within each district among 6+ unit buildings, so they mean different things in different districts.
+
+AD86 top 10 by pooled open Class C per unit:
+
+| Rank | Portfolio | Buildings | Units | Open Class C | Per unit (pooled) | Mean of buildings |
+|---|---|---|---|---|---|---|
+| 1 | `2963-1` | 3 | 162 | 611 | 3.77 | 3.85 |
+| 2 | `10595-1` | 3 | 57 | 107 | 1.88 | 1.97 |
+| 3 | `1167-1` | 5 | 216 | 361 | 1.67 | 1.78 |
+| 4 | `1036-2` | 3 | 37 | 58 | 1.57 | 1.45 |
+| 5 | `2678-1` | 3 | 128 | 153 | 1.20 | 1.20 |
+| 6 | `8262-1` | 4 | 113 | 131 | 1.16 | 1.08 |
+| 7 | `2061-1` | 4 | 139 | 143 | 1.03 | 1.20 |
+| 8 | `12251-1` | 5 | 185 | 185 | 1.00 | 1.28 |
+| 9 | `42805-1` | 4 | 107 | 106 | 0.99 | 0.99 |
+| 10 | `125-1` | 3 | 56 | 53 | 0.95 | 0.93 |
+
+Per-unit ranking favours small portfolios: the largest, `17792-1` (Heng Ly, 43 buildings), is #11 pooled and would be #9 on the mean. The #1 portfolio's corporate owner on HPD registrations is Neighborhood Restore, which is worth a look before anyone treats it as a bad actor.
+
+The tables below are the earlier first pass, before the program lists, and are superseded for counts.
 
 ## First-pass results (earlier version)
 
@@ -60,7 +80,7 @@ Portfolios are the graph's `portfolioId` values (the Postgres table matches them
 ## Questions to settle tomorrow
 
 **Definitions**
-1. "Top ten portfolios": ranked by what (buildings, units, violations, violations per unit), and counted in AD86 or citywide?
+1. ~~"Top ten portfolios": ranked by what, and counted in AD86 or citywide?~~ Settled: ranked within the district by open Class C per unit over each portfolio's surfaced buildings; ten is a loose cap.
 2. "Multi-family": 3+ units or 6+?
 3. "Highest per unit": what cutoff? In AD86 (3+ units) the median is 0.23 open C per unit and the 90th percentile is 1.55.
 4. Should old violations count? About 21% of open Class C violations there were inspected before 2022. 1805 University has 79 open, only 1 inspected since Dec 2024; 1815 University has none since then. I'd suggest a recency window, or showing both numbers.
@@ -106,7 +126,7 @@ AEP, ERP and financed data are loaded from files in `data/programs/` (rebuilt by
 
 ## Proposed plan to January
 
-Done before the meeting: interactive map for all districts, per-district percentile cuts, and 7A, AEP, ERP and HPD-financed in the program test.
+Done before the meeting: interactive map for all districts, per-district percentile cuts, and 7A, AEP, ERP and HPD-financed in the program test. Done after: portfolios ranked by open Class C per unit, with a top 10 / 20 / all selector.
 
 1. **Week of Dec 14:** agree definitions (including how broad ERP should be); fix the 32 unmatched AEP addresses.
 2. **Week of Dec 21:** hand-check ownership links in candidate clusters; add a building list or outreach sheet if wanted.

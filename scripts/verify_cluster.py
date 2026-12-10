@@ -1,10 +1,11 @@
 """Record a hand-verified cluster in data/verified_clusters.json (re-checked by diff_snapshots.py --verified).
 
-  uv run python scripts/verify_cluster.py SNAPSHOT.json --district 86 --cut 25 --pid 2061-1 \
+  uv run python scripts/verify_cluster.py SNAPSHOT.json --district 86 --pid 2061-1 \
       --reviewer "Name" --notes "Checked HPD registrations and ACRIS; all 3 buildings same owner"
 
-Copies the cluster's buildings from the snapshot, so the entry says exactly what was reviewed.
-Re-recording the same district/cut/pid replaces the old entry. --remove deletes it.
+Copies the cluster's buildings, rank and score from the snapshot, so the entry says exactly what was
+reviewed. Re-recording the same district/pid replaces the old entry. --remove deletes it.
+Older (format 1) snapshots hold one set of clusters per percentile cut: pass --cut 10, 25 or 50 for those.
 """
 import argparse, datetime, json, sys
 from pathlib import Path
@@ -16,7 +17,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("snapshot")
     ap.add_argument("--district", type=int, required=True)
-    ap.add_argument("--cut", type=int, required=True, help="tier as in the snapshot: 10, 25 or 50")
+    ap.add_argument("--cut", type=int, help="format-1 snapshots only: the cut as in the snapshot (10, 25 or 50)")
     ap.add_argument("--pid", required=True)
     ap.add_argument("--reviewer", default="")
     ap.add_argument("--notes", default="")
@@ -26,17 +27,27 @@ def main():
 
     path = Path(a.file)
     entries = json.loads(path.read_text()) if path.is_file() else []
-    same = lambda e: (e["district"], e["cut"], e["pid"]) == (a.district, a.cut, a.pid)
-    entries = [e for e in entries if not same(e)]
+    entries = [e for e in entries if (e["district"], e["pid"]) != (a.district, a.pid)]
     if not a.remove:
         snap = json.load(open(a.snapshot))
-        c = snap["districts"].get(str(a.district), {}).get(str(a.cut), {}).get(a.pid)
+        d = snap["districts"].get(str(a.district), {})
+        if snap.get("format", 1) >= 2:
+            c = d.get(a.pid)
+        else:
+            if a.cut is None:
+                sys.exit("This is a format-1 snapshot: pass --cut 10, 25 or 50")
+            c = d.get(str(a.cut), {}).get(a.pid)
         if c is None:
-            sys.exit(f"No cluster {a.pid} at top {a.cut}% in AD{a.district} in {a.snapshot}")
-        entries.append({"district": a.district, "cut": a.cut, "pid": a.pid, "bbls": c["bbls"],
-                        "reviewer": a.reviewer, "date": datetime.date.today().isoformat(),
-                        "notes": a.notes, "snapshot": snap.get("generated"), "label": snap.get("label")})
-    entries.sort(key=lambda e: (e["district"], e["cut"], e["pid"]))
+            sys.exit(f"No cluster {a.pid} in AD{a.district} in {a.snapshot}")
+        e = {"district": a.district, "pid": a.pid, "bbls": c["bbls"],
+             "reviewer": a.reviewer, "date": datetime.date.today().isoformat(),
+             "notes": a.notes, "snapshot": snap.get("generated"), "label": snap.get("label")}
+        if snap.get("format", 1) >= 2:
+            e.update(rank=c.get("rank"), score=c.get("score"), building_cut=snap["params"].get("cut"))
+        else:
+            e["cut"] = a.cut
+        entries.append(e)
+    entries.sort(key=lambda e: (e["district"], e["pid"]))
     path.write_text(json.dumps(entries, indent=1) + "\n")
     print(f"{path}: {len(entries)} verified clusters")
 

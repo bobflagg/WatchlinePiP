@@ -4,22 +4,25 @@ map.py - map clusters of high open Class C HPD violations in NYC Assembly distri
 
 For each selected Assembly district (default: all 65) it asks: "which Watchline portfolios have 3+
 buildings, within a few blocks of each other, that are among the district's buildings with the most
-open Class C violations per unit and that meet a program test?" The output is one standalone
-MapLibre HTML page with a borough and district picker and a choice of violation cut.
+open Class C violations per unit and that meet a program test?" It then ranks those portfolios by
+open Class C per unit and shows the top ones. The output is one standalone MapLibre HTML page with a
+borough and district picker and a choice of how many portfolios to show (default: top 10, 20, all).
 
 Pipeline (run once per district)
 --------------------------------
   1. Postgres: every building with 6+ residential units inside the district boundary (point-in-polygon),
      with open Class C violations, violations per unit and its percentile rank within the district, a
      "pre-1974 and mostly rent stabilized" flag, DOF exemptions, and open 7A cases.
-  2. Keep buildings at or above each violation cut (default: top 10%, 25% and 50%) that pass the
-     program test; the page lets you switch between cuts.
+  2. Keep buildings at or above the violation cut (--cut, default 0.50: the district's top 50%) that
+     pass the program test.
   3. Neo4j: each building's Watchline portfolioId (IN_WATCHLINE_PORTFOLIO) and covering Landlord nodes.
   4. A cluster = 3+ buildings of one portfolio within --radius metres of one of them, the anchor
      (default 400 m, about five short Bronx blocks).
-  5. Neo4j: CONNECTED_BY_* edges between the cluster's Landlord nodes -> ownership evidence.
-  6. Postgres: HPD head officer / corporate owner. Write a standalone HTML page, and optionally a JSON
-     snapshot of the clusters (--snapshot) for scripts/diff_snapshots.py.
+  5. Rank the portfolios with clusters by pooled open Class C per unit (total open Class C / total
+     units over their cluster buildings); the page shows the top --tops of them.
+  6. Neo4j: CONNECTED_BY_* edges between the cluster's Landlord nodes -> ownership evidence.
+  7. Postgres: HPD head officer / corporate owner. Write a standalone HTML page, and optionally a JSON
+     snapshot of the ranked clusters (--snapshot) for scripts/diff_snapshots.py.
 
 Program test (a building needs at least one)
   - built before 1974 and more than half of units rent stabilized (rentstab_v2, 2024),
@@ -38,7 +41,7 @@ Usage
 -----
   python map.py                                  # live, all districts: needs NEO4J_* and DATABASE_URL
   python map.py --districts 86 --out output/ad86.html   # one district
-  python map.py --cuts 0.90,0.75 --default-cut 0.75   # offer only the top 10% and 25% cuts, open on 25%
+  python map.py --cut 0.75 --tops 5,10,all --default-top 5   # stricter building cut; offer top 5/10/all
   python map.py --fixture ../data/fixtures/ad86_clusters.json --out output/ad86_clusters.html
 
 Environment (live mode)
@@ -487,10 +490,8 @@ def fetch(db, args, geom, label, meta=None):
         l["sevena"] = bool(l.get("sevena"))
         l["prog"] = bool(l["rs"] or l["afford"] or l["sevena"] or l["aep"] or l["erp"] or l["fin"])
     print(f"{label}: buildings with {args.min_units}+ units: {len(lots)}", file=sys.stderr)
-    loose = min(args.cuts)
-    cands = [l for l in lots if l["pr"] >= loose and l["prog"]]
-    print(f"Candidates at the loosest cut ({1 - loose:.0%} of buildings) with a program basis: {len(cands)}",
-          file=sys.stderr)
+    cands = [l for l in lots if l["pr"] >= args.cut and l["prog"]]
+    print(f"Candidates in the top {1 - args.cut:.0%} with a program basis: {len(cands)}", file=sys.stderr)
 
     graph = {}
     for part in chunks([c["bbl"] for c in cands], db.chunk_size):
@@ -504,13 +505,9 @@ def fetch(db, args, geom, label, meta=None):
             kept.append(c)
     print(f"  in a Watchline portfolio: {len(kept)}", file=sys.stderr)
 
-    # one cluster set per violation cut; a stricter cut's buildings are always inside a looser cut's
-    members = {cut: find_clusters([c for c in kept if c["pr"] >= cut], args.radius, args.min_cluster)
-               for cut in args.cuts}
-    for cut in sorted(members, reverse=True):
-        print(f"  cut {cut:.2f}: {len(members[cut])} buildings in clusters", file=sys.stderr)
-    union = set().union(*members.values())
-    cl = [c for c in kept if c["bbl"] in union]
+    members = find_clusters(kept, args.radius, args.min_cluster)
+    print(f"  in clusters: {len(members)}", file=sys.stderr)
+    cl = [c for c in kept if c["bbl"] in members]
 
     hpd = collections.defaultdict(dict)
     for part in chunks([c["bbl"] for c in cl], db.chunk_size):
@@ -522,13 +519,33 @@ def fetch(db, args, geom, label, meta=None):
     pinfo = {r["pid"]: r["nLots"] for r in db.cypher("portfolio_info", pids=pids)} if pids else {}
     meta = meta or (db.sql("meta", SQL_META) or [{}])[0]
     boro = db.sql("boro", SQL_BORO, poly=json.dumps(geom))
-    return {"lots": lots, "cl": cl, "members": members, "hpd": hpd, "edges": edges, "pinfo": pinfo,
+    return {"lots": lots, "cl": cl, "ranked": rank_portfolios(cl), "hpd": hpd, "edges": edges, "pinfo": pinfo,
             "meta": meta, "boro": boro, "n_lots": meta.get("n_area") or len(lots)}
 
 # --------------------------------------------------------------------------- map building
 
 
-def tier_label(cut):
+def rank_portfolios(cl):
+    """Portfolios with clusters, best first: [{pid, rank, ms, units, openc, score, score_mean}].
+
+    score is pooled open Class C per unit over the portfolio's cluster buildings (total open Class C /
+    total units); score_mean is the average of the buildings' own rates, shown for comparison.
+    Ties go to more open Class C, then more buildings, then portfolioId."""
+    g = collections.defaultdict(list)
+    for c in cl:
+        g[c["pid"]].append(c)
+    out = []
+    for pid, ms in g.items():
+        units, openc = sum(m["units"] for m in ms), sum(m["openc"] for m in ms)
+        out.append({"pid": pid, "ms": sorted(ms, key=lambda m: -m["pu"]), "units": units, "openc": openc,
+                    "score": openc / units, "score_mean": sum(m["pu"] for m in ms) / len(ms)})
+    out.sort(key=lambda p: (-p["score"], -p["openc"], -len(p["ms"]), p["pid"]))
+    for i, p in enumerate(out, 1):
+        p["rank"] = i
+    return out
+
+
+def pct_label(cut):
     """0.75 -> 25 (the building is in the top 25% for open Class C violations per unit)."""
     return round((1 - cut) * 100)
 
@@ -566,74 +583,48 @@ def make_colors(n):
 
 
 def build(data, db, args):
-    cl, hpd, members = data["cl"], data["hpd"], data["members"]
-    cuts = sorted(args.cuts, reverse=True)                  # strict -> loose
-    strict = cuts[0]
+    hpd, ranked = data["hpd"], data["ranked"]
+    colors = dict(zip([p["pid"] for p in ranked], make_colors(len(ranked))))   # in rank order
 
-    def groups(cut):
-        g = collections.defaultdict(list)
-        for c in cl:
-            if c["bbl"] in members[cut]:
-                g[c["pid"]].append(c)
-        return g
+    points, lines, clusters = [], [], []
+    for p in ranked:
+        pid, ms, rank = p["pid"], p["ms"], p["rank"]
+        for m in ms:
+            h = hpd[m["bbl"]]
+            points.append({"type": "Feature", "geometry": {"type": "Point", "coordinates": [m["lon"], m["lat"]]},
+                           "properties": {
+                               "bbl": m["bbl"], "address": title_name(m["address"]), "pid": pid,
+                               "color": colors[pid], "rank": rank,
+                               "ppu": round(p["score"], 2), "ppu_mean": round(p["score_mean"], 2),
+                               "units": m["units"], "year": m["year"], "openc": m["openc"], "recent": m["recent"],
+                               "pu": m["pu"], "pctile": round(m["pr"] * 100, 1), "basis": basis_text(m),
+                               "officer": title_name(h.get("HeadOfficer")), "owner": h.get("CorporateOwner") or "",
+                               "nodes": sorted({f"{x['name']} (#{x['nodeId']})" for x in m["landlords"]})}})
+        officers = collections.Counter(title_name(hpd[m["bbl"]].get("HeadOfficer")) for m in ms
+                                       if hpd[m["bbl"]].get("HeadOfficer"))
+        names = [n for n, _ in officers.most_common(2)]
+        officer = ", ".join(names) + (f" +{len(officers) - 2}" if len(officers) > 2 else "")
+        clusters.append({
+            "pid": pid, "rank": rank, "color": colors[pid], "n": len(ms), "city_lots": data["pinfo"].get(pid),
+            "officer": officer or "(no HPD head officer)", "units": p["units"], "openc": p["openc"],
+            "pu": round(p["score"], 2), "pu_mean": round(p["score_mean"], 2),
+            "ev": evidence(ms, data["edges"], db),
+            "bounds": [[min(m["lon"] for m in ms), min(m["lat"] for m in ms)],
+                       [max(m["lon"] for m in ms), max(m["lat"] for m in ms)]]})
+        for i, j in mst(ms):
+            a, b = ms[i], ms[j]
+            lines.append({"type": "Feature",
+                          "geometry": {"type": "LineString",
+                                       "coordinates": [[a["lon"], a["lat"]], [b["lon"], b["lat"]]]},
+                          "properties": {"pid": pid, "color": colors[pid], "rank": rank, "m": round(dist_m(a, b))}})
 
-    def key(g, pid):
-        ms = g[pid]
-        top = sum(m["bbl"] in members[strict] for m in ms)
-        return (-top, -len(ms), -sum(m["openc"] for m in ms) / sum(m["units"] for m in ms), pid)
-
-    # colours: the default cut's portfolios first (so they keep their colours), then extras at looser cuts
-    order = []
-    for cut in [args.default_cut] + [c for c in reversed(cuts) if c != args.default_cut]:
-        g = groups(cut)
-        order += [p for p in sorted(g, key=lambda p: key(g, p)) if p not in order]
-    colors = dict(zip(order, make_colors(len(order))))
-
-    tier_of = {}
-    for cut in cuts:
-        for b in members[cut]:
-            tier_of.setdefault(b, tier_label(cut))           # strictest cut the building is in a cluster for
-
-    points = []
-    for m in sorted(cl, key=lambda m: (order.index(m["pid"]), -m["pu"])):
-        h = hpd[m["bbl"]]
-        points.append({"type": "Feature", "geometry": {"type": "Point", "coordinates": [m["lon"], m["lat"]]},
-                       "properties": {
-                           "bbl": m["bbl"], "address": title_name(m["address"]), "pid": m["pid"],
-                           "color": colors[m["pid"]], "tier": tier_of[m["bbl"]],
-                           "units": m["units"], "year": m["year"], "openc": m["openc"], "recent": m["recent"],
-                           "pu": m["pu"], "pctile": round(m["pr"] * 100, 1), "basis": basis_text(m),
-                           "officer": title_name(h.get("HeadOfficer")), "owner": h.get("CorporateOwner") or "",
-                           "nodes": sorted({f"{x['name']} (#{x['nodeId']})" for x in m["landlords"]})}})
-
-    lines, clusters, subs = [], {}, {}
-    for cut in cuts:
-        k = tier_label(cut)
-        g = groups(cut)
-        clusters[k] = []
-        for pid in sorted(g, key=lambda p: key(g, p)):
-            ms = sorted(g[pid], key=lambda m: -m["pu"])
-            officers = collections.Counter(title_name(hpd[m["bbl"]].get("HeadOfficer")) for m in ms
-                                           if hpd[m["bbl"]].get("HeadOfficer"))
-            names = [n for n, _ in officers.most_common(2)]
-            officer = ", ".join(names) + (f" +{len(officers) - 2}" if len(officers) > 2 else "")
-            units, openc = sum(m["units"] for m in ms), sum(m["openc"] for m in ms)
-            clusters[k].append({
-                "pid": pid, "color": colors[pid], "n": len(ms), "city_lots": data["pinfo"].get(pid),
-                "officer": officer or "(no HPD head officer)", "units": units, "openc": openc,
-                "pu": round(openc / units, 2), "ev": evidence(ms, data["edges"], db),
-                "bounds": [[min(m["lon"] for m in ms), min(m["lat"] for m in ms)],
-                           [max(m["lon"] for m in ms), max(m["lat"] for m in ms)]]})
-            for i, j in mst(ms):
-                a, b = ms[i], ms[j]
-                lines.append({"type": "Feature",
-                              "geometry": {"type": "LineString",
-                                           "coordinates": [[a["lon"], a["lat"]], [b["lon"], b["lat"]]]},
-                              "properties": {"pid": pid, "color": colors[pid], "tier": k, "m": round(dist_m(a, b))}})
-        subs[k] = (f"{len(members[cut])} buildings · {len(g)} portfolios · top {k}% of {data['n_lots']} per unit, "
+    subs = {}
+    for k in args.tops:
+        shown = ranked[:k] if k else ranked
+        subs[k] = (f"{sum(len(p['ms']) for p in shown)} buildings · {len(shown)} of {len(ranked)} portfolios · "
+                   f"buildings in top {pct_label(args.cut)}% of {data['n_lots']} per unit, "
                    f"{args.min_cluster}+ within {args.radius:g} m")
-    return {"points": points, "lines": lines, "clusters": clusters, "subs": subs,
-            "tiers": [tier_label(c) for c in cuts][::-1], "default": tier_label(args.default_cut)}
+    return {"points": points, "lines": lines, "clusters": clusters, "subs": subs}
 
 
 # --------------------------------------------------------------------------- HTML
@@ -683,12 +674,12 @@ TEMPLATE = r"""<!doctype html>
 <div id="map"></div>
 <div class="card">
   <h1>__TITLE__<small id="sub"></small></h1>
-  <div class="lab">Borough, then Assembly district (number of buildings shown at the selected cut)</div>
+  <div class="lab">Borough, then Assembly district (number of buildings shown)</div>
   <div class="toggle"><select id="boro" onchange="setBorough(this.value)"></select></div>
   <div class="toggle" style="padding-top:0"><select id="ad" onchange="setDistrict(+this.value)"></select></div>
   <div class="lab" id="adnote" style="padding-top:2px"></div>
-  <div class="lab">Show buildings in the top&hellip; for open Class C per unit</div>
-  <div class="toggle" id="tiers"></div>
+  <div class="lab">Show portfolios, ranked by open Class C per unit</div>
+  <div class="toggle" id="tops"></div>
   <div class="lab">Color by</div>
   <div class="toggle">
     <button id="b-pf" onclick="setView('pf')">Portfolio</button>
@@ -699,11 +690,11 @@ TEMPLATE = r"""<!doctype html>
   <details class="note"><summary>About these data (inferences, not determinations)</summary>__NOTE__</details>
 </div>
 <script>
-const DISTRICTS = __DISTRICTS__;   // {ad: {boundary, bounds, points, lines, clusters: {tier: [...]}, subs}}
-const TIERS = __TIERS__;
+const DISTRICTS = __DISTRICTS__;   // {ad: {boundary, bounds, points, lines, clusters: [ranked...], subs: {top: text}}}
+const TOPS = __TOPS__;             // portfolio counts offered; 0 = all
 let D, ad;
 const RECENT_SINCE = "__RECENT__";
-let tier = __DEFAULT__;
+let topN = __DEFAULT__;
 
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function isTrue(v){return v===true||v==="true";}
@@ -727,7 +718,8 @@ function setView(v){
   map.setPaintProperty("pts","circle-color", v==="pu" ? PU_COLOR : ["get","color"]);
 }
 const BORO_ORDER = ["Bronx","Brooklyn","Manhattan","Queens","Staten Island"];
-function nBuildings(a){let n=0; (DISTRICTS[a].clusters[tier]||[]).forEach(c=>n+=c.n); return n;}
+function shown(d){return topN ? d.clusters.slice(0, topN) : d.clusters;}
+function nBuildings(a){let n=0; shown(DISTRICTS[a]).forEach(c=>n+=c.n); return n;}
 function fillDistricts(b){
   const ads = Object.keys(DISTRICTS).filter(a=>DISTRICTS[a].boro===b);
   document.getElementById("ad").innerHTML = ads.map(a=>`<option value="${a}"></option>`).join("");
@@ -755,32 +747,33 @@ function setDistrict(a, fly){
   map.getSource("lines").setData(D.lines);
   map.getSource("pts").setData(D.points);
   map.fitBounds(D.bounds,{padding:{top:40,bottom:40,left:400,right:40},duration:fly?600:0});
-  setTier(tier);
+  setTop(topN);
 }
-function setTier(k){
-  tier = k;
-  document.querySelectorAll("#tiers button").forEach(b=>b.classList.toggle("on", +b.dataset.k===k));
+function setTop(k){
+  topN = k;
+  document.querySelectorAll("#tops button").forEach(b=>b.classList.toggle("on", +b.dataset.k===k));
   document.getElementById("sub").textContent = D.subs[k];
-  map.setFilter("pts", ["<=",["get","tier"],k]);          // a building's tier is the strictest cut it clusters at
-  map.setFilter("lines", ["==",["get","tier"],k]);
+  const f = k ? ["<=",["get","rank"],k] : null;          // rank of the building's portfolio in this district
+  map.setFilter("pts", f);
+  map.setFilter("lines", f);
   adLabels();
   renderLegend();
 }
 function renderLegend(){
-  const cs = D.clusters[tier];
-  if(!cs.length){document.getElementById("legend").innerHTML = '<div class="sub" style="padding:10px 6px">No clusters at this cut in this district.</div>'; return;}
+  const cs = shown(D);
+  if(!cs.length){document.getElementById("legend").innerHTML = '<div class="sub" style="padding:10px 6px">No clusters in this district.</div>'; return;}
   document.getElementById("legend").innerHTML = cs.map((c,i)=>{
     const city = c.city_lots ? ` · ${c.city_lots} lots citywide` : "";
     const det = c.ev.details.map(d=>`<div>${esc(d)}</div>`).join("");
     return `<div class="row" data-i="${i}" onclick="pick(${i})" onmouseenter="hi(${i})" onmouseleave="hi(-1)">
       <span class="dot" style="background:${c.color}"></span>
-      <span class="nm">${esc(c.pid)} · ${esc(c.officer)}</span><br>
-      <span class="sub">${c.n} buildings${city}<br>${c.openc} open Class C on ${c.units} units (${c.pu} per unit)</span><br>
+      <span class="nm">#${c.rank} ${esc(c.pid)} · ${esc(c.officer)}</span><br>
+      <span class="sub">${c.n} buildings${city}<br>${c.openc} open Class C on ${c.units} units: <b>${c.pu}</b> per unit (mean of buildings ${c.pu_mean})</span><br>
       <span class="badge b-${c.ev.strength}">${esc(c.ev.label)}</span>
       <div class="det">${det}</div></div>`;}).join("");
 }
 function hi(i){   // hover a legend row: emphasise that portfolio's buildings and lines, dim the rest
-  const pid = i < 0 ? null : D.clusters[tier][i].pid, is = ["==",["get","pid"],pid];
+  const pid = i < 0 ? null : D.clusters[i].pid, is = ["==",["get","pid"],pid];
   map.setPaintProperty("pts","circle-opacity", pid ? ["case",is,1,0.18] : 0.93);
   map.setPaintProperty("pts","circle-stroke-width", pid ? ["case",is,2.5,1] : 1);
   map.setPaintProperty("lines","line-opacity", pid ? ["case",is,0.95,0.1] : 0.7);
@@ -788,7 +781,7 @@ function hi(i){   // hover a legend row: emphasise that portfolio's buildings an
 function pick(i){
   const rows = document.querySelectorAll(".legend .row");
   rows.forEach((r,j)=>r.classList.toggle("open", j===i && !r.classList.contains("open")));
-  map.fitBounds(D.clusters[tier][i].bounds,{padding:{top:90,bottom:90,left:420,right:90},maxZoom:17,duration:600});
+  map.fitBounds(D.clusters[i].bounds,{padding:{top:90,bottom:90,left:420,right:90},maxZoom:17,duration:600});
 }
 
 map.on("load", ()=>{
@@ -803,7 +796,7 @@ map.on("load", ()=>{
     paint:{"circle-color":["get","color"],
            "circle-radius":["interpolate",["linear"],["zoom"], 12,SIZE(6), 17,SIZE(14)],
            "circle-stroke-width":1,"circle-stroke-color":"#fff","circle-opacity":.93}});
-  document.getElementById("tiers").innerHTML = TIERS.map(k=>`<button data-k="${k}" onclick="setTier(${k})">Top ${k}%</button>`).join("");
+  document.getElementById("tops").innerHTML = TOPS.map(k=>`<button data-k="${k}" onclick="setTop(${k})">${k ? "Top " + k : "All"}</button>`).join("");
   document.getElementById("boro").innerHTML = BORO_ORDER.filter(b=>Object.values(DISTRICTS).some(d=>d.boro===b))
     .map(b=>`<option>${b}</option>`).join("");
   const h = +(location.hash.match(/ad=(\d+)/)||[])[1];
@@ -813,16 +806,16 @@ map.on("load", ()=>{
   map.on("mousemove","pts",e=>{
     map.getCanvas().style.cursor="pointer";
     const p = e.features[0].properties, nodes = asArr(p.nodes);
-    const top = ` <span class="tag">in top-${esc(p.tier)}% cluster</span>`;
+    const tag = ` <span class="tag">portfolio #${esc(p.rank)} in AD ${esc(ad)}</span>`;
     const yr = (p.year===null||p.year==="null"||p.year==="") ? "?" : p.year;
     tip.setLngLat(e.lngLat).setHTML(
-      `<b>${esc(p.address)}</b>${top}<br><span class="pp">BBL ${esc(p.bbl)}</span>`+
+      `<b>${esc(p.address)}</b>${tag}<br><span class="pp">BBL ${esc(p.bbl)}</span>`+
       `<div class="mrow">${esc(p.units)} res units · built ${esc(yr)}</div>`+
       `<div class="mrow"><b>${esc(p.openc)}</b> open Class C (${esc(p.pu)} per unit, percentile ${esc(p.pctile)} among this district's buildings with 6+ units)</div>`+
       `<div class="mrow">${esc(p.recent)} of them inspected since ${esc(RECENT_SINCE)}</div>`+
       `<div class="mrow">Program basis: ${esc(p.basis)||"?"}</div>`+
       `<div class="mrow">HPD head officer: ${esc(p.officer)||"?"}<br>HPD corporate owner: ${esc(p.owner)||"?"}</div>`+
-      `<div class="mrow">Watchline portfolio: <b>${esc(p.pid)}</b><br>Graph landlord node${nodes.length>1?"s":""}: ${nodes.map(esc).join("; ")}</div>`
+      `<div class="mrow">Watchline portfolio: <b>${esc(p.pid)}</b>, ranked #${esc(p.rank)} in this district by open Class C per unit over its cluster buildings: <b>${esc(p.ppu)}</b> pooled (total violations / total units), ${esc(p.ppu_mean)} mean of building rates<br>Graph landlord node${nodes.length>1?"s":""}: ${nodes.map(esc).join("; ")}</div>`
     ).addTo(map);
   });
   map.on("mouseleave","pts",()=>{map.getCanvas().style.cursor=""; tip.remove();});
@@ -850,9 +843,12 @@ def render(results, args):
             "determinations of legal ownership.</b> Generated " + esc(as_of) +
             (f"; HPD violations through {esc(thru)}" if thru else "") + ". "
             f"Buildings: {args.min_units}+ residential units, ranked by open Class C violations per unit "
-            f"in the selected district (the count is in the subtitle); percentiles are within the district. \"Top N%\" is the cut on that ranking: a building shows when it, "
-            f"plus {args.min_cluster - 1}+ others of the same Watchline portfolio within {args.radius:g} m, all clear "
-            "the cut (dashed lines join each cluster's buildings; looser cuts add buildings and portfolios). "
+            f"in the selected district (the count is in the subtitle); percentiles are within the district. "
+            f"A building qualifies when it is in the district's top {pct_label(args.cut)}% on that ranking and it, "
+            f"plus {args.min_cluster - 1}+ others of the same Watchline portfolio within {args.radius:g} m, all qualify "
+            "(dashed lines join each cluster's buildings). Portfolios are then ranked by open Class C per unit "
+            "pooled over their cluster buildings (total violations / total units; the mean of the buildings' own "
+            "rates is shown for comparison), and \"Top N\" shows the N highest. "
             "Program basis is built before 1974 with most units rent stabilized (2024 tax-bill counts) or a DOF "
             "exemption such as Article XI, 420-c or HDFC, an open HPD 7A case, the HPD Alternative Enforcement Program "
             "list, a recent Emergency Repair Program work order, or HPD-financed affordable housing. Portfolios are the Watchline portfolioId from the "
@@ -868,14 +864,13 @@ def render(results, args):
                               "points": {"type": "FeatureCollection", "features": b["points"]},
                               "lines": {"type": "FeatureCollection", "features": b["lines"]},
                               "clusters": b["clusters"], "subs": b["subs"]}
-    first = results[0]["built"]
     default_ad = 86 if 86 in districts else results[0]["ad"]
     page = TEMPLATE
     for key, val in {"__PAGETITLE__": esc(title), "__TITLE__": esc(title), "__NOTE__": note,
-                     "__RECENT__": esc(args.recent_since), "__DEFAULT__": str(first["default"]),
+                     "__RECENT__": esc(args.recent_since), "__DEFAULT__": str(args.default_top),
                      "__DEFAULTAD__": str(default_ad)}.items():
         page = page.replace(key, val)
-    for key, val in {"__DISTRICTS__": districts, "__TIERS__": first["tiers"]}.items():
+    for key, val in {"__DISTRICTS__": districts, "__TOPS__": args.tops}.items():
         page = page.replace(key, js_json(val))
     return page
 
@@ -892,28 +887,21 @@ def _git_rev():
 
 
 def snapshot(results, args):
-    """Machine-readable record of a run: parameters plus, per district and cut, each cluster's
-    portfolio and building BBLs. Compare two runs with scripts/diff_snapshots.py."""
-    out = {"generated": datetime.date.today().isoformat(), "code_rev": _git_rev(),
+    """Machine-readable record of a run: parameters plus, per district, each ranked portfolio's
+    rank, score and cluster building BBLs (format 2). Compare two runs with scripts/diff_snapshots.py."""
+    out = {"format": 2, "generated": datetime.date.today().isoformat(), "code_rev": _git_rev(),
            "data_through": results[0]["data"]["meta"].get("data_through"),
            "label": args.snapshot_label,
-           "params": {"cuts": args.cuts, "radius": args.radius, "min_cluster": args.min_cluster,
+           "params": {"cut": args.cut, "tops": args.tops, "radius": args.radius, "min_cluster": args.min_cluster,
                       "min_units": args.min_units, "recent_since": args.recent_since,
                       "fixture": bool(args.fixture)},
            "districts": {}}
     for r in results:
-        d, groups = r["data"], {}
-        for cut in args.cuts:
-            g = collections.defaultdict(list)
-            for c in d["cl"]:
-                if c["bbl"] in d["members"][cut]:
-                    g[c["pid"]].append(c)
-            groups[str(tier_label(cut))] = {
-                pid: {"bbls": sorted(m["bbl"] for m in ms), "units": sum(m["units"] for m in ms),
-                      "open_c": sum(m["openc"] for m in ms),
-                      "nodes": sorted({x["nodeId"] for m in ms for x in m["landlords"]})}
-                for pid, ms in sorted(g.items())}
-        out["districts"][str(r["ad"])] = groups
+        out["districts"][str(r["ad"])] = {
+            p["pid"]: {"rank": p["rank"], "score": round(p["score"], 4), "score_mean": round(p["score_mean"], 4),
+                       "bbls": sorted(m["bbl"] for m in p["ms"]), "units": p["units"], "open_c": p["openc"],
+                       "nodes": sorted({x["nodeId"] for m in p["ms"] for x in m["landlords"]})}
+            for p in r["data"]["ranked"]}
     return out
 
 
@@ -953,11 +941,14 @@ def main(argv=None):
     ap.add_argument("--districts", default="all",
                     help="comma-separated district numbers to include, e.g. 86,79 (default: all in the file; "
                          "--fixture supports only 86)")
-    ap.add_argument("--cuts", default="0.90,0.75,0.50",
-                    help="comma-separated violations-per-unit percentile cuts offered on the map "
-                         "(0.75 = top 25%%; default 0.90,0.75,0.50)")
-    ap.add_argument("--default-cut", dest="default_cut", type=float, default=0.90,
-                    help="cut selected when the page opens (must be one of --cuts; default 0.90, the top 10%)")
+    ap.add_argument("--cut", type=float, default=0.50,
+                    help="violations-per-unit percentile a building must reach within its district "
+                         "(0.75 = top 25%%; default 0.50, the top 50%%)")
+    ap.add_argument("--tops", default="10,20,all",
+                    help="comma-separated numbers of ranked portfolios offered on the map; 'all' for every one "
+                         "(default 10,20,all)")
+    ap.add_argument("--default-top", dest="default_top", default="10",
+                    help="option selected when the page opens (must be one of --tops; default 10)")
     ap.add_argument("--radius", type=float, default=400, help="cluster radius in metres (default 400)")
     ap.add_argument("--min-cluster", dest="min_cluster", type=int, default=3, help="buildings per cluster (default 3)")
     ap.add_argument("--min-units", dest="min_units", type=int, default=6, help="minimum residential units (default 6)")
@@ -974,9 +965,13 @@ def main(argv=None):
     ap.add_argument("--dump-fixture", help="save the query results used for this run")
     args = ap.parse_args(argv)
     args.names_path = args.names
-    args.cuts = sorted({float(c) for c in args.cuts.split(",") if c.strip()}, reverse=True)
-    if args.default_cut not in args.cuts:
-        ap.error(f"--default-cut {args.default_cut} must be one of --cuts {args.cuts}")
+    top_n = lambda s: 0 if s.strip().lower() == "all" else int(s)          # 0 = all portfolios
+    args.tops = sorted({top_n(t) for t in args.tops.split(",") if t.strip()}, key=lambda k: k or 10 ** 9)
+    args.default_top = top_n(args.default_top)
+    if args.default_top not in args.tops:
+        ap.error(f"--default-top must be one of --tops")
+    if not 0 <= args.cut < 1:
+        ap.error("--cut must be in [0, 1)")
 
     if not args.fixture:
         load_env(args.env_file)
@@ -1013,9 +1008,10 @@ def main(argv=None):
     for r in results:
         b = r["built"]
         boro, also = borough_of(r["data"].get("boro") or [])
-        per_cut = ", ".join(f"top {k}%: {len(v)} portfolios" for k, v in sorted(b["clusters"].items()))
+        ranked = r["data"]["ranked"]
+        per_top = ", ".join(f"top {k}: {sum(len(p['ms']) for p in ranked[:k])} buildings" for k in args.tops if k)
         print(f"  AD{r['ad']} ({boro}{', also ' + '/'.join(also) if also else ''}): "
-              f"{len(b['points'])} buildings ({per_cut})", file=sys.stderr)
+              f"{len(ranked)} portfolios, {len(b['points'])} buildings ({per_top})", file=sys.stderr)
     print(f"Wrote {out} ({len(wanted)} districts, {len(page) / 1e6:.1f} MB)", file=sys.stderr)
 
 

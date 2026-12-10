@@ -7,10 +7,15 @@ A map of high-violation multi-family landlord portfolio clusters for each NYC As
 **How clusters are built:** [interactive explainer](https://claude.ai/artifact/4m69HUX4hGcJsxqPwwL242) (a private artifact: it opens only for people it has been shared with; the spec and built page are in `docs-src/`).
 
 ## What it shows
-A building is flagged when it is in the top 10 / 25 / 50% of its Assembly district for open HPD
-Class C violations per unit (buildings with 6+ units) **and** meets a program test. A cluster is
-3+ flagged buildings of the same Watchline portfolio within 400 m of an anchor building (so members can be
-more than 400 m apart).
+A building is flagged when it is in the top 50% of its Assembly district for open HPD Class C
+violations per unit (buildings with 6+ units) **and** meets a program test. A cluster is 3+ flagged
+buildings of the same Watchline portfolio within 400 m of an anchor building (so members can be more
+than 400 m apart).
+
+Portfolios with a cluster are then ranked within each district by open Class C per unit, pooled over
+their cluster buildings (total violations / total units). The map shows the top 10, the top 20, or all
+of them; legend and popups also show the mean of the buildings' own rates for comparison. This follows
+JustFix's clarification of "top ten portfolios" in the project spec.
 
 Program test (any of):
 - built before 1974 with more than half of units rent stabilized (2024)
@@ -47,7 +52,8 @@ To refresh the published map, build with `--out docs/index.html` and push.
 
 The output is a single HTML file with the data embedded. It loads MapLibre GL from the jsDelivr CDN
 and Esri light-gray basemap tiles, so it needs internet access when viewed but no other files.
-Options: `--cuts`, `--default-cut`, `--radius`, `--min-cluster`, `--min-units`; see `--help`.
+Options: `--cut` (building percentile, default 0.50), `--tops` (default `10,20,all`), `--default-top`,
+`--radius`, `--min-cluster`, `--min-units`; see `--help`.
 
 ## Verifying results across pipeline changes
 See [VERIFICATION.md](VERIFICATION.md) for the full checklist and handoff notes.
@@ -58,17 +64,19 @@ Save a snapshot of each run and diff it against the previous one:
 uv run python scripts/map.py --snapshot data/snapshots/NEW.json --snapshot-label "pipeline v2" --out output/x.html
 uv run python scripts/diff_snapshots.py data/snapshots/2026-12-09-baseline.json data/snapshots/NEW.json
 ```
-The diff lists clusters that were added, removed, changed or moved (renumbered portfolios). Pass
-`--verified FILE` (a JSON list of hand-checked clusters; see the script's docstring) to flag
-verified clusters whose buildings changed. Record a hand-checked cluster (it copies the buildings from a
-snapshot) with:
+The diff lists clusters that were added, removed, changed or moved (renumbered portfolios), and rank
+changes, including portfolios entering or leaving the top 10 and 20. Pass `--verified FILE` (a JSON
+list of hand-checked clusters; see the script's docstring) to flag verified clusters whose buildings
+changed. Record a hand-checked cluster (it copies the buildings, rank and score from a snapshot) with:
 
 ```bash
-uv run python scripts/verify_cluster.py data/snapshots/2026-12-09-baseline.json --district 86 --cut 25 \
+uv run python scripts/verify_cluster.py data/snapshots/2026-12-10-ranked.json --district 86 \
     --pid 2061-1 --reviewer "Name" --notes "what was checked"
 ```
-Entries are stored in `data/verified_clusters.json` (empty until someone has verified a cluster). `data/snapshots/2026-12-09-baseline.json` is the baseline
-before portfolio pipeline tuning.
+Entries are stored in `data/verified_clusters.json`. Snapshots:
+- `data/snapshots/2026-12-10-ranked.json`: baseline for the ranked map (use this one).
+- `data/snapshots/2026-12-09-baseline.json`: older format, one set of clusters per 10/25/50% cut, from
+  before ranking; `diff_snapshots.py` compares its 50% cut by default (`--old-cut`).
 
 ## Layout
 - `scripts/map.py` – queries, clustering, HTML page
