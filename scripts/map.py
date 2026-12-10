@@ -820,7 +820,7 @@ map.on("load", ()=>{
     paint:{"circle-color":["get","color"],
            "circle-radius":["interpolate",["linear"],["zoom"], 12,SIZE(6), 17,SIZE(14)],
            "circle-stroke-width":1,"circle-stroke-color":"#fff","circle-opacity":.93}});
-  document.getElementById("tops").innerHTML = TOPS.map(k=>`<button data-k="${k}" onclick="setTop(${k})">${k ? "Top " + k : "All"}</button>`).join("");
+  document.getElementById("tops").innerHTML = TOPS.map(k=>`<button data-k="${k}" onclick="setTop(${k}); resetView(true)">${k ? "Top " + k : "All"}</button>`).join("");
   document.getElementById("boro").innerHTML = BORO_ORDER.filter(b=>Object.values(DISTRICTS).some(d=>d.boro===b))
     .map(b=>`<option>${b}</option>`).join("");
   const h = +(location.hash.match(/ad=(\d+)/)||[])[1];
