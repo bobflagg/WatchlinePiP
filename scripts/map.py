@@ -664,6 +664,7 @@ TEMPLATE = r"""<!doctype html>
   .scale i{display:inline-block;width:12px;height:12px;vertical-align:-2px;margin-right:4px;border:1px solid rgba(0,0,0,.25);}
   .note{padding:8px 14px 10px;font-size:.7rem;color:var(--soft);border-top:1px solid var(--line);max-height:30vh;overflow-y:auto;}
   .note summary{cursor:pointer;font-weight:600;color:var(--ink);margin-bottom:4px;}
+  .home-btn{display:flex;align-items:center;justify-content:center;}
   .maplibregl-popup-content{font:13px/1.4 -apple-system,sans-serif;padding:9px 12px;border-radius:7px;box-shadow:0 2px 10px rgba(0,0,0,.18);}
   .pp{color:#5b6570;font-family:ui-monospace,monospace;font-size:.72rem;}
   .tip .mrow{margin-top:4px;font-size:.78rem;color:var(--ink);}
@@ -746,7 +747,7 @@ function setDistrict(a, fly){
   map.getSource("ad86").setData(D.boundary);
   map.getSource("lines").setData(D.lines);
   map.getSource("pts").setData(D.points);
-  map.fitBounds(D.bounds,{padding:{top:40,bottom:40,left:400,right:40},duration:fly?600:0});
+  fitDistrict(fly?600:0);
   setTop(topN);
 }
 function setTop(k){
@@ -778,11 +779,34 @@ function hi(i){   // hover a legend row: emphasise that portfolio's buildings an
   map.setPaintProperty("pts","circle-stroke-width", pid ? ["case",is,2.5,1] : 1);
   map.setPaintProperty("lines","line-opacity", pid ? ["case",is,0.95,0.1] : 0.7);
 }
-function pick(i){
+function fitDistrict(duration){
+  map.fitBounds(D.bounds,{padding:{top:40,bottom:40,left:400,right:40},duration});
+}
+function resetView(clearHighlight){   // whole-district view: close the open legend row, zoom out
+  document.querySelectorAll(".legend .row.open").forEach(r=>r.classList.remove("open"));
+  if(clearHighlight) hi(-1);
+  fitDistrict(600);
+}
+function pick(i){   // click a legend row to zoom to that portfolio; click it again to zoom back out
   const rows = document.querySelectorAll(".legend .row");
-  rows.forEach((r,j)=>r.classList.toggle("open", j===i && !r.classList.contains("open")));
+  if(rows[i].classList.contains("open")){ resetView(false); return; }
+  rows.forEach((r,j)=>r.classList.toggle("open", j===i));
   map.fitBounds(D.clusters[i].bounds,{padding:{top:90,bottom:90,left:420,right:90},maxZoom:17,duration:600});
 }
+class HomeControl {   // button under the zoom controls: back to the whole district
+  onAdd(){
+    const el = document.createElement("div");
+    el.className = "maplibregl-ctrl maplibregl-ctrl-group";
+    el.innerHTML = '<button type="button" class="home-btn" title="Show the whole district (Esc)" aria-label="Show the whole district">'
+      + '<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 10 10 3.5 17 10M5.5 8v8.5h3.5v-5h2v5h3.5V8" '
+      + 'fill="none" stroke="#333" stroke-width="1.6" stroke-linejoin="round"/></svg></button>';
+    el.querySelector("button").onclick = () => resetView(true);
+    return el;
+  }
+  onRemove(){}
+}
+map.addControl(new HomeControl(), "top-right");
+document.addEventListener("keydown", e=>{ if(e.key==="Escape" && D) resetView(true); });
 
 map.on("load", ()=>{
   const EMPTY = {type:"FeatureCollection",features:[]};
