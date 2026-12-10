@@ -1,12 +1,12 @@
 {
  "title": "Cluster building process",
- "eyebrow": "Working map \u00b7 WatchlinePiP",
- "heading": "How a building ends up in a cluster",
- "intro": "The map shows clusters: three or more buildings of one Watchline portfolio that sit close together, rank high for open Class C violations per unit in their Assembly district, and meet a program test. Click a box on either view to see what the code does, the numbers for AD86 and the pinned code. The ownership grouping comes from a separate pipeline that is being tuned, so the weakest evidence is at stage 5. Numbers are from a run on 2026-12-09 (HPD inspections through 2026-11-26).",
+ "eyebrow": "Working map · WatchlinePiP",
+ "heading": "How a building ends up on the map",
+ "intro": "The map shows clusters: three or more buildings of one Watchline portfolio that sit close together, are in the top half of their Assembly district for open Class C violations per unit, and meet a program test. Portfolios with a cluster are then ranked by violations per unit, and the map shows the top 10, the top 20 or all. Click a box on either view to see what the code does, the numbers for AD86 and the pinned code. The ownership grouping comes from a separate pipeline that is being tuned, so the weakest evidence is at stage 7. Numbers are from a run on 2026-12-10 (HPD inspections through 2026-11-26).",
  "repos": {
   "ad86": {
    "path": "~/code/AD86",
-   "sha": "f280f1c",
+   "sha": "90df95e",
    "slug": "bobflagg/WatchlinePiP",
    "label": "WatchlinePiP"
   }
@@ -17,57 +17,64 @@
    "label": "Pipeline",
    "layout": "flow",
    "title": "Cluster building pipeline",
-   "desc": "Seven stages from district buildings to a published map.",
+   "desc": "Eight stages from district buildings to a published map.",
    "x": 190,
    "w": 300,
    "items": [
     {
      "id": "s1",
      "kind": "det",
-     "title": "1 \u00b7 Buildings in the district",
+     "title": "1 · Buildings in the district",
      "sub": "6+ residential units, from PLUTO"
     },
     {
      "id": "s2",
      "kind": "det",
-     "title": "2 \u00b7 Violations per unit",
-     "sub": "percentile within the district",
+     "title": "2 · Violations per unit",
+     "sub": "keep the district's top 50%",
      "label_before": "all buildings"
     },
     {
      "id": "s3",
      "kind": "warn",
-     "title": "3 \u00b7 Program test",
+     "title": "3 · Program test",
      "sub": "any of six program reasons",
-     "label_before": "above the cut"
+     "label_before": "top 50%"
     },
     {
      "id": "s4",
      "kind": "ml",
-     "title": "4 \u00b7 Watchline portfolio",
+     "title": "4 · Watchline portfolio",
      "sub": "graph portfolioId for each building",
      "label_before": "pass the test"
     },
     {
      "id": "s5",
      "kind": "det",
-     "title": "5 \u00b7 Cluster rule",
+     "title": "5 · Cluster rule",
      "sub": "3+ of one portfolio within 400 m",
      "label_before": "in a portfolio"
     },
     {
      "id": "s6",
-     "kind": "warn",
-     "title": "6 \u00b7 Ownership evidence",
-     "sub": "how the landlord nodes are linked",
+     "kind": "det",
+     "title": "6 · Rank portfolios",
+     "sub": "pooled open Class C per unit",
      "label_before": "clusters"
     },
     {
      "id": "s7",
+     "kind": "warn",
+     "title": "7 · Ownership evidence",
+     "sub": "how the landlord nodes are linked",
+     "label_before": "ranked portfolios"
+    },
+    {
+     "id": "s8",
      "kind": "rem",
-     "title": "7 \u00b7 Map and snapshot",
-     "sub": "page, JSON record of every cluster",
-     "label_before": "clusters + evidence"
+     "title": "8 · Map and snapshot",
+     "sub": "top 10 / 20 / all; JSON record",
+     "label_before": "ranked + evidence"
     }
    ],
    "side": [
@@ -102,7 +109,7 @@
      "w": 148,
      "span": [
       "s4",
-      "s6"
+      "s7"
      ],
      "marks": [
       {
@@ -111,7 +118,7 @@
       },
       {
        "text": "landlord links",
-       "to": "s6"
+       "to": "s7"
       }
      ]
     }
@@ -122,9 +129,9 @@
    "label": "One building",
    "layout": "manual",
    "title": "Decision for one building",
-   "desc": "Five yes/no tests a building must pass to appear in a cluster.",
+   "desc": "Six yes/no tests a building must pass to appear on the map.",
    "width": 680,
-   "height": 478,
+   "height": 554,
    "nodes": [
     {
      "id": "q1",
@@ -153,7 +160,7 @@
      "y": 100,
      "w": 300,
      "h": 50,
-     "title": "In the top N% for the district?",
+     "title": "In the district's top 50%?",
      "sub": "open Class C per unit"
     },
     {
@@ -227,14 +234,34 @@
      "sub": "building left out"
     },
     {
-     "id": "dres",
-     "kind": "rem",
+     "id": "q6",
+     "kind": "det",
      "x": 40,
      "y": 404,
      "w": 300,
      "h": 50,
-     "title": "In a cluster: shown on the map",
-     "sub": "dot, dashed lines, ownership badge"
+     "title": "Portfolio ranked in the top N?",
+     "sub": "N = 10 or 20 on the page"
+    },
+    {
+     "id": "o6",
+     "kind": "io",
+     "x": 420,
+     "y": 404,
+     "w": 220,
+     "h": 50,
+     "title": "Shown only under All",
+     "sub": "or a larger N"
+    },
+    {
+     "id": "dres",
+     "kind": "rem",
+     "x": 40,
+     "y": 480,
+     "w": 300,
+     "h": 50,
+     "title": "Shown on the map",
+     "sub": "dot, dashed lines, rank, ownership badge"
     }
    ],
    "edges": [
@@ -285,6 +312,16 @@
     },
     {
      "from": "q5",
+     "to": "q6",
+     "label": "yes"
+    },
+    {
+     "from": "q6",
+     "to": "o6",
+     "label": "no"
+    },
+    {
+     "from": "q6",
      "to": "dres",
      "label": "yes"
     }
@@ -294,8 +331,8 @@
  "nodes": {
   "s1": {
    "kind": "det",
-   "title": "1 \u00b7 Buildings in the district",
-   "ref": "scripts/map.py \u00b7 SQL_LOTS",
+   "title": "1 · Buildings in the district",
+   "ref": "scripts/map.py · SQL_LOTS",
    "lede": "For each Assembly district, take every tax lot with 6 or more residential units that lies inside the district boundary.",
    "what": [
     "Source is PLUTO (pluto_latest); the unit count is unitsres.",
@@ -317,43 +354,37 @@
   },
   "s2": {
    "kind": "det",
-   "title": "2 \u00b7 Violations per unit",
-   "ref": "scripts/map.py \u00b7 SQL_LOTS",
-   "lede": "Count each building's open Class C HPD violations, divide by units, and rank it against every other 6+ unit building in the same district.",
+   "title": "2 · Violations per unit",
+   "ref": "scripts/map.py · SQL_LOTS, fetch",
+   "lede": "Count each building's open Class C HPD violations, divide by units, rank it against every other 6+ unit building in the same district, and keep the top half.",
    "what": [
     "Open Class C = hpd_violations rows with class C and status Open; inspection date is not used to exclude any.",
     "The percentile uses percent_rank() over all 6+ unit buildings in the district, before the program test is applied.",
-    "Three cuts are built: top 10% (percentile 0.90), top 25% (0.75) and top 50% (0.50). The page opens on the top 10% cut.",
-    "Percentiles are per district, so \"top 25%\" is a different violation level in different districts."
+    "A building needs a percentile of at least 0.50 (--cut, the district's top 50%). The cut is fixed when the map is built; the page does not change it.",
+    "Percentiles are per district, so the top 50% is a different violation level in different districts."
    ],
    "nums": [
     [
-     "120",
-     "buildings at or above the 90th percentile in AD86"
-    ],
-    [
-     "300",
-     "at or above the 75th"
-    ],
-    [
      "601",
-     "at or above the 50th"
+     "buildings at or above the 50th percentile in AD86"
     ]
    ],
    "open": [
     "About 21% of open Class C violations in AD86 were inspected before 2022. Old and recent violations count equally.",
-    "The popup shows the count since 2024-12-01, but the ranking uses all open violations."
+    "The popup shows the count since 2024-12-01, but the ranking uses all open violations.",
+    "The 50% cut was chosen so that the top 10, top 20 and all options differ in AD86 (24 portfolios). A stricter cut leaves fewer portfolios to rank."
    ],
    "code": [
     "sql_viol",
-    "sql_pr"
+    "sql_pr",
+    "cands"
    ]
   },
   "s3": {
    "kind": "warn",
-   "title": "3 \u00b7 Program test",
-   "ref": "scripts/map.py \u00b7 SQL_LOTS, fetch",
-   "lede": "A building stays only if it has a reason to think it is in an affordability or enforcement program. Any one of six reasons is enough.",
+   "title": "3 · Program test",
+   "ref": "scripts/map.py · SQL_LOTS, fetch",
+   "lede": "A building stays only if there is a reason to think it is in an affordability or enforcement program. Any one of six reasons is enough.",
    "what": [
     "Built before 1974 and more than half of units rent stabilized (2024 tax-bill counts).",
     "A DOF exemption: Article XI, 420-c, Mitchell-Lama, NYCHA, UDAAP or HDFC (latest exemption year).",
@@ -365,20 +396,20 @@
    ],
    "nums": [
     [
-     "286 of 300",
-     "buildings above the 75th percentile that pass"
+     "557 of 601",
+     "buildings in the top 50% that pass"
     ],
     [
-     "222 / 32 / 2 / 12 / 227 / 27",
+     "454 / 66 / 2 / 17 / 419 / 55",
      "pass by rent stab. / exemption / 7A / AEP / ERP / financed (overlapping)"
     ],
     [
-     "43",
+     "64",
      "pass only through ERP"
     ]
    ],
    "open": [
-    "ERP is broad: about 18,000 buildings citywide have a work order in the window. 43 of the 286 qualify only through it; treat them as the weakest program evidence.",
+    "ERP is broad: about 18,000 buildings citywide have a work order in the window. 64 of the 557 qualify only through it; treat them as the weakest program evidence.",
     "32 of 250 AEP addresses did not match a PLUTO address.",
     "Rent stabilization uses tax-bill unit counts, not DHCR registrations; 2390 Creston shows 21 stabilized units of 20."
    ],
@@ -390,18 +421,18 @@
   },
   "s4": {
    "kind": "ml",
-   "title": "4 \u00b7 Watchline portfolio",
-   "ref": "scripts/map.py \u00b7 Q['lot_graph']",
+   "title": "4 · Watchline portfolio",
+   "ref": "scripts/map.py · Q['lot_graph']",
    "lede": "Each surviving building is looked up in the JustFix knowledge graph to get its Watchline portfolioId. Buildings with no portfolio are dropped.",
    "what": [
     "Cypher: Lot to Watchline_Portfolio via IN_WATCHLINE_PORTFOLIO; the first portfolioId is used.",
-    "The covering Landlord nodes are fetched in the same query for stage 6.",
+    "The covering Landlord nodes are fetched in the same query for stage 7.",
     "The portfolio itself is produced upstream: Landlord nodes are linked by name, address, deed, curation or a probabilistic Splink match, and portfolios are the connected groups. That pipeline is not in this repo and is being tuned."
    ],
    "nums": [
     [
      "556 of 557",
-     "candidates at the top-50% cut that are in a portfolio"
+     "candidates in AD86 that are in a portfolio"
     ],
     [
      "104",
@@ -409,7 +440,7 @@
     ]
    ],
    "open": [
-    "Everything downstream depends on this assignment. When the portfolio pipeline changes, clusters change; that is why snapshots and the diff script exist."
+    "Everything downstream depends on this assignment. When the portfolio pipeline changes, clusters and ranks change; that is why snapshots and the diff script exist."
    ],
    "code": [
     "cypher_lot"
@@ -417,27 +448,19 @@
   },
   "s5": {
    "kind": "det",
-   "title": "5 \u00b7 Cluster rule",
-   "ref": "scripts/map.py \u00b7 find_clusters",
+   "title": "5 · Cluster rule",
+   "ref": "scripts/map.py · find_clusters",
    "lede": "Within each portfolio, a building is an anchor if at least 3 buildings of that portfolio (itself included) lie within 400 m of it. Every building near a qualifying anchor joins the cluster.",
    "what": [
-    "Only buildings that already passed stages 2 to 4 at that cut are considered, so every member clears the violation cut on its own.",
+    "Only buildings that already passed stages 2 to 4 are considered, so every member is in the district's top 50% on its own.",
     "Distance is great-circle (haversine) between lot points, in metres.",
     "The test is distance to an anchor, not distance between every pair, so a long chain of buildings can be one cluster.",
-    "A stricter cut's buildings are always a subset of a looser cut's."
+    "All of a portfolio's cluster buildings in the district are treated together in stage 6, even if they form separate groups."
    ],
    "nums": [
     [
-     "19 \u00b7 3",
-     "buildings \u00b7 portfolios at the top 10% cut"
-    ],
-    [
-     "47 \u00b7 10",
-     "at top 25%"
-    ],
-    [
-     "162 \u00b7 24",
-     "at top 50%"
+     "162 · 24",
+     "buildings · portfolios in clusters in AD86"
     ]
    ],
    "open": [
@@ -451,10 +474,49 @@
    "widget": "worked"
   },
   "s6": {
+   "kind": "det",
+   "title": "6 · Rank portfolios",
+   "ref": "scripts/map.py · rank_portfolios",
+   "lede": "Portfolios with a cluster are ranked within the district by open Class C per unit over their cluster buildings. The page shows the top 10, the top 20 or all of them.",
+   "what": [
+    "Score = total open Class C ÷ total units across the portfolio's cluster buildings (pooled), so larger buildings weigh more.",
+    "The mean of the buildings' own rates is computed too and shown in the legend and popup, but does not set the rank.",
+    "Ties go to more open Class C, then more buildings, then the portfolioId.",
+    "This follows JustFix's reading of \"top ten portfolios\": ten is a loose cap, and \"top\" means violations per unit across the portfolio's qualifying buildings."
+   ],
+   "nums": [
+    [
+     "24",
+     "ranked portfolios in AD86"
+    ],
+    [
+     "37 · 131 · 162",
+     "buildings shown at top 10 · top 20 · all"
+    ],
+    [
+     "3.77",
+     "pooled score of #1, 2963-1 (611 open C on 162 units)"
+    ],
+    [
+     "0.95",
+     "score of #10, 125-1"
+    ]
+   ],
+   "open": [
+    "Per-unit ranking favours small portfolios with a few very bad buildings. The largest in AD86, 17792-1 (43 buildings), is #11 pooled and would be #9 on the mean.",
+    "Pooled versus mean is provisional; both are shown so the choice can be revisited.",
+    "39 of 65 districts have fewer than 10 ranked portfolios, so top 10, top 20 and all show the same map there."
+   ],
+   "code": [
+    "rank_fn"
+   ],
+   "widget": "ranking"
+  },
+  "s7": {
    "kind": "warn",
-   "title": "6 \u00b7 Ownership evidence",
-   "ref": "scripts/map.py \u00b7 evidence",
-   "lede": "For each cluster, the code looks at the Landlord nodes covering its buildings and the Watchline links between them, and labels how strongly the buildings are tied to one owner.",
+   "title": "7 · Ownership evidence",
+   "ref": "scripts/map.py · evidence",
+   "lede": "For each ranked portfolio, the code looks at the Landlord nodes covering its cluster buildings and the Watchline links between them, and labels how strongly the buildings are tied to one owner.",
    "what": [
     "One node covers every building: strongest.",
     "Several nodes with direct links: shown with the link types (NAME, DEED, CURATION, ADDRESS, SPLINK). A note appears when only address or Splink links join them.",
@@ -463,15 +525,16 @@
    ],
    "nums": [
     [
-     "1 node",
-     "covers all three buildings of 2061-1 (David Tennenbaum, 20 South Broadway)"
+     "2 nodes",
+     "cover 2061-1: David Tennenbaum (3 buildings) and Senad Toskic (2380 Creston), linked by a shared business address only"
     ]
    ],
    "measured": [
-    "Cluster 2061-1 at the 25% cut was cross-checked against HPD registrations on 2026-12-09: all three buildings list David Tennenbaum as head officer, each through its own LLC. That was an automated check, not a human review."
+    "The first three buildings of 2061-1 were cross-checked against HPD registrations on 2026-12-09 (at the old top-25% cut): all list David Tennenbaum as head officer, each through its own LLC. That was an automated check, not a human review. 2380 Creston, added at the 50% cut, is unchecked."
    ],
    "open": [
     "This is the weakest stage: it inherits every assumption of the portfolio pipeline, and the label describes graph links, not legal ownership.",
+    "The rank does not consider evidence strength: a portfolio joined only by a shared address can rank #1.",
     "Not yet checked for any cluster: ACRIS deeds, Department of State filings, Who Owns What."
    ],
    "code": [
@@ -479,26 +542,27 @@
     "ev_weak"
    ]
   },
-  "s7": {
+  "s8": {
    "kind": "rem",
-   "title": "7 \u00b7 Map and snapshot",
-   "ref": "scripts/map.py \u00b7 build, render, snapshot",
+   "title": "8 · Map and snapshot",
+   "ref": "scripts/map.py · build, render, snapshot",
    "lede": "The results are written to a standalone HTML map and, on request, to a JSON snapshot so later runs can be compared.",
    "what": [
-    "The page embeds each district's boundary, buildings, dashed cluster lines (a minimum spanning tree) and evidence.",
-    "--snapshot records, for every district and cut, each cluster's portfolio, building BBLs, units, open Class C count and landlord node ids.",
-    "scripts/diff_snapshots.py lists clusters added, removed, changed or moved between two snapshots; hand-verified clusters are flagged if they change."
+    "The page embeds each district's boundary, buildings, dashed cluster lines (a minimum spanning tree), ranks and evidence; the Top 10 / Top 20 / All buttons filter by rank.",
+    "--snapshot records, for every district, each ranked portfolio's rank, pooled and mean score, building BBLs, units, open Class C count and landlord node ids.",
+    "scripts/diff_snapshots.py lists clusters added, removed, changed or moved between two snapshots and rank changes, such as a portfolio leaving the top 10; hand-verified clusters are flagged if their buildings change."
    ],
    "nums": [
     [
-     "1,101",
-     "clusters in the baseline snapshot (all 65 districts, all cuts)"
+     "715",
+     "ranked portfolios in the baseline snapshot (all 65 districts)"
     ]
    ],
    "open": [
-    "The baseline is from before portfolio-pipeline tuning. See VERIFICATION.md for how to check a cluster."
+    "The baseline (2026-12-10) is from before portfolio-pipeline tuning. See VERIFICATION.md for how to check a cluster."
    ],
    "code": [
+    "topn_js",
     "snapshot_fn"
    ]
   },
@@ -539,9 +603,9 @@
    "kind": "io",
    "title": "Below the cut",
    "ref": "scripts/map.py",
-   "lede": "Open Class C per unit is below the chosen percentile for the district. It can reappear at a looser cut.",
+   "lede": "Open Class C per unit is below the district's median. A looser --cut would let it in.",
    "what": [
-    "Open Class C per unit is below the chosen percentile for the district. It can reappear at a looser cut."
+    "Open Class C per unit is below the district's median. A looser --cut would let it in."
    ]
   },
   "o3": {
@@ -571,10 +635,19 @@
     "Fewer than 3 buildings of its portfolio qualify within 400 m of any anchor."
    ]
   },
+  "o6": {
+   "kind": "io",
+   "title": "Shown only under All",
+   "ref": "scripts/map.py",
+   "lede": "It is in a cluster, but its portfolio ranks below the number selected. It appears under Top 20 or All, depending on its rank.",
+   "what": [
+    "It is in a cluster, but its portfolio ranks below the number selected. It appears under Top 20 or All, depending on its rank."
+   ]
+  },
   "q1": {
    "kind": "det",
    "title": "6+ residential units?",
-   "ref": "scripts/map.py \u00b7 SQL_LOTS",
+   "ref": "scripts/map.py · SQL_LOTS",
    "lede": "For each Assembly district, take every tax lot with 6 or more residential units that lies inside the district boundary.",
    "what": [
     "Source is PLUTO (pluto_latest); the unit count is unitsres.",
@@ -587,25 +660,26 @@
   },
   "q2": {
    "kind": "det",
-   "title": "In the top N% for the district?",
-   "ref": "scripts/map.py \u00b7 SQL_LOTS",
-   "lede": "Count each building's open Class C HPD violations, divide by units, and rank it against every other 6+ unit building in the same district.",
+   "title": "In the district's top 50%?",
+   "ref": "scripts/map.py · SQL_LOTS, fetch",
+   "lede": "Count each building's open Class C HPD violations, divide by units, rank it against every other 6+ unit building in the same district, and keep the top half.",
    "what": [
     "Open Class C = hpd_violations rows with class C and status Open; inspection date is not used to exclude any.",
     "The percentile uses percent_rank() over all 6+ unit buildings in the district, before the program test is applied.",
-    "Three cuts are built: top 10% (percentile 0.90), top 25% (0.75) and top 50% (0.50). The page opens on the top 10% cut.",
-    "Percentiles are per district, so \"top 25%\" is a different violation level in different districts."
+    "A building needs a percentile of at least 0.50 (--cut, the district's top 50%). The cut is fixed when the map is built; the page does not change it.",
+    "Percentiles are per district, so the top 50% is a different violation level in different districts."
    ],
    "code": [
     "sql_viol",
-    "sql_pr"
+    "sql_pr",
+    "cands"
    ]
   },
   "q3": {
    "kind": "det",
    "title": "Meets a program test?",
-   "ref": "scripts/map.py \u00b7 SQL_LOTS, fetch",
-   "lede": "A building stays only if it has a reason to think it is in an affordability or enforcement program. Any one of six reasons is enough.",
+   "ref": "scripts/map.py · SQL_LOTS, fetch",
+   "lede": "A building stays only if there is a reason to think it is in an affordability or enforcement program. Any one of six reasons is enough.",
    "what": [
     "Built before 1974 and more than half of units rent stabilized (2024 tax-bill counts).",
     "A DOF exemption: Article XI, 420-c, Mitchell-Lama, NYCHA, UDAAP or HDFC (latest exemption year).",
@@ -620,11 +694,11 @@
   "q4": {
    "kind": "det",
    "title": "In a Watchline portfolio?",
-   "ref": "scripts/map.py \u00b7 Q['lot_graph']",
+   "ref": "scripts/map.py · Q['lot_graph']",
    "lede": "Each surviving building is looked up in the JustFix knowledge graph to get its Watchline portfolioId. Buildings with no portfolio are dropped.",
    "what": [
     "Cypher: Lot to Watchline_Portfolio via IN_WATCHLINE_PORTFOLIO; the first portfolioId is used.",
-    "The covering Landlord nodes are fetched in the same query for stage 6.",
+    "The covering Landlord nodes are fetched in the same query for stage 7.",
     "The portfolio itself is produced upstream: Landlord nodes are linked by name, address, deed, curation or a probabilistic Splink match, and portfolios are the connected groups. That pipeline is not in this repo and is being tuned."
    ],
    "code": [
@@ -634,13 +708,13 @@
   "q5": {
    "kind": "det",
    "title": "2+ others of the portfolio nearby?",
-   "ref": "scripts/map.py \u00b7 find_clusters",
+   "ref": "scripts/map.py · find_clusters",
    "lede": "Within each portfolio, a building is an anchor if at least 3 buildings of that portfolio (itself included) lie within 400 m of it. Every building near a qualifying anchor joins the cluster.",
    "what": [
-    "Only buildings that already passed stages 2 to 4 at that cut are considered, so every member clears the violation cut on its own.",
+    "Only buildings that already passed stages 2 to 4 are considered, so every member is in the district's top 50% on its own.",
     "Distance is great-circle (haversine) between lot points, in metres.",
     "The test is distance to an anchor, not distance between every pair, so a long chain of buildings can be one cluster.",
-    "A stricter cut's buildings are always a subset of a looser cut's."
+    "All of a portfolio's cluster buildings in the district are treated together in stage 6, even if they form separate groups."
    ],
    "code": [
     "find_clusters",
@@ -648,14 +722,29 @@
    ],
    "widget": "worked"
   },
+  "q6": {
+   "kind": "det",
+   "title": "Portfolio ranked in the top N?",
+   "ref": "scripts/map.py · rank_portfolios",
+   "lede": "Portfolios with a cluster are ranked within the district by open Class C per unit over their cluster buildings. The page shows the top 10, the top 20 or all of them.",
+   "what": [
+    "Score = total open Class C ÷ total units across the portfolio's cluster buildings (pooled), so larger buildings weigh more.",
+    "The mean of the buildings' own rates is computed too and shown in the legend and popup, but does not set the rank.",
+    "Ties go to more open Class C, then more buildings, then the portfolioId.",
+    "This follows JustFix's reading of \"top ten portfolios\": ten is a loose cap, and \"top\" means violations per unit across the portfolio's qualifying buildings."
+   ],
+   "code": [
+    "rank_fn"
+   ],
+   "widget": "ranking"
+  },
   "dres": {
    "kind": "rem",
-   "title": "In a cluster: shown on the map",
-   "ref": "scripts/map.py \u00b7 build",
-   "lede": "The building appears as a dot in its portfolio's colour, joined by dashed lines to the rest of the cluster, with the ownership badge.",
+   "title": "Shown on the map",
+   "ref": "scripts/map.py · build",
+   "lede": "The building appears as a dot in its portfolio's colour, joined by dashed lines to the rest of the cluster, with the portfolio's rank and ownership badge in the legend.",
    "what": [
-    "Its tier is the strictest cut at which it is in a cluster.",
-    "The popup lists its program basis, violations, head officer and landlord nodes."
+    "The popup gives its portfolio's rank and both scores, its program basis, violations, head officer and landlord nodes."
    ],
    "widget": "worked"
   }
@@ -684,6 +773,14 @@
    "count": 2,
    "lang": "sql",
    "caption": "Violations per unit and its percentile rank within the district."
+  },
+  "cands": {
+   "repo": "ad86",
+   "path": "scripts/map.py",
+   "start": "    cands = [l for l in lots if l[\"pr\"] >= args.cut and l[\"prog\"]]",
+   "count": 1,
+   "lang": "python",
+   "caption": "The fixed building cut (default 0.50) and the program test."
   },
   "sql_rs": {
    "repo": "ad86",
@@ -725,6 +822,14 @@
    "lang": "python",
    "caption": "Great-circle distance in metres."
   },
+  "rank_fn": {
+   "repo": "ad86",
+   "path": "scripts/map.py",
+   "start": "def rank_portfolios(cl):",
+   "count": 18,
+   "lang": "python",
+   "caption": "Pooled score, mean for comparison, tie-breaks and rank."
+  },
   "ev_single": {
    "repo": "ad86",
    "path": "scripts/map.py",
@@ -741,11 +846,19 @@
    "lang": "python",
    "caption": "Flags clusters joined only by address or Splink links."
   },
+  "topn_js": {
+   "repo": "ad86",
+   "path": "scripts/map.py",
+   "start": "function setTop(k){",
+   "count": 8,
+   "lang": "javascript",
+   "caption": "The page's Top N buttons filter buildings and lines by their portfolio's rank."
+  },
   "snapshot_fn": {
    "repo": "ad86",
    "path": "scripts/map.py",
    "start": "def snapshot(results, args):",
-   "count": 12,
+   "count": 17,
    "lang": "python",
    "caption": "What a snapshot records."
   },
@@ -761,7 +874,7 @@
  "widgets": {
   "worked": {
    "type": "checks",
-   "title": "Worked buildings, AD86 top 25% cut",
+   "title": "Worked buildings, AD86 (cut: top 50%)",
    "default": "2300 Grand Concourse",
    "cases": {
     "2300 Grand Concourse": {
@@ -773,7 +886,7 @@
        "pass"
       ],
       [
-       "Percentile in AD86 (need \u2265 75)",
+       "Percentile in AD86 (need ≥ 50)",
        "79.3 (54 open C, 0.79 per unit)",
        "pass"
       ],
@@ -789,13 +902,18 @@
       ],
       [
        "Within 400 m of an anchor with 2 others",
-       "106 m to 2295 GC, 310 m to 2390 Creston",
+       "106 m to 2295 GC, 266 m to 2380 Creston, 310 m to 2390 Creston",
+       "pass"
+      ],
+      [
+       "Portfolio rank in AD86",
+       "#7 (1.03 pooled)",
        "pass"
       ]
      ],
      "verdict": {
       "ok": true,
-      "text": "In cluster 2061-1 at the 25% cut."
+      "text": "Shown under Top 10, in portfolio 2061-1."
      }
     },
     "2390 Creston Avenue": {
@@ -807,7 +925,7 @@
        "pass"
       ],
       [
-       "Percentile in AD86 (need \u2265 75)",
+       "Percentile in AD86 (need ≥ 50)",
        "96.8 (53 open C, 2.65 per unit)",
        "pass"
       ],
@@ -823,13 +941,18 @@
       ],
       [
        "Within 400 m of an anchor with 2 others",
-       "310 m to 2300 GC, 339 m to 2295 GC",
+       "48 m to 2380 Creston, 310 m to 2300 GC, 339 m to 2295 GC",
+       "pass"
+      ],
+      [
+       "Portfolio rank in AD86",
+       "#7 (1.03 pooled)",
        "pass"
       ]
      ],
      "verdict": {
       "ok": true,
-      "text": "In cluster 2061-1; the highest violation rate of the three."
+      "text": "Shown under Top 10; the highest violation rate in 2061-1."
      }
     },
     "2380 Creston Avenue": {
@@ -841,9 +964,9 @@
        "pass"
       ],
       [
-       "Percentile in AD86 (need \u2265 75)",
+       "Percentile in AD86 (need ≥ 50)",
        "66.0 (10 open C, 0.50 per unit)",
-       "fail"
+       "pass"
       ],
       [
        "Program test",
@@ -857,19 +980,133 @@
       ],
       [
        "Within 400 m of an anchor with 2 others",
-       "not reached",
+       "48 m to 2390 Creston, 266 m to 2300 GC",
+       "pass"
+      ],
+      [
+       "Portfolio rank in AD86",
+       "#7 (1.03 pooled)",
+       "pass"
+      ]
+     ],
+     "verdict": {
+      "ok": true,
+      "text": "Shown under Top 10. It joins 2061-1 only through a landlord node linked to Tennenbaum's by a shared business address; that link is unchecked."
+     }
+    }
+   }
+  },
+  "ranking": {
+   "type": "checks",
+   "title": "Worked portfolios, AD86",
+   "default": "2061-1 (#7)",
+   "cases": {
+    "2963-1 (#1)": {
+     "note": "Head officer Salvatore Davola; corporate owner Neighborhood Restore. 113 lots citywide.",
+     "rows": [
+      [
+       "Cluster buildings in AD86",
+       "3 (162 units)",
        "info"
+      ],
+      [
+       "Open Class C",
+       "611",
+       "info"
+      ],
+      [
+       "Pooled score (sets the rank)",
+       "611 ÷ 162 = 3.77",
+       "pass"
+      ],
+      [
+       "Mean of building rates",
+       "3.85",
+       "info"
+      ],
+      [
+       "Rank",
+       "#1 of 24",
+       "pass"
+      ]
+     ],
+     "verdict": {
+      "ok": true,
+      "text": "Shown under Top 10, Top 20 and All."
+     }
+    },
+    "2061-1 (#7)": {
+     "note": "David Tennenbaum, plus one building under Senad Toskic. 104 lots citywide.",
+     "rows": [
+      [
+       "Cluster buildings in AD86",
+       "4 (139 units)",
+       "info"
+      ],
+      [
+       "Open Class C",
+       "143",
+       "info"
+      ],
+      [
+       "Pooled score (sets the rank)",
+       "143 ÷ 139 = 1.03",
+       "pass"
+      ],
+      [
+       "Mean of building rates",
+       "1.20 (2390 Creston's 2.65 lifts it)",
+       "info"
+      ],
+      [
+       "Rank",
+       "#7 of 24",
+       "pass"
+      ]
+     ],
+     "verdict": {
+      "ok": true,
+      "text": "Shown under Top 10, Top 20 and All."
+     }
+    },
+    "17792-1 (#11)": {
+     "note": "Heng Ly (United Neighbors, HDFCs); the largest portfolio in AD86.",
+     "rows": [
+      [
+       "Cluster buildings in AD86",
+       "43 (1,268 units)",
+       "info"
+      ],
+      [
+       "Open Class C",
+       "1,035",
+       "info"
+      ],
+      [
+       "Pooled score (sets the rank)",
+       "1,035 ÷ 1,268 = 0.82",
+       "fail"
+      ],
+      [
+       "Mean of building rates",
+       "1.07 (would be #9)",
+       "info"
+      ],
+      [
+       "Rank",
+       "#11 of 24 (#10 scores 0.95)",
+       "fail"
       ]
      ],
      "verdict": {
       "ok": false,
-      "text": "Left out at 25%. At the 50% cut it joins 2061-1, linked through a second landlord node; that link is unchecked."
+      "text": "Not under Top 10; shown under Top 20 and All."
      }
     }
    }
   }
  },
- "default_node": "s5",
+ "default_node": "s6",
  "labels": {
   "nums": "AD86 numbers"
  }
