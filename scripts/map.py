@@ -650,7 +650,8 @@ TEMPLATE = r"""<!doctype html>
   .lab{padding:8px 14px 0;font-size:.7rem;color:var(--soft);}
   .lab + .toggle{padding-top:4px;}
   .toggle select{flex:1;min-width:0;font:inherit;font-size:.85rem;padding:6px;border:1px solid var(--line);border-radius:6px;background:#fff;}
-  .legend{padding:2px 14px 8px;overflow-y:auto;flex:1;}
+  .legend{padding:2px 14px 8px;overflow-y:auto;flex:1;overscroll-behavior:contain;}
+  .listbar{display:none;}
   .legend .row{font-size:.78rem;margin:0;padding:8px 6px 8px 24px;position:relative;cursor:pointer;border-radius:6px;}
   .legend .row:hover{background:#f3f4f1;}
   .legend .dot{position:absolute;left:5px;top:11px;width:12px;height:12px;border-radius:50%;border:1px solid rgba(0,0,0,.35);}
@@ -672,27 +673,34 @@ TEMPLATE = r"""<!doctype html>
   @media (max-width:700px){.card{width:auto;right:12px;bottom:auto;max-height:46vh;}}
   .panel-ctrl{display:none;}
   @media (max-width:700px){.panel-ctrl{display:block;} body.panel-hidden .card{display:none;}
-    .maplibregl-ctrl-top-right{top:calc(46vh + 14px);} body.panel-hidden .maplibregl-ctrl-top-right{top:0;}}
+    .maplibregl-ctrl-top-right{top:calc(46vh + 14px);} body.panel-hidden .maplibregl-ctrl-top-right{top:0;}
+    .listbar{display:flex;justify-content:space-between;align-items:center;margin:8px 14px 2px;padding:8px 10px;
+             font:inherit;font-size:.8rem;font-weight:600;color:var(--ink);background:#f6f7f4;border:1px solid var(--line);
+             border-radius:6px;cursor:pointer;}
+    .listbar span{font-weight:400;color:var(--soft);}
+    body.list-open .card{max-height:calc(100% - 24px);}
+    body.list-open .card .mapctl{display:none !important;}}
   .panel-ctrl button.on{background:#e8ece6;}
 </style></head>
 <body>
 <div id="map"></div>
 <div class="card">
   <h1>__TITLE__<small id="sub"></small></h1>
-  <div class="lab">Borough, then Assembly district (number of buildings shown)</div>
-  <div class="toggle"><select id="boro" onchange="setBorough(this.value)"></select></div>
-  <div class="toggle" style="padding-top:0"><select id="ad" onchange="setDistrict(+this.value)"></select></div>
-  <div class="lab" id="adnote" style="padding-top:2px"></div>
+  <div class="lab mapctl">Borough, then Assembly district (number of buildings shown)</div>
+  <div class="toggle mapctl"><select id="boro" onchange="setBorough(this.value)"></select></div>
+  <div class="toggle mapctl" style="padding-top:0"><select id="ad" onchange="setDistrict(+this.value)"></select></div>
+  <div class="lab mapctl" id="adnote" style="padding-top:2px"></div>
   <div class="lab">Show portfolios, ranked by open Class C per unit</div>
   <div class="toggle" id="tops"></div>
-  <div class="lab">Color by</div>
-  <div class="toggle">
+  <div class="lab mapctl">Color by</div>
+  <div class="toggle mapctl">
     <button id="b-pf" onclick="setView('pf')">Portfolio</button>
     <button id="b-pu" onclick="setView('pu')">Violations per unit</button>
   </div>
-  <div class="scale" id="scale"><i style="background:#fde68a"></i>0.7 <i style="background:#f59e0b"></i>1.5 <i style="background:#dc2626"></i>2.5 <i style="background:#7f1d1d"></i>3.5+ open Class C per unit</div>
+  <div class="scale mapctl" id="scale"><i style="background:#fde68a"></i>0.7 <i style="background:#f59e0b"></i>1.5 <i style="background:#dc2626"></i>2.5 <i style="background:#7f1d1d"></i>3.5+ open Class C per unit</div>
+  <button type="button" class="listbar" id="listbar" onclick="toggleList()"></button>
   <div class="legend" id="legend"></div>
-  <details class="note"><summary>About these data (inferences, not determinations)</summary>__NOTE__</details>
+  <details class="note mapctl"><summary>About these data (inferences, not determinations)</summary>__NOTE__</details>
 </div>
 <script>
 const DISTRICTS = __DISTRICTS__;   // {ad: {boundary, bounds, points, lines, clusters: [ranked...], subs: {top: text}}}
@@ -764,8 +772,16 @@ function setTop(k){
   adLabels();
   renderLegend();
 }
+function toggleList(open){   // small screens: let the portfolio list fill the panel
+  const on = document.body.classList.toggle("list-open", open);
+  const n = shown(D).length;
+  document.getElementById("listbar").innerHTML = on
+    ? `Portfolios (${n}) <span>&#9652; Back to map</span>`
+    : `Portfolios (${n}) <span>&#9662; Show list</span>`;
+}
 function renderLegend(){
   const cs = shown(D);
+  toggleList(document.body.classList.contains("list-open"));   // refresh the count
   if(!cs.length){document.getElementById("legend").innerHTML = '<div class="sub" style="padding:10px 6px">No clusters in this district.</div>'; return;}
   document.getElementById("legend").innerHTML = cs.map((c,i)=>{
     const city = c.city_lots ? ` · ${c.city_lots} lots citywide` : "";
@@ -810,6 +826,7 @@ function resetView(clearHighlight){   // whole-district view: close the open leg
   fitDistrict(600);
 }
 function pick(i){   // click a legend row to zoom to that portfolio; click it again to zoom back out
+  if(document.body.classList.contains("list-open")) toggleList(false);   // back to the map first
   const rows = document.querySelectorAll(".legend .row");
   if(rows[i].classList.contains("open")){ resetView(false); return; }
   rows.forEach((r,j)=>r.classList.toggle("open", j===i));
