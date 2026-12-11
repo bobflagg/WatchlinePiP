@@ -670,6 +670,10 @@ TEMPLATE = r"""<!doctype html>
   .tip .mrow{margin-top:4px;font-size:.78rem;color:var(--ink);}
   .tip .tag{background:#111827;color:#fff;font-size:.66rem;padding:1px 5px;border-radius:3px;}
   @media (max-width:700px){.card{width:auto;right:12px;bottom:auto;max-height:46vh;}}
+  .panel-ctrl{display:none;}
+  @media (max-width:700px){.panel-ctrl{display:block;} body.panel-hidden .card{display:none;}
+    .maplibregl-ctrl-top-right{top:calc(46vh + 14px);} body.panel-hidden .maplibregl-ctrl-top-right{top:0;}}
+  .panel-ctrl button.on{background:#e8ece6;}
 </style></head>
 <body>
 <div id="map"></div>
@@ -779,8 +783,26 @@ function hi(i){   // hover a legend row: emphasise that portfolio's buildings an
   map.setPaintProperty("pts","circle-stroke-width", pid ? ["case",is,2.5,1] : 1);
   map.setPaintProperty("lines","line-opacity", pid ? ["case",is,0.95,0.1] : 0.7);
 }
+const NARROW = 700;   // same breakpoint as the CSS media query: the card becomes a top sheet
+function pad(desk, m){
+  // Map padding that keeps the fitted area clear of the card. Wide screens: the card is on the left
+  // (desk). Narrow screens: the card is on top, so pad the top by its height (m on each side).
+  let p = desk;
+  if (innerWidth <= NARROW) {
+    const card = document.querySelector(".card");
+    const top = document.body.classList.contains("panel-hidden") ? m : card.offsetTop + card.offsetHeight + m;
+    p = {top, bottom:m, left:m, right:m};
+  }
+  // MapLibre ignores a fit whose padding leaves no room; shrink the padding so at least 100 px remain.
+  const c = map.getCanvas(), w = c.clientWidth, h = c.clientHeight, fit = (a, b, size) => {
+    const over = a + b - (size - 100);
+    return over > 0 ? [Math.max(0, a - over * a / (a + b)), Math.max(0, b - over * b / (a + b))] : [a, b];
+  };
+  const [l, r] = fit(p.left, p.right, w), [t, b] = fit(p.top, p.bottom, h);
+  return {left:l, right:r, top:t, bottom:b};
+}
 function fitDistrict(duration){
-  map.fitBounds(D.bounds,{padding:{top:40,bottom:40,left:400,right:40},duration});
+  map.fitBounds(D.bounds,{padding:pad({top:40,bottom:40,left:400,right:40}, 20),duration});
 }
 function resetView(clearHighlight){   // whole-district view: close the open legend row, zoom out
   document.querySelectorAll(".legend .row.open").forEach(r=>r.classList.remove("open"));
@@ -791,7 +813,25 @@ function pick(i){   // click a legend row to zoom to that portfolio; click it ag
   const rows = document.querySelectorAll(".legend .row");
   if(rows[i].classList.contains("open")){ resetView(false); return; }
   rows.forEach((r,j)=>r.classList.toggle("open", j===i));
-  map.fitBounds(D.clusters[i].bounds,{padding:{top:90,bottom:90,left:420,right:90},maxZoom:17,duration:600});
+  map.fitBounds(D.clusters[i].bounds,{padding:pad({top:90,bottom:90,left:420,right:90}, 40),maxZoom:17,duration:600});
+}
+class PanelControl {   // small screens only (CSS hides it on wide ones): hide the card to see the whole map
+  onAdd(){
+    const el = document.createElement("div");
+    el.className = "maplibregl-ctrl maplibregl-ctrl-group panel-ctrl";
+    el.innerHTML = '<button type="button" class="home-btn" title="Hide panel" aria-label="Hide panel">'
+      + '<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 3h5M3 3v5M17 3h-5M17 3v5M3 17h5M3 17v-5M17 17h-5M17 17v-5" '
+      + 'fill="none" stroke="#333" stroke-width="1.8" stroke-linecap="round"/></svg></button>';
+    const b = el.querySelector("button");
+    b.onclick = () => {
+      const hidden = document.body.classList.toggle("panel-hidden");
+      b.title = hidden ? "Show panel" : "Hide panel";
+      b.setAttribute("aria-label", b.title);
+      b.classList.toggle("on", hidden);
+    };
+    return el;
+  }
+  onRemove(){}
 }
 class HomeControl {   // button under the zoom controls: back to the whole district
   onAdd(){
@@ -806,6 +846,7 @@ class HomeControl {   // button under the zoom controls: back to the whole distr
   onRemove(){}
 }
 map.addControl(new HomeControl(), "top-right");
+map.addControl(new PanelControl(), "top-right");
 document.addEventListener("keydown", e=>{ if(e.key==="Escape" && D) resetView(true); });
 
 map.on("load", ()=>{
