@@ -91,8 +91,8 @@ uv run python scripts/verify_cluster.py data/snapshots/2026-12-10-ranked.json \
     --district 86 --pid 2061-1 --reviewer "Your name" --notes "what you checked and found"
 ```
 This copies the cluster's buildings, rank and score from the snapshot into `data/verified_clusters.json`,
-with your name, date and notes. Re-recording the same district and portfolio replaces the entry. Say in
-the notes what you did *not* check.
+with your name, date and notes. Re-recording replaces any entry in the district that shares a building
+with the cluster. Say in the notes what you did *not* check.
 If the answer is "this is not a real cluster", put that in the notes too (or use `--remove` if the
 entry was recorded in error) and tell the team so it can be fixed upstream.
 
@@ -104,8 +104,9 @@ uv run python scripts/map.py --snapshot data/snapshots/NEW.json --snapshot-label
 uv run python scripts/diff_snapshots.py data/snapshots/2026-12-10-ranked.json data/snapshots/NEW.json \
     --district 86 --verified data/verified_clusters.json
 ```
-- The diff lists clusters added, removed, changed, or moved (a portfolio renumbered but with the same
-  buildings), and rank changes (`RANK 2061-1: #7 -> #12 (left top 10)`).
+- Portfolios and verified clusters are matched by their buildings, not by id: ids are reassigned when the
+  graph is rebuilt. `10595-1 -> 10594-1` means the same cluster under a new id.
+- The diff lists clusters added, removed, changed or renumbered, and rank changes (`RANK 2061-1: #7 -> #12 (left top 10)`).
 - `--verified` flags every hand-checked cluster whose buildings changed, with its current rank; those need
   re-checking (the command exits with an error if any do). A rank change alone is not flagged: the
   cluster is still the same buildings, it just moved in the list.

@@ -64,7 +64,8 @@ Save a snapshot of each run and diff it against the previous one:
 uv run python scripts/map.py --snapshot data/snapshots/NEW.json --snapshot-label "pipeline v2" --out output/x.html
 uv run python scripts/diff_snapshots.py data/snapshots/2026-12-09-baseline.json data/snapshots/NEW.json
 ```
-The diff lists clusters that were added, removed, changed or moved (renumbered portfolios), and rank
+Portfolios are matched by their buildings, because graph portfolio ids are reassigned when the graph is
+rebuilt. The diff lists clusters that were added, removed, changed or renumbered, and rank
 changes, including portfolios entering or leaving the top 10 and 20. Pass `--verified FILE` (a JSON
 list of hand-checked clusters; see the script's docstring) to flag verified clusters whose buildings
 changed. Record a hand-checked cluster (it copies the buildings, rank and score from a snapshot) with:
