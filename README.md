@@ -9,15 +9,18 @@ A map of high-violation multi-family landlord portfolio clusters for each NYC As
 **How clusters are built:** [interactive explainer](https://claude.ai/artifact/4m69HUX4hGcJsxqPwwL242) (a public artifact; the generator `mkspec.py`, the spec and the built page are in `docs-src/`).
 
 ## What it shows
-A building is flagged when it is in the top 50% of its Assembly district for open HPD Class C
-violations per unit (buildings with 6+ units) **and** meets a program test. A cluster is 3+ flagged
-buildings of the same Watchline portfolio within 400 m of an anchor building (so members can be more
-than 400 m apart).
+A building's score is its open HPD Class C violations per unit (buildings with 6+ units). A **cluster**
+is an anchor building plus two other buildings of the same Watchline portfolio within 400 m of it,
+all meeting a program test, chosen so that the weakest of the three scores as high as possible. The
+cluster's score is that weakest building's rate, so it reads "at least 3 buildings here are each this
+bad". Only clusters scoring above the district's overall rate (total open Class C / total units over
+all its 6+ unit buildings) are kept, and they are ranked by score (ties: more open Class C). The map
+shows the top 10, the top 20, or all of them.
 
-Portfolios with a cluster are then ranked within each district by open Class C per unit, pooled over
-their cluster buildings (total violations / total units). The map shows the top 10, the top 20, or all
-of them; legend and popups also show the mean of the buildings' own rates for comparison. This follows
-JustFix's clarification of "top ten portfolios" in the project spec.
+Clusters take the best three first and remove them, so a portfolio can have several, marked (a), (b).
+Other buildings of the portfolio within 400 m of the anchor and above the district rate are shown
+faded, joined by dashed lines, and do not change the score. The three core buildings are joined to the
+anchor by thin solid lines. Legend and popups also show the pooled rate of the whole cluster.
 
 Program test (any of):
 - built before 1974 with more than half of units rent stabilized (2024)
@@ -54,7 +57,7 @@ To refresh the published map, build with `--out docs/index.html` and push.
 
 The output is a single HTML file with the data embedded. It loads MapLibre GL from the jsDelivr CDN
 and Esri light-gray basemap tiles, so it needs internet access when viewed but no other files.
-Options: `--cut` (building percentile, default 0.50), `--tops` (default `10,20,all`), `--default-top`,
+Options: `--cut` (optional pre-filter by district percentile, default 0 = off), `--tops` (default `10,20,all`), `--default-top`,
 `--radius`, `--min-cluster`, `--min-units`; see `--help`.
 
 ## Verifying results across pipeline changes

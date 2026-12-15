@@ -96,18 +96,18 @@
     <rect width="720" height="230" rx="14" fill="#fff" stroke="#dfe3e8"/>
     <circle cx="260" cy="115" r="92" fill="#fdf1ee" stroke="#b4361f" stroke-width="1.5" stroke-dasharray="6 5"/>
     <text x="260" y="15" text-anchor="middle" font-size="12" fill="#b4361f">walking radius (about 400 m)</text>
-    <g stroke="#b4361f" stroke-width="3"><line x1="260" y1="115" x2="205" y2="152"/><line x1="260" y1="115" x2="312" y2="84"/></g>
-    <circle cx="260" cy="115" r="16" fill="#b4361f" stroke="#17212b" stroke-width="2.5"/>
-    <circle cx="205" cy="152" r="12" fill="#b4361f" stroke="#17212b" stroke-width="2.5"/>
-    <circle cx="312" cy="84" r="13" fill="#b4361f" stroke="#17212b" stroke-width="2.5"/>
-    <circle cx="300" cy="162" r="8" fill="#e9a99c"/>
+    <g stroke="#b4361f" stroke-width="1.2"><line x1="260" y1="115" x2="205" y2="152"/><line x1="260" y1="115" x2="312" y2="84"/></g>
+    <circle cx="260" cy="115" r="16" fill="#b4361f" stroke="#fff" stroke-width="1"/>
+    <circle cx="205" cy="152" r="12" fill="#b4361f" stroke="#fff" stroke-width="1"/>
+    <circle cx="312" cy="84" r="13" fill="#b4361f" stroke="#fff" stroke-width="1"/>
+    <circle cx="300" cy="162" r="8" fill="#b4361f" opacity=".45" stroke="#fff" stroke-width="1"/>
     <line x1="260" y1="115" x2="300" y2="162" stroke="#b4361f" stroke-width="1.5" stroke-dasharray="4 4" opacity=".6"/>
     <circle cx="560" cy="150" r="12" fill="#b4361f" opacity=".85"/>
     <text x="560" y="182" text-anchor="middle" font-size="12" fill="#586573">same landlord, too far</text>
     <g font-size="13" fill="#17212b">
-      <text x="400" y="62">Solid line: the buildings that define the cluster</text>
-      <text x="400" y="82" fill="#586573">Dark ring: bad enough to count</text>
-      <text x="400" y="102" fill="#586573">Faint circle: a neighbor, shown for context</text>
+      <text x="400" y="62">Thin solid line: the three that define it</text>
+      <text x="400" y="82" fill="#586573">Full color: bad enough to count</text>
+      <text x="400" y="102" fill="#586573">Faded, dashed line: a neighbor, for context</text>
     </g>
   </svg>
 </section>
@@ -182,21 +182,22 @@
   <h3>Example C: neighbors that dilute a cluster</h3>
   <div class="card">
     <p>One landlord has three small buildings on Webster Avenue, within 91 m of each other, with 68 open Class C violations across 24 apartments: <b>2.83 per apartment, 2.50 for the weakest</b>. Within 400 m the same landlord has 11 more buildings above the district rate. Counting all 14 together, the rate falls to <b>0.95</b>, still more than twice the district rate but no longer vivid.</p>
-    <p>The map therefore shows the three that define the cluster with solid lines and the other 11 fainter, as context. The score is set by the core three.</p>
+    <p>The map therefore shows the three that define the cluster in full color, joined by thin solid lines, and the other 11 faded and joined by dashed lines, as context. The score is set by the core three.</p>
   </div>
 </section>
 
 <section id="decisions">
   <h2>Decisions we need to make</h2>
   <p class="sub">Options we have tried, and what each gives up.</p>
+  <div class="callout blue"><p><b>What the live map does today.</b> A cluster is an anchor building plus two others of the same landlord group within 400 m of it, chosen so the weakest of the three is as bad as possible. Each building is scored by its open Class C violations per apartment, and the cluster by its weakest building. Clusters are kept only if that score is above the district's overall rate, and are ranked by it. Other buildings of the group within 400 m of the anchor and above the district rate are shown faded and do not change the score. A landlord group can appear more than once, marked (a), (b). Open questions below remain: how to rank, and persistence, which is not measured.</p></div>
   <div class="card" style="padding:6px 8px">
   <table>
     <tr><th style="width:24%">Decision</th><th>Options</th><th style="width:34%">Trade-off</th></tr>
-    <tr><td><b>What is a cluster?</b></td><td>(a) An anchor building plus any within 400 m. (b) A group where every pair is within 400 m.</td><td>(a) allows buildings up to 800 m apart. (b) is stricter and more walkable, and keeps fewer.</td></tr>
-    <tr><td><b>How to score it</b></td><td>(a) Combined rate. (b) Average of building rates. (c) The weakest building's rate.</td><td>(a) is dominated by one extreme or very large building. (c) guarantees every counted building is bad but ignores how many tenants are affected.</td></tr>
-    <tr><td><b>How many buildings</b></td><td>At least 3 (the working number).</td><td>With a minimum score the size must be fixed, since adding a building can never raise it.</td></tr>
-    <tr><td><b>Nearby extras</b></td><td>Ignore them, or show them as context without scoring.</td><td>Context shows scale and avoids hiding a larger problem, at the price of a busier map.</td></tr>
-    <tr><td><b>Ranking</b></td><td>Rank by rate, by tenants affected, or filter above a bar and then rank.</td><td>A rate favors small, intense clusters. Counting tenants favors large ones.</td></tr>
+    <tr><td><b>What is a cluster?</b></td><td>(a) An anchor building plus others within 400 m of it (the live map). (b) A group where every pair is within 400 m.</td><td>(a) allows buildings up to 800 m apart. (b) is stricter and more walkable, and keeps fewer.</td></tr>
+    <tr><td><b>How to score it</b></td><td>(a) Combined rate. (b) Average of building rates. (c) The weakest building's rate (the live map).</td><td>(a) is dominated by one extreme or very large building. (c) guarantees every counted building is bad but ignores how many tenants are affected.</td></tr>
+    <tr><td><b>How many buildings</b></td><td>Exactly 3 core buildings (the live map); more are shown as context.</td><td>With a minimum score the size must be fixed, since adding a building can never raise it.</td></tr>
+    <tr><td><b>Nearby extras</b></td><td>Ignore them, or show them as context without scoring (the live map).</td><td>Context shows scale and avoids hiding a larger problem, at the price of a busier map.</td></tr>
+    <tr><td><b>Ranking</b></td><td>Rank by rate, by tenants affected, or filter above a bar and then rank (the live map keeps clusters above the district rate and ranks by the weakest building).</td><td>A rate favors small, intense clusters. Counting tenants favors large ones.</td></tr>
     <tr><td><b>What "top ten" counts</b></td><td>Clusters, or landlords.</td><td>One landlord can fill several slots with separate clusters.</td></tr>
   </table>
   </div>

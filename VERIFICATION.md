@@ -1,9 +1,9 @@
 # Verifying the cluster results
 
-Handoff notes for whoever checks the map's results. The map lists **clusters**: 3+ buildings of one
-Watchline portfolio, within 400 m of an anchor building, that are in their district's top 50% for open
-Class C violations per unit and meet a program test. Portfolios are ranked within each district by open
-Class C per unit pooled over their cluster buildings, and the map shows the top 10, 20 or all. The groupings are algorithmic inferences, leads to verify, not determinations of
+Handoff notes for whoever checks the map's results. The map lists **clusters**: 3 buildings of one
+Watchline portfolio, within 400 m of an anchor building, that meet a program test and are each above their
+district's overall rate of open Class C violations per unit. A cluster is scored by its weakest building and
+ranked by that score, and the map shows the top 10, 20 or all. The groupings are algorithmic inferences, leads to verify, not determinations of
 legal ownership. Verification is how a lead becomes something the office can rely on.
 
 ## Why this matters now
@@ -49,10 +49,10 @@ For each building (BBL) in the cluster, using the snapshot for the BBL list:
 - Open Class C count against [HPD Online](https://hpdonline.nyc.gov) or NYC Open Data
   (HPD Violations, `wvxf-dwi5`). Small differences are normal because our database is a snapshot
   (inspections through 2026-11-26); large ones need an explanation.
-- The percentile claim: the building should be in the top 50% of its district, among buildings with
-  6+ units, by open Class C violations per unit. Percentiles are per district, so a qualifying building
-  in one district can have fewer violations than one in another.
-- The rank: the portfolio's score is total open Class C / total units over its cluster buildings;
+- The rate claim: each core building's open Class C / units should be above its district's overall rate
+  (total open Class C / total units over all 6+ unit buildings in the district; shown in the map's subtitle).
+  The rate is per district, so the bar differs between districts.
+- The rank: the cluster's score is the lowest open Class C per unit among its 3 core buildings;
   check it against the buildings' counts, and that its rank is right relative to its neighbours.
 - Are the violations recent? About 21% of open Class C violations in AD86 were inspected before 2022.
 
@@ -75,11 +75,11 @@ For each building (BBL) in the cluster, using the snapshot for the BBL list:
   Treat the last two as needing a human decision. Say what you could and could not confirm.
 
 **5. Spatial rule**
-- Each building is within 400 m of an anchor building that has 2+ others of the portfolio within 400 m. This is
-  not a pairwise rule, so members can be farther apart than 400 m; check distances to the anchor (the map's dashed
-  lines show the connections). See `docs-src/cluster-explainer.html` for the full process.
-- Note: changing the building cut (`--cut`) changes which buildings form clusters, so a portfolio's
-  building set and rank depend on it.
+- The 3 core buildings are each within 400 m of the anchor (solid lines on the map). This is
+  not a pairwise rule, so core buildings can be farther apart than 400 m; check distances to the anchor. Faded
+  buildings with dashed lines are extras within 400 m of the anchor and above the district rate; they do not change the score. See `docs-src/cluster-explainer.html` for the full process.
+- Note: the cluster rule depends on the district rate and on which buildings pass the program test; the
+  optional `--cut` pre-filter (default off) would also change which buildings form clusters.
 
 **6. Anything else to flag**
 - Nonprofit, HDFC or other mission-driven owners; the largest AD86 portfolio appears to be one.
