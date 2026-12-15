@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Finding organizing leads among problem landlords</title>
+<style>
+  :root{
+    --ink:#17212b; --soft:#586573; --line:#dfe3e8; --bg:#f6f7f9; --card:#fff;
+    --accent:#b4361f; --accent2:#1f5f8b; --good:#2e7d4f; --warn:#b7791f; --tint:#fdf1ee;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  .hero{background:linear-gradient(135deg,#17212b 0%,#27404f 60%,#1f5f8b 100%);color:#fff;padding:56px 24px 64px}
+  .wrap{max-width:860px;margin:0 auto}
+  .hero .kicker{letter-spacing:.14em;text-transform:uppercase;font-size:12px;opacity:.75;margin:0 0 10px}
+  .hero h1{font-size:clamp(28px,5vw,42px);line-height:1.15;margin:0 0 16px;font-weight:750}
+  .hero p.lead{font-size:19px;max-width:640px;margin:0;opacity:.92}
+  nav{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+  nav .wrap{display:flex;gap:4px;overflow-x:auto;padding:0 24px}
+  nav a{color:var(--soft);text-decoration:none;font-size:14px;padding:13px 12px;white-space:nowrap;border-bottom:2px solid transparent}
+  nav a:hover{color:var(--ink);border-color:var(--accent)}
+  main{padding:8px 24px 64px}
+  section{margin-top:48px}
+  h2{font-size:26px;line-height:1.25;margin:0 0 6px}
+  h2 + p.sub{color:var(--soft);margin:0 0 20px}
+  h3{font-size:18px;margin:26px 0 8px}
+  p{margin:0 0 14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 24px;box-shadow:0 1px 2px rgba(20,30,40,.04)}
+  .grid{display:grid;gap:16px}
+  @media(min-width:700px){.grid.two{grid-template-columns:1fr 1fr}}
+  .crit{display:grid;grid-template-columns:44px 1fr;gap:16px;align-items:start}
+  .num{width:44px;height:44px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px}
+  .crit.gap .num{background:var(--warn)}
+  .crit h3{margin:2px 0 4px}
+  .crit p{margin:0;color:#34414d}
+  .tag{display:inline-block;font-size:12px;font-weight:650;border-radius:99px;padding:2px 10px;margin-left:8px;vertical-align:middle}
+  .tag.ok{background:#e4f3ea;color:var(--good)} .tag.part{background:#fbf0d9;color:var(--warn)} .tag.no{background:#fde4df;color:var(--accent)}
+  table{border-collapse:collapse;width:100%;font-size:15px}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);background:#fafbfc}
+  .num-col{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .callout{border-left:4px solid var(--accent);background:var(--tint);border-radius:0 12px 12px 0;padding:14px 18px;margin:18px 0}
+  .callout.blue{border-color:var(--accent2);background:#edf4f9}
+  .callout p:last-child{margin:0}
+  .q{counter-reset:q;list-style:none;padding:0;margin:0}
+  .q li{counter-increment:q;display:grid;grid-template-columns:34px 1fr;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+  .q li:last-child{border:0}
+  .q li::before{content:counter(q);width:30px;height:30px;border-radius:50%;background:var(--accent2);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+  /* bars */
+  .bars{margin:14px 0 4px}
+  .bar{display:grid;grid-template-columns:190px 1fr 64px;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+  .bar .track{position:relative;height:22px;background:#eef0f3;border-radius:6px;overflow:visible}
+  .bar .fill{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:var(--accent)}
+  .bar .fill.core{background:var(--accent)} .bar .fill.alt{background:var(--accent2)}
+  .bar .ref{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+  .bar .val{text-align:right;font-variant-numeric:tabular-nums;font-weight:650}
+  .legend{font-size:13px;color:var(--soft);display:flex;gap:18px;flex-wrap:wrap;margin-top:6px}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:baseline}
+  @media(max-width:620px){.bar{grid-template-columns:1fr 54px}.bar .label{grid-column:1/-1}}
+  .stat{display:flex;gap:28px;flex-wrap:wrap;margin:14px 0 2px}
+  .stat div{min-width:110px} .stat b{display:block;font-size:26px;line-height:1.1}
+  .stat span{font-size:13px;color:var(--soft)}
+  footer{color:var(--soft);font-size:13px;border-top:1px solid var(--line);padding:22px 24px 40px}
+  svg text{font-family:inherit}
+  @media print{nav,.hero{display:none} body{background:#fff} .card{box-shadow:none} section{break-inside:avoid-page}}
+</style>
+</head>
+<body>
+
+<header class="hero"><div class="wrap">
+  <p class="kicker">Discussion draft</p>
+  <h1>Finding organizing leads among problem landlords</h1>
+  <p class="lead">A tool that points organizers and legislative offices to groups of nearby apartment buildings, run by the same landlord, where tenants have strong reasons to organize together.</p>
+</div></header>
+
+<nav><div class="wrap">
+  <a href="#goal">The goal</a><a href="#criteria">Criteria</a><a href="#example">A worked example</a>
+  <a href="#decisions">Decisions</a><a href="#measure">What we can measure</a><a href="#caveats">Caveats</a><a href="#questions">Questions</a>
+</div></nav>
+
+<main><div class="wrap">
+
+<section id="goal">
+  <h2>The goal</h2>
+  <p class="sub">Leads, not determinations.</p>
+  <div class="card">
+    <p>The tool gives a short list of <b>leads</b>: places where organizing might succeed. It does not prove wrongdoing and does not establish who legally owns a building. It says "start here, and verify."</p>
+    <p>A <b>cluster</b> is a set of buildings that one landlord (or one related group of landlords) controls, that sit close together, and that are in poor condition. For example: <i>three buildings of the same landlord, each a short walk from the others, with far more serious open repair violations than the neighborhood norm.</i></p>
+  </div>
+  <div class="callout blue"><p><b>Why clusters?</b> One bad building is a case. Several bad buildings from one landlord within walking distance can become a tenant association: residents can meet in person, share evidence, and face the same landlord together.</p></div>
+
+  <svg viewBox="0 0 720 230" width="100%" role="img" aria-label="Schematic of a cluster: three bad buildings of one landlord within a walking radius, one distant building outside it" style="margin-top:10px">
+    <rect width="720" height="230" rx="14" fill="#fff" stroke="#dfe3e8"/>
+    <circle cx="260" cy="115" r="92" fill="#fdf1ee" stroke="#b4361f" stroke-width="1.5" stroke-dasharray="6 5"/>
+    <text x="260" y="15" text-anchor="middle" font-size="12" fill="#b4361f">walking radius (about 400 m)</text>
+    <g stroke="#b4361f" stroke-width="3"><line x1="260" y1="115" x2="205" y2="152"/><line x1="260" y1="115" x2="312" y2="84"/></g>
+    <circle cx="260" cy="115" r="16" fill="#b4361f" stroke="#17212b" stroke-width="2.5"/>
+    <circle cx="205" cy="152" r="12" fill="#b4361f" stroke="#17212b" stroke-width="2.5"/>
+    <circle cx="312" cy="84" r="13" fill="#b4361f" stroke="#17212b" stroke-width="2.5"/>
+    <circle cx="300" cy="162" r="8" fill="#e9a99c"/>
+    <line x1="260" y1="115" x2="300" y2="162" stroke="#b4361f" stroke-width="1.5" stroke-dasharray="4 4" opacity=".6"/>
+    <circle cx="560" cy="150" r="12" fill="#b4361f" opacity=".85"/>
+    <text x="560" y="182" text-anchor="middle" font-size="12" fill="#586573">same landlord, too far</text>
+    <g font-size="13" fill="#17212b">
+      <text x="400" y="62">Solid line: the buildings that define the cluster</text>
+      <text x="400" y="82" fill="#586573">Dark ring: bad enough to count</text>
+      <text x="400" y="102" fill="#586573">Faint circle: a neighbor, shown for context</text>
+    </g>
+  </svg>
+</section>
+
+<section id="criteria">
+  <h2>Criteria for a good cluster</h2>
+  <p class="sub">Five tests. Three are measured today, one only partly, one not at all.</p>
+  <div class="grid">
+    <div class="card crit"><div class="num">1</div><div>
+      <h3>Walkable together <span class="tag ok">Measured</span></h3>
+      <p>Residents of the buildings could reach one meeting on foot. Working definition: within about 5 blocks, which we treat as 400 m.</p></div></div>
+    <div class="card crit"><div class="num">2</div><div>
+      <h3>Protected or accountable <span class="tag ok">Measured</span></h3>
+      <p>The "program test". Each building is in a government enforcement, repair-oversight or affordability program, or is an older rent-stabilized building whose units are mostly still regulated. A public lever or legal protection exists, and tenants have more to lose or gain.</p></div></div>
+    <div class="card crit"><div class="num">3</div><div>
+      <h3>High violations <span class="tag ok">Measured</span></h3>
+      <p>Many open "Class C" violations (the most serious category, immediately hazardous to health or safety) <i>for the size of the building</i>. We use open Class C violations <b>per apartment</b>, so small and large buildings can be compared.</p></div></div>
+    <div class="card crit gap"><div class="num">4</div><div>
+      <h3>Persistently negligent <span class="tag no">Not measured yet</span></h3>
+      <p>A pattern over years, not one bad season. A snapshot of open violations cannot tell a chronic problem from a recent one. See <a href="#measure">what we can measure</a>.</p></div></div>
+    <div class="card crit gap"><div class="num">5</div><div>
+      <h3>Reliably one landlord <span class="tag part">Partly measured</span></h3>
+      <p>The buildings really are controlled by the same party. Our evidence ranges from a single shared record to a looser inferred link, and is only ever a lead.</p></div></div>
+  </div>
+</section>
+
+<section id="example">
+  <h2>A worked example</h2>
+  <p class="sub">One Assembly district in the Bronx (University Heights, Fordham, Mount Hope). Violation data through 26 November 2026.</p>
+
+  <div class="card">
+    <div class="stat">
+      <div><b>1,202</b><span>apartment buildings (6+ units)</span></div>
+      <div><b>0.42</b><span>open Class C per apartment, district-wide</span></div>
+      <div><b>22</b><span>clusters whose weakest building is above that rate</span></div>
+    </div>
+  </div>
+
+  <h3>Example A: a walkable cluster</h3>
+  <div class="card">
+    <p>Three buildings of one landlord, within 251 m of each other, all passing the program test.</p>
+    <table>
+      <tr><th>Building</th><th class="num-col">Apartments</th><th class="num-col">Open Class C</th><th class="num-col">Per apartment</th></tr>
+      <tr><td>2322 Grand Avenue</td><td class="num-col">22</td><td class="num-col">30</td><td class="num-col">1.36</td></tr>
+      <tr><td>2291 University Avenue</td><td class="num-col">15</td><td class="num-col">41</td><td class="num-col">2.73</td></tr>
+      <tr><td>41 West 184 Street</td><td class="num-col">20</td><td class="num-col">36</td><td class="num-col">1.80</td></tr>
+      <tr><th>Cluster</th><th class="num-col">57</th><th class="num-col">107</th><th class="num-col">1.88 combined · 1.36 weakest</th></tr>
+    </table>
+    <div class="bars">
+      <div class="bar"><span class="label">2322 Grand Ave</span><span class="track"><span class="fill alt" style="width:41%"></span><span class="ref" style="left:12.7%"></span></span><span class="val">1.36</span></div>
+      <div class="bar"><span class="label">2291 University Ave</span><span class="track"><span class="fill alt" style="width:82.7%"></span><span class="ref" style="left:12.7%"></span></span><span class="val">2.73</span></div>
+      <div class="bar"><span class="label">41 West 184 St</span><span class="track"><span class="fill alt" style="width:54.5%"></span><span class="ref" style="left:12.7%"></span></span><span class="val">1.80</span></div>
+    </div>
+    <div class="legend"><span><i style="background:#1f5f8b"></i>open Class C per apartment</span><span><i style="background:#17212b"></i>district rate, 0.42</span></div>
+    <p style="margin-top:12px">Every building is at least three times the district rate. This is what we want a lead to look like.</p>
+  </div>
+
+  <h3>Example B: why the scoring rule matters</h3>
+  <div class="card">
+    <p>Take three buildings of another landlord on one avenue.</p>
+    <table>
+      <tr><th>Building</th><th class="num-col">Apartments</th><th class="num-col">Open Class C</th><th class="num-col">Per apartment</th></tr>
+      <tr><td>2290 Davidson Avenue</td><td class="num-col">55</td><td class="num-col">130</td><td class="num-col">2.36</td></tr>
+      <tr><td>2201 Davidson Avenue</td><td class="num-col">48</td><td class="num-col">269</td><td class="num-col">5.60</td></tr>
+      <tr><td>2344 Davidson Avenue</td><td class="num-col">59</td><td class="num-col">212</td><td class="num-col">3.59</td></tr>
+      <tr><th>Cluster</th><th class="num-col">162</th><th class="num-col">611</th><th class="num-col">3.77 combined · 2.36 weakest</th></tr>
+    </table>
+    <p style="margin-top:12px">Scoring by the <b>combined</b> rate gives 3.77, pulled up by one extreme building. Scoring by the <b>weakest</b> building gives 2.36, which says "all three are at least this bad". The two rules can order clusters differently.</p>
+    <div class="callout"><p><b>A caveat the numbers hide.</b> Most of the violations at 2201 Davidson were opened before an apparent change of ownership in 2025. A backlog that predates the current owner is a very different story from chronic neglect by the current one. This is the gap criterion 4 is meant to close.</p></div>
+  </div>
+
+  <h3>Example C: neighbors that dilute a cluster</h3>
+  <div class="card">
+    <p>One landlord has three small buildings on Webster Avenue, within 91 m of each other, with 68 open Class C violations across 24 apartments: <b>2.83 per apartment, 2.50 for the weakest</b>. Within 400 m the same landlord has 11 more buildings above the district rate. Counting all 14 together, the rate falls to <b>0.95</b>, still more than twice the district rate but no longer vivid.</p>
+    <p>The map therefore shows the three that define the cluster with solid lines and the other 11 fainter, as context. The score is set by the core three.</p>
+  </div>
+</section>
+
+<section id="decisions">
+  <h2>Decisions we need to make</h2>
+  <p class="sub">Options we have tried, and what each gives up.</p>
+  <div class="card" style="padding:6px 8px">
+  <table>
+    <tr><th style="width:24%">Decision</th><th>Options</th><th style="width:34%">Trade-off</th></tr>
+    <tr><td><b>What is a cluster?</b></td><td>(a) An anchor building plus any within 400 m. (b) A group where every pair is within 400 m.</td><td>(a) allows buildings up to 800 m apart. (b) is stricter and more walkable, and keeps fewer.</td></tr>
+    <tr><td><b>How to score it</b></td><td>(a) Combined rate. (b) Average of building rates. (c) The weakest building's rate.</td><td>(a) is dominated by one extreme or very large building. (c) guarantees every counted building is bad but ignores how many tenants are affected.</td></tr>
+    <tr><td><b>How many buildings</b></td><td>At least 3 (the working number).</td><td>With a minimum score the size must be fixed, since adding a building can never raise it.</td></tr>
+    <tr><td><b>Nearby extras</b></td><td>Ignore them, or show them as context without scoring.</td><td>Context shows scale and avoids hiding a larger problem, at the price of a busier map.</td></tr>
+    <tr><td><b>Ranking</b></td><td>Rank by rate, by tenants affected, or filter above a bar and then rank.</td><td>A rate favors small, intense clusters. Counting tenants favors large ones.</td></tr>
+    <tr><td><b>What "top ten" counts</b></td><td>Clusters, or landlords.</td><td>One landlord can fill several slots with separate clusters.</td></tr>
+  </table>
+  </div>
+</section>
+
+<section id="measure">
+  <h2>What we can measure</h2>
+  <p class="sub">And what would make criterion 4 real.</p>
+  <div class="grid two">
+    <div class="card"><h3 style="margin-top:0">Available now</h3>
+      <ul><li>Open serious violations per apartment, by building</li><li>Program membership</li><li>Building location and size</li><li>A rough automated grouping of buildings by landlord, with a note on the strength of the evidence</li></ul></div>
+    <div class="card"><h3 style="margin-top:0">Candidate measures of persistence</h3>
+      <ul><li>Share of recent years with open serious violations</li><li>How long violations stay open before they are fixed</li><li>Repeat violations of the same kind in the same building</li><li>Court actions and city repair-program history</li><li>Whether the trend is rising or falling</li><li>Whether the current owner held the building when the violations were opened</li></ul></div>
+  </div>
+</section>
+
+<section id="caveats">
+  <h2>Caveats</h2>
+  <div class="card"><ul style="margin:0">
+    <li><b>Reported is not the same as real.</b> Violations are recorded when someone complains or the city inspects. A quiet building may simply be an unreported one.</li>
+    <li><b>Landlord groupings can be wrong,</b> or out of date after a sale. A shared registration is evidence of a link, not proof of common ownership.</li>
+    <li><b>Backlogs.</b> A large building may carry violations that predate its current owner.</li>
+    <li><b>Public data.</b> Everything here comes from public records, so results are leads for verification, not findings.</li>
+  </ul></div>
+</section>
+
+<section id="questions">
+  <h2>Questions for you</h2>
+  <p class="sub">Your answers will decide which version we build.</p>
+  <div class="card"><ol class="q">
+    <li><div><b>Distance.</b> Is walkable distance the right test for a cluster, and is about 400 m right? Should it apply to every pair of buildings, or only to a central one?</div></li>
+    <li><div><b>Ranking.</b> What should matter most: severity per apartment, the number of tenants affected, or consistency over time?</div></li>
+    <li><div><b>Persistence.</b> Which measure of persistence would you trust, and how many years should it cover?</div></li>
+    <li><div><b>Evidence.</b> How certain must the shared-landlord evidence be before we show a cluster?</div></li>
+    <li><div><b>Existing organizing.</b> Should the tool highlight leads where an organization is already active, or avoid them?</div></li>
+  </ol></div>
+</section>
+
+</div></main>
+
+<footer><div class="wrap">Discussion draft, December 2026. Figures are for one Assembly district and are illustrative; they come from public city records and an automated grouping of buildings by landlord, and are leads for verification, not determinations of ownership or wrongdoing.</div></footer>
+</body>
+</html>
