@@ -39,9 +39,10 @@
   .pp{color:#5b6570;font-family:ui-monospace,monospace;font-size:.72rem;}
   .tip .mrow{margin-top:4px;font-size:.78rem;color:var(--ink);}
   .tip .tag{background:#111827;color:#fff;font-size:.66rem;padding:1px 5px;border-radius:3px;}
-  @media (max-width:700px){.card{width:auto;right:12px;bottom:auto;max-height:46vh;}}
+  @media (min-width:441px) and (max-width:760px){.card{width:260px;}}
+  @media (max-width:440px){.card{width:auto;right:12px;bottom:auto;max-height:46vh;}}
   .panel-ctrl{display:none;}
-  @media (max-width:700px){.panel-ctrl{display:block;} body.panel-hidden .card{display:none;}
+  @media (max-width:440px){.panel-ctrl{display:block;} body.panel-hidden .card{display:none;}
     .maplibregl-ctrl-top-right{top:calc(46vh + 14px);} body.panel-hidden .maplibregl-ctrl-top-right{top:0;}
     .listbar{display:flex;justify-content:space-between;align-items:center;margin:8px 14px 2px;padding:8px 10px;
              font:inherit;font-size:.8rem;font-weight:600;color:var(--ink);background:#f6f7f4;border:1px solid var(--line);
@@ -168,7 +169,7 @@ function hi(i){   // hover a legend row: emphasise that portfolio's buildings an
   map.setPaintProperty("pts","circle-stroke-width", pid ? ["case",is,2.5,1] : 1);
   map.setPaintProperty("lines","line-opacity", pid ? ["case",is,0.95,0.1] : 0.7);
 }
-const NARROW = 700;   // same breakpoint as the CSS media query: the card becomes a top sheet
+const NARROW = 440;   // same breakpoint as the CSS media query: the card becomes a top sheet
 function pad(desk, m){
   // Map padding that keeps the fitted area clear of the card. Wide screens: the card is on the left
   // (desk). Narrow screens: the card is on top, so pad the top by its height (m on each side).
