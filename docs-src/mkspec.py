@@ -10,7 +10,7 @@ to SHA below, which must be a pushed commit; re-check every snippet's start text
 import json
 from pathlib import Path
 
-SHA = "c7cf5e8"
+SHA = "debd89f"
 S = {}
 S["title"] = "Cluster building process"
 S["eyebrow"] = "Working map · WatchlinePiP"
@@ -122,7 +122,7 @@ node("s4", "ml", "4 · Watchline portfolio", "scripts/map.py · Q['lot_graph']",
 node("s5", "det", "5 · Cluster rule", "scripts/map.py · find_clusters",
  "Within each portfolio, a cluster is an anchor building plus the two others within 400 m of it that make the weakest of the three as strong as possible. That weakest rate is the cluster's score.",
  ["Every building in the portfolio is tried as the anchor; its 400 m neighbours are sorted by their own rate and the top two join it. The anchor whose weakest member scores highest wins.",
-  "The best cluster is taken, its buildings are removed, and the search repeats, so one portfolio can have several clusters, marked (a), (b).",
+  "The best cluster is taken, its buildings are removed, and the search repeats, so one portfolio can have several clusters, marked (a), (b). They share one colour and are joined by a dotted line on the map.",
   "Other buildings of the portfolio within 400 m of the anchor and above the district rate become nearby extras. They are shown but do not change the score.",
   "A cluster is kept only if its score is above the district rate. Distance is great-circle (haversine) between lot points, in metres."],
  nums=[["22 · 18", "clusters · portfolios in AD86"], ["66 + 39", "core buildings + nearby extras (105 in all)"]],
@@ -157,12 +157,13 @@ node("s7", "warn", "7 · Ownership evidence", "scripts/map.py · evidence",
 node("s8", "rem", "8 · Map and snapshot", "scripts/map.py · build, render, snapshot",
  "The results are written to a standalone HTML map and, on request, to a JSON snapshot so later runs can be compared.",
  ["The page embeds each district's boundary, buildings, lines, ranks and evidence; the Top 10 / Top 20 / All buttons filter by rank.",
+  "Clusters of one portfolio take the same colour, and a bold dotted line joins each to the nearest of the others (shortest links first, so no loops). The list notes it: \"Same portfolio as #3, #6\". The link shows only when both clusters are within Top N.",
   "Thin solid lines join each cluster's anchor to its other two core buildings; nearby extras are faded and joined by dashed lines (a minimum spanning tree).",
   "`--snapshot` records, for every district, each ranked cluster's rank, score, pooled score, core and all building BBLs, units, open Class C count and landlord node ids.",
   "`scripts/diff_snapshots.py` lists clusters added, removed, changed or moved between two snapshots and rank changes; hand-verified clusters are flagged if their buildings change."],
  nums=[["612", "clusters in the 2026-12-15 build, all 65 districts"]],
  open=["The committed baseline snapshots (2026-12-09 and 2026-12-10) use the earlier percentile rule, so a diff against them mostly shows the rule change. See VERIFICATION.md for how to check a cluster."],
- code=["core_lines", "topn_js", "snapshot_fn"])
+ code=["core_lines", "link_lines", "topn_js", "snapshot_fn"])
 node("files", "io", "Program lists (files, 7A)", "scripts/build_programs.py",
  "AEP, ERP and HPD-financed lists, aggregated by BBL into one JSON file; 7A is read from the database.",
  ["AEP: a provided address list, matched to PLUTO by address.", "ERP: HPD OMO and HWO charges since a cutoff date.", "Financed: HPD Affordable Housing Production by Building.", "7A: `hpd_litigations`, case type 7A, status PENDING."],
@@ -203,6 +204,7 @@ S["snippets"] = {
  "rank_fn": {"repo": "ad86", "path": "scripts/map.py", "start": "def rank_portfolios(cl):", "count": 19, "lang": "python", "caption": "Weakest-core score, pooled rate for comparison, tie-breaks and rank."},
  "ev_single": {"repo": "ad86", "path": "scripts/map.py", "start": "    if len(ids) == 1:", "count": 3, "lang": "python", "caption": "One covering node is the strongest evidence."},
  "ev_weak": {"repo": "ad86", "path": "scripts/map.py", "start": "        weak = len(", "count": 7, "lang": "python", "caption": "Flags clusters joined only by address or Splink links."},
+ "link_lines": {"repo": "ad86", "path": "scripts/map.py", "start": "    # dotted links join clusters of one portfolio", "count": 19, "lang": "python", "caption": "Clusters of one portfolio: the nearest pair of buildings, shortest links first, skipping pairs already connected."},
  "core_lines": {"repo": "ad86", "path": "scripts/map.py", "start": "        anchor = next(m for m in ms if m[\"anchor\"])", "count": 8, "lang": "python", "caption": "Solid lines join the anchor to the other core buildings."},
  "topn_js": {"repo": "ad86", "path": "scripts/map.py", "start": "function setTop(k){", "count": 8, "lang": "javascript", "caption": "The page's Top N buttons filter buildings and lines by their cluster's rank."},
  "snapshot_fn": {"repo": "ad86", "path": "scripts/map.py", "start": "def snapshot(results, args):", "count": 18, "lang": "python", "caption": "What a snapshot records."},
