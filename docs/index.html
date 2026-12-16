@@ -138,7 +138,8 @@ function setTop(k){
   const f = k ? ["<=",["get","rank"],k] : null;          // rank of the building's portfolio in this district
   map.setFilter("pts", f);
   map.setFilter("lines", f?["all",f,["==",["get","core"],0]]:["==",["get","core"],0]);
-  map.setFilter("links", f?["all",f,["==",["get","core"],2]]:["==",["get","core"],2]);
+  const lf = f?["all",f,["==",["get","core"],2]]:["==",["get","core"],2];
+  map.setFilter("links", lf); map.setFilter("links-halo", lf);
   map.setFilter("corelines", f?["all",f,["==",["get","core"],1]]:["==",["get","core"],1]);
   adLabels();
   renderLegend();
@@ -172,7 +173,8 @@ function hi(i){
   map.setPaintProperty("pts","circle-stroke-width", pid ? ["case",is,["case",["==",["get","core"],1],1.6,1.1],1] : CORE_W);
   map.setPaintProperty("lines","line-opacity", pid ? ["case",is,0.8,0.08] : 0.55);
   map.setPaintProperty("corelines","line-opacity", pid ? ["case",is,1,0.1] : 0.95);
-  map.setPaintProperty("links","line-opacity", pid ? ["case",["==",["get","portfolio"],D.clusters[i].portfolio],0.8,0.1] : 0.4);
+  map.setPaintProperty("links","line-opacity", pid ? ["case",["==",["get","portfolio"],D.clusters[i].portfolio],0.95,0.15] : 0.7);
+  map.setPaintProperty("links-halo","line-opacity", pid ? ["case",["==",["get","portfolio"],D.clusters[i].portfolio],0.5,0.05] : 0.4);
   map.setPaintProperty("corelines","line-width", pid ? ["case",is,1.6,1] : 1);
 }
 const CORE_W=["case",["==",["get","core"],1],1,1], BASE_OP=["case",["==",["get","core"],1],0.95,0.55];
@@ -254,7 +256,8 @@ map.on("load", ()=>{
   map.addSource("lines",{type:"geojson",data:EMPTY});
   map.addLayer({id:"lines",type:"line",source:"lines",paint:{"line-color":["get","color"],"line-width":2,"line-opacity":.7,"line-dasharray":[2,1.5]}});
   map.addLayer({id:"corelines",type:"line",source:"lines",paint:{"line-color":["get","color"],"line-width":1,"line-opacity":.95}});
-  map.addLayer({id:"links",type:"line",source:"lines",layout:{"line-cap":"round"},paint:{"line-color":["get","color"],"line-width":1,"line-opacity":.4,"line-dasharray":[0.01,3]}});
+  map.addLayer({id:"links-halo",type:"line",source:"lines",layout:{"line-cap":"round"},paint:{"line-color":"#fff","line-width":3.5,"line-opacity":.4}});
+  map.addLayer({id:"links",type:"line",source:"lines",layout:{"line-cap":"round"},paint:{"line-color":["get","color"],"line-width":1.5,"line-opacity":.7,"line-dasharray":[0.01,2.3]}});
   map.addSource("pts",{type:"geojson",data:EMPTY});
   map.addLayer({id:"pts",type:"circle",source:"pts",
     paint:{"circle-color":["get","color"],
