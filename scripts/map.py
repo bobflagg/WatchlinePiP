@@ -642,7 +642,6 @@ def build(data, db, args):
                            "properties": {
                                "bbl": m["bbl"], "address": title_name(m["address"]), "pid": pid,
                                "color": colors[pid], "rank": rank, "core": m["core"],
-                               "tag": (pid[-2] if pid.endswith(")") and m["anchor"] else ""),
                                "ppu": round(p["score"], 2), "ppu_mean": round(p["score_mean"], 2),
                                "units": m["units"], "year": m["year"], "openc": m["openc"], "recent": m["recent"],
                                "pu": m["pu"], "pctile": round(m["pr"] * 100, 1), "basis": basis_text(m),
@@ -745,7 +744,6 @@ TEMPLATE = r"""<!doctype html>
   .note summary{cursor:pointer;font-weight:600;color:var(--ink);margin-bottom:4px;}
   .home-btn{display:flex;align-items:center;justify-content:center;}
   .maplibregl-popup-content{font:13px/1.4 -apple-system,sans-serif;padding:9px 12px;border-radius:7px;box-shadow:0 2px 10px rgba(0,0,0,.18);}
-  .ctag{font:700 11px/14px -apple-system,sans-serif;min-width:14px;height:14px;text-align:center;background:#fff;border:1.5px solid;border-radius:8px;pointer-events:none;padding:0 2px;}
   .pp{color:#5b6570;font-family:ui-monospace,monospace;font-size:.72rem;}
   .tip .mrow{margin-top:4px;font-size:.78rem;color:var(--ink);}
   .tip .tag{background:#111827;color:#fff;font-size:.66rem;padding:1px 5px;border-radius:3px;}
@@ -851,7 +849,6 @@ function setTop(k){
   map.setFilter("links", f?["all",f,["==",["get","core"],2]]:["==",["get","core"],2]);
   map.setFilter("corelines", f?["all",f,["==",["get","core"],1]]:["==",["get","core"],1]);
   adLabels();
-  tags();
   renderLegend();
 }
 function toggleList(open){   // small screens: let the portfolio list fill the panel
@@ -871,21 +868,11 @@ function renderLegend(){
     return `<div class="row" data-i="${i}" onclick="pick(${i})" onmouseenter="hi(${i})" onmouseleave="hi(-1)">
       <span class="dot" style="background:${c.color}"></span>
       <span class="nm">#${c.rank} ${esc(c.pid)} · ${esc(c.officer)}</span><br>
-      <span class="sub">${vis(c.same).length ? 'Same portfolio as '+vis(c.same).map(r=>'#'+r).join(', ')+' (dotted line when selected)<br>' : ''}${c.n>3 ? c.n+' buildings (3 core, '+(c.n-3)+' nearby)' : '3 core buildings'}${city}<br>${c.openc} open Class C on ${c.units} units: <b>${c.pu}</b> per unit in its weakest core building (whole cluster ${c.pu_mean})</span><br>
+      <span class="sub">${vis(c.same).length ? 'Same portfolio as '+vis(c.same).map(r=>'#'+r).join(', ')+' (dotted line)<br>' : ''}${c.n>3 ? c.n+' buildings (3 core, '+(c.n-3)+' nearby)' : '3 core buildings'}${city}<br>${c.openc} open Class C on ${c.units} units: <b>${c.pu}</b> per unit in its weakest core building (whole cluster ${c.pu_mean})</span><br>
       <span class="badge b-${c.ev.strength}">${esc(c.ev.label)}</span>
       <div class="det">${det}</div></div>`;}).join("");
 }
 const vis = rs => rs.filter(r=>!topN || r<=topN);   // only the clusters shown
-let tagMarkers = [];
-function tags(){   // small "a", "b" tags on the anchors of a portfolio's clusters, so siblings are told apart
-  tagMarkers.forEach(m=>m.remove()); tagMarkers = [];
-  D.points.features.filter(f=>f.properties.tag && (!topN || f.properties.rank<=topN)).forEach(f=>{
-    const el = document.createElement("div");
-    el.className = "ctag"; el.textContent = f.properties.tag; el.style.color = f.properties.color;
-    el.style.borderColor = f.properties.color; el.title = "cluster (" + f.properties.tag + ") of portfolio " + f.properties.pid.replace(/ \(.\)$/,"");
-    tagMarkers.push(new maplibregl.Marker({element:el, offset:[11,-11]}).setLngLat(f.geometry.coordinates).addTo(map));
-  });
-}
 function hi(i){
   if(i < 0) i = sel;   // hover a legend row: emphasise that portfolio's buildings and lines, dim the rest
   const pid = i < 0 ? null : D.clusters[i].pid, is = ["==",["get","pid"],pid];
@@ -893,7 +880,7 @@ function hi(i){
   map.setPaintProperty("pts","circle-stroke-width", pid ? ["case",is,["case",["==",["get","core"],1],1.6,1.1],1] : CORE_W);
   map.setPaintProperty("lines","line-opacity", pid ? ["case",is,0.8,0.08] : 0.55);
   map.setPaintProperty("corelines","line-opacity", pid ? ["case",is,1,0.1] : 0.95);
-  map.setPaintProperty("links","line-opacity", pid ? ["case",["==",["get","portfolio"],D.clusters[i].portfolio],0.85,0] : 0);
+  map.setPaintProperty("links","line-opacity", pid ? ["case",["==",["get","portfolio"],D.clusters[i].portfolio],0.8,0.1] : 0.4);
   map.setPaintProperty("corelines","line-width", pid ? ["case",is,1.6,1] : 1);
 }
 const CORE_W=["case",["==",["get","core"],1],1,1], BASE_OP=["case",["==",["get","core"],1],0.95,0.55];
@@ -975,7 +962,7 @@ map.on("load", ()=>{
   map.addSource("lines",{type:"geojson",data:EMPTY});
   map.addLayer({id:"lines",type:"line",source:"lines",paint:{"line-color":["get","color"],"line-width":2,"line-opacity":.7,"line-dasharray":[2,1.5]}});
   map.addLayer({id:"corelines",type:"line",source:"lines",paint:{"line-color":["get","color"],"line-width":1,"line-opacity":.95}});
-  map.addLayer({id:"links",type:"line",source:"lines",layout:{"line-cap":"round"},paint:{"line-color":["get","color"],"line-width":1.4,"line-opacity":0,"line-dasharray":[0.01,3]}});
+  map.addLayer({id:"links",type:"line",source:"lines",layout:{"line-cap":"round"},paint:{"line-color":["get","color"],"line-width":1,"line-opacity":.4,"line-dasharray":[0.01,3]}});
   map.addSource("pts",{type:"geojson",data:EMPTY});
   map.addLayer({id:"pts",type:"circle",source:"pts",
     paint:{"circle-color":["get","color"],
@@ -1034,7 +1021,7 @@ def render(results, args):
             "this bad. Only clusters above the district's overall rate (total open Class C / total units, shown in the "
             "subtitle) are listed. Core buildings are joined to the central building by solid lines. Other buildings of "
             "the portfolio within the radius and above the district rate are shown fainter, joined by dashed lines; they do "
-            "not change the score. A portfolio can appear more than once, marked (a), (b), in one colour with a small letter tag on each anchor and, when selected, a faint dotted line to its siblings, and \"Top N\" shows the N highest "
+            "not change the score. A portfolio can appear more than once, marked (a), (b), in one colour, each joined to the nearest of the others by a thin faint dotted line, and \"Top N\" shows the N highest "
             "clusters. " "Program basis is built before 1974 with most units rent stabilized (2024 tax-bill counts) or a DOF "
             "exemption such as Article XI, 420-c or HDFC, an open HPD 7A case, the HPD Alternative Enforcement Program "
             "list, a recent Emergency Repair Program work order, or HPD-financed affordable housing. Portfolios are the Watchline portfolioId from the "
