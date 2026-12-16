@@ -10,7 +10,7 @@ to SHA below, which must be a pushed commit; re-check every snippet's start text
 import json
 from pathlib import Path
 
-SHA = "22f76ce"
+SHA = "ee373b9"
 S = {}
 S["title"] = "Cluster building process"
 S["eyebrow"] = "Working map · WatchlinePiP"
@@ -157,7 +157,7 @@ node("s7", "warn", "7 · Ownership evidence", "scripts/map.py · evidence",
 node("s8", "rem", "8 · Map and snapshot", "scripts/map.py · build, render, snapshot",
  "The results are written to a standalone HTML map and, on request, to a JSON snapshot so later runs can be compared.",
  ["The page embeds each district's boundary, buildings, lines, ranks and evidence; the Top 10 / Top 20 / All buttons filter by rank.",
-  "Clusters of one portfolio take the same colour, and a thin dotted line at 40% opacity joins each to the nearest of the others (shortest links first, so no loops). The list says \"Same portfolio as #3, #6\". The link shows only when both clusters are within Top N.",
+  "Clusters of one portfolio take the same colour, and a thin dotted line (1.5 px, 70% opacity, on a faint white halo) joins each to the nearest of the others (shortest links first, so no loops). The list says \"Same portfolio as #3, #6\". The link shows only when both clusters are within Top N.",
   "Thin solid lines join each cluster's anchor to its other two core buildings; nearby extras are faded and joined by dashed lines (a minimum spanning tree).",
   "`--snapshot` records, for every district, each ranked cluster's rank, score, pooled score, core and all building BBLs, units, open Class C count and landlord node ids.",
   "`scripts/diff_snapshots.py` lists clusters added, removed, changed or moved between two snapshots and rank changes; hand-verified clusters are flagged if their buildings change."],
