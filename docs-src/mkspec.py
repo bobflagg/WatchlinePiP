@@ -10,7 +10,7 @@ to SHA below, which must be a pushed commit; re-check every snippet's start text
 import json
 from pathlib import Path
 
-SHA = "ac54b50"
+SHA = "22f76ce"
 S = {}
 S["title"] = "Cluster building process"
 S["eyebrow"] = "Working map · WatchlinePiP"
@@ -122,7 +122,7 @@ node("s4", "ml", "4 · Watchline portfolio", "scripts/map.py · Q['lot_graph']",
 node("s5", "det", "5 · Cluster rule", "scripts/map.py · find_clusters",
  "Within each portfolio, a cluster is an anchor building plus the two others within 400 m of it that make the weakest of the three as strong as possible. That weakest rate is the cluster's score.",
  ["Every building in the portfolio is tried as the anchor; its 400 m neighbours are sorted by their own rate and the top two join it. The anchor whose weakest member scores highest wins.",
-  "The best cluster is taken, its buildings are removed, and the search repeats, so one portfolio can have several clusters, marked (a), (b). On the map they share one colour and each carries a letter tag.",
+  "The best cluster is taken, its buildings are removed, and the search repeats, so one portfolio can have several clusters, marked (a), (b). On the map they share one colour and are joined by a thin dotted line.",
   "Other buildings of the portfolio within 400 m of the anchor and above the district rate become nearby extras. If one is in range of the anchors of several clusters of the portfolio, it goes to the nearest. Extras are shown but do not change the score.",
   "A cluster is kept only if its score is above the district rate. Distance is great-circle (haversine) between lot points, in metres."],
  nums=[["22 · 18", "clusters · portfolios in AD86"], ["66 + 39", "core buildings + nearby extras (105 in all)"]],
@@ -157,7 +157,7 @@ node("s7", "warn", "7 · Ownership evidence", "scripts/map.py · evidence",
 node("s8", "rem", "8 · Map and snapshot", "scripts/map.py · build, render, snapshot",
  "The results are written to a standalone HTML map and, on request, to a JSON snapshot so later runs can be compared.",
  ["The page embeds each district's boundary, buildings, lines, ranks and evidence; the Top 10 / Top 20 / All buttons filter by rank.",
-  "Clusters of one portfolio take the same colour, and a small letter tag (a, b) marks each one's anchor. Hovering or selecting one shows a faint dotted line to the nearest of its siblings (shortest links first, so no loops); the list says \"Same portfolio as #3, #6\". The link shows only when both clusters are within Top N.",
+  "Clusters of one portfolio take the same colour, and a thin dotted line at 40% opacity joins each to the nearest of the others (shortest links first, so no loops). The list says \"Same portfolio as #3, #6\". The link shows only when both clusters are within Top N.",
   "Thin solid lines join each cluster's anchor to its other two core buildings; nearby extras are faded and joined by dashed lines (a minimum spanning tree).",
   "`--snapshot` records, for every district, each ranked cluster's rank, score, pooled score, core and all building BBLs, units, open Class C count and landlord node ids.",
   "`scripts/diff_snapshots.py` lists clusters added, removed, changed or moved between two snapshots and rank changes; hand-verified clusters are flagged if their buildings change."],
