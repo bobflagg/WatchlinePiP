@@ -617,7 +617,10 @@ def make_colors(n):
 
 def build(data, db, args):
     hpd, ranked = data["hpd"], data["ranked"]
-    colors = dict(zip([p["pid"] for p in ranked], make_colors(len(ranked))))   # in rank order
+    port = {p["pid"]: p["ms"][0]["portfolio"] for p in ranked}
+    order = list(dict.fromkeys(port.values()))                  # portfolios in order of their best cluster
+    pcol = dict(zip(order, make_colors(len(order))))
+    colors = {pid: pcol[pf] for pid, pf in port.items()}        # clusters of one portfolio share a colour
 
     points, lines, clusters = [], [], []
     for p in ranked:
@@ -638,7 +641,7 @@ def build(data, db, args):
         names = [n for n, _ in officers.most_common(2)]
         officer = ", ".join(names) + (f" +{len(officers) - 2}" if len(officers) > 2 else "")
         clusters.append({
-            "pid": pid, "rank": rank, "color": colors[pid], "n": len(ms), "city_lots": data["pinfo"].get(pid),
+            "pid": pid, "portfolio": port[pid], "rank": rank, "color": colors[pid], "n": len(ms), "city_lots": data["pinfo"].get(pid),
             "officer": officer or "(no HPD head officer)", "units": p["units"], "openc": p["openc"],
             "pu": round(p["score"], 2), "pu_mean": round(p["score_mean"], 2),
             "ev": evidence(ms, data["edges"], db),
@@ -658,6 +661,28 @@ def build(data, db, args):
                                            "coordinates": [[anchor["lon"], anchor["lat"]], [m["lon"], m["lat"]]]},
                               "properties": {"pid": pid, "color": colors[pid], "rank": rank,
                                              "m": round(dist_m(anchor, m)), "core": 1}})
+
+    # dotted links join clusters of one portfolio (nearest pair of buildings, shortest links first)
+    for pf in order:
+        cs = [p for p in ranked if port[p["pid"]] == pf]
+        if len(cs) < 2:
+            continue
+        near = {}
+        for i, p in enumerate(cs):
+            for j in range(i + 1, len(cs)):
+                near[i, j] = min(((dist_m(a, b), a, b) for a in p["ms"] for b in cs[j]["ms"]), key=lambda t: t[0])
+        comp = list(range(len(cs)))
+        for (i, j), (d, a, b) in sorted(near.items(), key=lambda kv: kv[1][0]):
+            if comp[i] == comp[j]:
+                continue
+            comp = [comp[i] if c == comp[j] else c for c in comp]
+            lines.append({"type": "Feature",
+                          "geometry": {"type": "LineString",
+                                       "coordinates": [[a["lon"], a["lat"]], [b["lon"], b["lat"]]]},
+                          "properties": {"pid": cs[i]["pid"], "portfolio": pf, "color": colors[cs[i]["pid"]],
+                                         "rank": max(cs[i]["rank"], cs[j]["rank"]), "m": round(d), "core": 2}})
+    for c in clusters:
+        c["same"] = [o["rank"] for o in clusters if o["portfolio"] == c["portfolio"] and o is not c]
 
     subs = {}
     for k in args.tops:
@@ -809,7 +834,8 @@ function setTop(k){
   document.getElementById("sub").textContent = D.subs[k];
   const f = k ? ["<=",["get","rank"],k] : null;          // rank of the building's portfolio in this district
   map.setFilter("pts", f);
-  map.setFilter("lines", f?["all",f,["!=",["get","core"],1]]:["!=",["get","core"],1]);
+  map.setFilter("lines", f?["all",f,["==",["get","core"],0]]:["==",["get","core"],0]);
+  map.setFilter("links", f?["all",f,["==",["get","core"],2]]:["==",["get","core"],2]);
   map.setFilter("corelines", f?["all",f,["==",["get","core"],1]]:["==",["get","core"],1]);
   adLabels();
   renderLegend();
@@ -831,10 +857,11 @@ function renderLegend(){
     return `<div class="row" data-i="${i}" onclick="pick(${i})" onmouseenter="hi(${i})" onmouseleave="hi(-1)">
       <span class="dot" style="background:${c.color}"></span>
       <span class="nm">#${c.rank} ${esc(c.pid)} · ${esc(c.officer)}</span><br>
-      <span class="sub">${c.n>3 ? c.n+' buildings (3 core, '+(c.n-3)+' nearby)' : '3 core buildings'}${city}<br>${c.openc} open Class C on ${c.units} units: <b>${c.pu}</b> per unit in its weakest core building (whole cluster ${c.pu_mean})</span><br>
+      <span class="sub">${vis(c.same).length ? 'Same portfolio as '+vis(c.same).map(r=>'#'+r).join(', ')+' (dotted line)<br>' : ''}${c.n>3 ? c.n+' buildings (3 core, '+(c.n-3)+' nearby)' : '3 core buildings'}${city}<br>${c.openc} open Class C on ${c.units} units: <b>${c.pu}</b> per unit in its weakest core building (whole cluster ${c.pu_mean})</span><br>
       <span class="badge b-${c.ev.strength}">${esc(c.ev.label)}</span>
       <div class="det">${det}</div></div>`;}).join("");
 }
+const vis = rs => rs.filter(r=>!topN || r<=topN);   // only the clusters shown
 function hi(i){
   if(i < 0) i = sel;   // hover a legend row: emphasise that portfolio's buildings and lines, dim the rest
   const pid = i < 0 ? null : D.clusters[i].pid, is = ["==",["get","pid"],pid];
@@ -842,6 +869,7 @@ function hi(i){
   map.setPaintProperty("pts","circle-stroke-width", pid ? ["case",is,["case",["==",["get","core"],1],1.6,1.1],1] : CORE_W);
   map.setPaintProperty("lines","line-opacity", pid ? ["case",is,0.8,0.08] : 0.55);
   map.setPaintProperty("corelines","line-opacity", pid ? ["case",is,1,0.1] : 0.95);
+  map.setPaintProperty("links","line-opacity", pid ? ["case",["==",["get","portfolio"],D.clusters[i].portfolio],1,0.1] : 0.9);
   map.setPaintProperty("corelines","line-width", pid ? ["case",is,1.6,1] : 1);
 }
 const CORE_W=["case",["==",["get","core"],1],1,1], BASE_OP=["case",["==",["get","core"],1],0.95,0.55];
@@ -923,6 +951,7 @@ map.on("load", ()=>{
   map.addSource("lines",{type:"geojson",data:EMPTY});
   map.addLayer({id:"lines",type:"line",source:"lines",paint:{"line-color":["get","color"],"line-width":2,"line-opacity":.7,"line-dasharray":[2,1.5]}});
   map.addLayer({id:"corelines",type:"line",source:"lines",paint:{"line-color":["get","color"],"line-width":1,"line-opacity":.95}});
+  map.addLayer({id:"links",type:"line",source:"lines",layout:{"line-cap":"round"},paint:{"line-color":["get","color"],"line-width":3.4,"line-opacity":.9,"line-dasharray":[0.01,2.2]}});
   map.addSource("pts",{type:"geojson",data:EMPTY});
   map.addLayer({id:"pts",type:"circle",source:"pts",
     paint:{"circle-color":["get","color"],
@@ -981,7 +1010,7 @@ def render(results, args):
             "this bad. Only clusters above the district's overall rate (total open Class C / total units, shown in the "
             "subtitle) are listed. Core buildings are joined to the central building by solid lines. Other buildings of "
             "the portfolio within the radius and above the district rate are shown fainter, joined by dashed lines; they do "
-            "not change the score. A portfolio can appear more than once, marked (a), (b), and \"Top N\" shows the N highest "
+            "not change the score. A portfolio can appear more than once, marked (a), (b), in one colour and joined by a dotted line, and \"Top N\" shows the N highest "
             "clusters. " "Program basis is built before 1974 with most units rent stabilized (2024 tax-bill counts) or a DOF "
             "exemption such as Article XI, 420-c or HDFC, an open HPD 7A case, the HPD Alternative Enforcement Program "
             "list, a recent Emergency Repair Program work order, or HPD-financed affordable housing. Portfolios are the Watchline portfolioId from the "
