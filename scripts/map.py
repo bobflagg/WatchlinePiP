@@ -305,6 +305,7 @@ def find_clusters(cands, rate, radius, min_n):
     make the lowest open Class C per unit among the three as high as possible; that minimum is the score.
     Take the best, remove its buildings (core and extras), repeat. Extras are the portfolio's other
     buildings within `radius` of the anchor whose own rate is above `rate`; they do not change the score.
+    At the end each extra is given to the nearest anchor of its portfolio's kept clusters (within `radius`).
     Clusters not above `rate` (the district's overall open Class C per unit) are dropped."""
     sc = lambda b: b["openc"] / b["units"]
     by_pid = collections.defaultdict(list)
@@ -332,6 +333,16 @@ def find_clusters(cands, rate, radius, min_n):
             used = {b["bbl"] for b in core + extra}
             pool = [b for b in pool if b["bbl"] not in used]
     found = [f for f in found if f["score"] > rate]
+    # An extra goes to the nearest anchor among its portfolio's clusters, not to whichever cluster was built first.
+    for pid in {f["pid"] for f in found}:
+        mine = [f for f in found if f["pid"] == pid]
+        loose = [b for f in mine for b in f["extra"]]
+        for f in mine:
+            f["extra"] = []
+        for b in loose:
+            d, f = min(((dist_m(f["anchor"], b), f["anchor"]["bbl"], f) for f in mine), key=lambda t: t[:2])[::2]
+            if d <= radius:
+                f["extra"].append(b)
     found.sort(key=lambda f: (-f["score"], -sum(b["openc"] for b in f["core"]), f["pid"]))
     return found
 
