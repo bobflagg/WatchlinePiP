@@ -6,7 +6,7 @@
  "repos": {
   "ad86": {
    "path": "~/code/AD86",
-   "sha": "debd89f",
+   "sha": "250ae7b",
    "slug": "bobflagg/WatchlinePiP",
    "label": "WatchlinePiP"
   }
@@ -457,7 +457,7 @@
    "what": [
     "Every building in the portfolio is tried as the anchor; its 400 m neighbours are sorted by their own rate and the top two join it. The anchor whose weakest member scores highest wins.",
     "The best cluster is taken, its buildings are removed, and the search repeats, so one portfolio can have several clusters, marked (a), (b). They share one colour and are joined by a dotted line on the map.",
-    "Other buildings of the portfolio within 400 m of the anchor and above the district rate become nearby extras. They are shown but do not change the score.",
+    "Other buildings of the portfolio within 400 m of the anchor and above the district rate become nearby extras. If one is in range of the anchors of several clusters of the portfolio, it goes to the nearest. Extras are shown but do not change the score.",
     "A cluster is kept only if its score is above the district rate. Distance is great-circle (haversine) between lot points, in metres."
    ],
    "nums": [
@@ -478,6 +478,7 @@
    "code": [
     "find_core",
     "find_extra",
+    "assign_extra",
     "dist_m"
    ],
    "widget": "worked"
@@ -499,7 +500,7 @@
      "ranked clusters in AD86"
     ],
     [
-     "54 · 99 · 105",
+     "53 · 99 · 105",
      "buildings shown at top 10 · top 20 · all"
     ],
     [
@@ -730,12 +731,13 @@
    "what": [
     "Every building in the portfolio is tried as the anchor; its 400 m neighbours are sorted by their own rate and the top two join it. The anchor whose weakest member scores highest wins.",
     "The best cluster is taken, its buildings are removed, and the search repeats, so one portfolio can have several clusters, marked (a), (b). They share one colour and are joined by a dotted line on the map.",
-    "Other buildings of the portfolio within 400 m of the anchor and above the district rate become nearby extras. They are shown but do not change the score.",
+    "Other buildings of the portfolio within 400 m of the anchor and above the district rate become nearby extras. If one is in range of the anchors of several clusters of the portfolio, it goes to the nearest. Extras are shown but do not change the score.",
     "A cluster is kept only if its score is above the district rate. Distance is great-circle (haversine) between lot points, in metres."
    ],
    "code": [
     "find_core",
     "find_extra",
+    "assign_extra",
     "dist_m"
    ],
    "widget": "worked"
@@ -831,6 +833,14 @@
    "count": 8,
    "lang": "python",
    "caption": "Take the best cluster, add nearby extras, remove them, repeat; keep clusters above the district rate."
+  },
+  "assign_extra": {
+   "repo": "ad86",
+   "path": "scripts/map.py",
+   "start": "    # An extra goes to the nearest anchor",
+   "count": 9,
+   "lang": "python",
+   "caption": "Afterwards each extra is moved to the nearest anchor of its portfolio's kept clusters."
   },
   "dist_m": {
    "repo": "ad86",
@@ -1025,7 +1035,7 @@
      ],
      "verdict": {
       "ok": true,
-      "text": "Shown faded with a dashed line, as context for the cluster. It is one of 11 nearby extras."
+      "text": "Shown faded with a dashed line, as context for the cluster. It is one of 6 nearby extras."
      }
     }
    }
@@ -1036,11 +1046,11 @@
    "default": "2963-1 (#2)",
    "cases": {
     "17790-1 (a) (#1)": {
-     "note": "Heng Ly and another head officer; three 8-unit buildings on Webster Avenue plus 11 nearby extras. 134 lots citywide.",
+     "note": "Heng Ly and another head officer; three 8-unit buildings on Webster Avenue plus 6 nearby extras. 134 lots citywide.",
      "rows": [
       [
        "Buildings in the cluster",
-       "3 core + 11 extras (325 units)",
+       "3 core + 6 extras (145 units)",
        "info"
       ],
       [
@@ -1050,7 +1060,7 @@
       ],
       [
        "Pooled rate, whole cluster",
-       "310 ÷ 325 = 0.95",
+       "180 ÷ 145 = 1.24",
        "info"
       ],
       [

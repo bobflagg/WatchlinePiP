@@ -10,7 +10,7 @@ to SHA below, which must be a pushed commit; re-check every snippet's start text
 import json
 from pathlib import Path
 
-SHA = "debd89f"
+SHA = "250ae7b"
 S = {}
 S["title"] = "Cluster building process"
 S["eyebrow"] = "Working map · WatchlinePiP"
@@ -123,20 +123,20 @@ node("s5", "det", "5 · Cluster rule", "scripts/map.py · find_clusters",
  "Within each portfolio, a cluster is an anchor building plus the two others within 400 m of it that make the weakest of the three as strong as possible. That weakest rate is the cluster's score.",
  ["Every building in the portfolio is tried as the anchor; its 400 m neighbours are sorted by their own rate and the top two join it. The anchor whose weakest member scores highest wins.",
   "The best cluster is taken, its buildings are removed, and the search repeats, so one portfolio can have several clusters, marked (a), (b). They share one colour and are joined by a dotted line on the map.",
-  "Other buildings of the portfolio within 400 m of the anchor and above the district rate become nearby extras. They are shown but do not change the score.",
+  "Other buildings of the portfolio within 400 m of the anchor and above the district rate become nearby extras. If one is in range of the anchors of several clusters of the portfolio, it goes to the nearest. Extras are shown but do not change the score.",
   "A cluster is kept only if its score is above the district rate. Distance is great-circle (haversine) between lot points, in metres."],
  nums=[["22 · 18", "clusters · portfolios in AD86"], ["66 + 39", "core buildings + nearby extras (105 in all)"]],
  open=["400 m is an assumption for the \"5-block radius\"; it is a parameter (`--radius`). The test is distance to the anchor, not between every pair, so two core buildings can be up to 800 m apart.",
        "With a minimum score the size has to be fixed at 3 (`--min-cluster`): adding a building can never raise the minimum.",
        "The score ignores size: a cluster of three 8-unit buildings can outscore one with hundreds of tenants."],
- code=["find_core", "find_extra", "dist_m"], widget="worked")
+ code=["find_core", "find_extra", "assign_extra", "dist_m"], widget="worked")
 node("s6", "det", "6 · Rank clusters", "scripts/map.py · rank_portfolios",
  "Clusters are ranked within the district by their score, the weakest core building's open Class C per unit. The page shows the top 10, the top 20 or all of them.",
  ["Score = the lowest rate among the 3 core buildings, so it reads: at least 3 buildings here are each this bad.",
   "The pooled rate of the whole cluster (total open Class C ÷ total units, extras included) is computed too and shown in the legend and popup, but does not set the rank.",
   "Ties go to more open Class C, then the cluster name.",
   "This follows JustFix's reading of \"top ten\": ten is a loose cap on a ranked list."],
- nums=[["22", "ranked clusters in AD86"], ["54 · 99 · 105", "buildings shown at top 10 · top 20 · all"], ["2.50", "score of #1, 17790-1 (a)"], ["0.88", "score of #10, 2678-1"]],
+ nums=[["22", "ranked clusters in AD86"], ["53 · 99 · 105", "buildings shown at top 10 · top 20 · all"], ["2.50", "score of #1, 17790-1 (a)"], ["0.88", "score of #10, 2678-1"]],
  open=["Ranking by the weakest building ignores how many tenants are affected. 2963-1 (#2) has a pooled rate of 3.77 but is scored 2.36, its weakest building.",
        "The score is provisional; the pooled rate is shown so the choice can be revisited.",
        "43 of 65 districts have fewer than 10 clusters, so top 10, top 20 and all show the same map there."],
@@ -200,6 +200,7 @@ S["snippets"] = {
  "cypher_lot": {"repo": "ad86", "path": "scripts/map.py", "start": '    "lot_graph": """', "count": 7, "lang": "python", "caption": "Portfolio and covering landlord nodes for each lot."},
  "find_core": {"repo": "ad86", "path": "scripts/map.py", "start": "    sc = lambda b: b[\"openc\"] / b[\"units\"]", "count": 20, "lang": "python", "caption": "Try each building as anchor; its two strongest neighbours within the radius make the core."},
  "find_extra": {"repo": "ad86", "path": "scripts/map.py", "start": "            (score, _), a, core = top", "count": 8, "lang": "python", "caption": "Take the best cluster, add nearby extras, remove them, repeat; keep clusters above the district rate."},
+ "assign_extra": {"repo": "ad86", "path": "scripts/map.py", "start": "    # An extra goes to the nearest anchor", "count": 9, "lang": "python", "caption": "Afterwards each extra is moved to the nearest anchor of its portfolio's kept clusters."},
  "dist_m": {"repo": "ad86", "path": "scripts/map.py", "start": "def dist_m", "count": 5, "lang": "python", "caption": "Great-circle distance in metres."},
  "rank_fn": {"repo": "ad86", "path": "scripts/map.py", "start": "def rank_portfolios(cl):", "count": 19, "lang": "python", "caption": "Weakest-core score, pooled rate for comparison, tie-breaks and rank."},
  "ev_single": {"repo": "ad86", "path": "scripts/map.py", "start": "    if len(ids) == 1:", "count": 3, "lang": "python", "caption": "One covering node is the strongest evidence."},
@@ -229,11 +230,11 @@ S["widgets"] = {
     ["Program test", "26 of 27 stabilized; ERP work order", "pass"], ["Watchline portfolio", "17790-1", "pass"],
     ["In a cluster", "Extra: 160 m from the anchor, but two other buildings rate higher (3.25, 2.75)", "info"],
     ["Cluster rank in AD86", "#1 of 22; does not change the score", "info"]],
-    "verdict": {"ok": True, "text": "Shown faded with a dashed line, as context for the cluster. It is one of 11 nearby extras."}}}},
+    "verdict": {"ok": True, "text": "Shown faded with a dashed line, as context for the cluster. It is one of 6 nearby extras."}}}},
  "ranking": {"type": "checks", "title": "Worked clusters, AD86", "default": "2963-1 (#2)", "cases": {
-  "17790-1 (a) (#1)": {"note": "Heng Ly and another head officer; three 8-unit buildings on Webster Avenue plus 11 nearby extras. 134 lots citywide.", "rows": [
-    ["Buildings in the cluster", "3 core + 11 extras (325 units)", "info"], ["Weakest core building (sets the rank)", "2406 Webster, 2.50", "pass"],
-    ["Pooled rate, whole cluster", "310 ÷ 325 = 0.95", "info"], ["Rank", "#1 of 22", "pass"]],
+  "17790-1 (a) (#1)": {"note": "Heng Ly and another head officer; three 8-unit buildings on Webster Avenue plus 6 nearby extras. 134 lots citywide.", "rows": [
+    ["Buildings in the cluster", "3 core + 6 extras (145 units)", "info"], ["Weakest core building (sets the rank)", "2406 Webster, 2.50", "pass"],
+    ["Pooled rate, whole cluster", "180 ÷ 145 = 1.24", "info"], ["Rank", "#1 of 22", "pass"]],
     "verdict": {"ok": True, "text": "Shown under Top 10, Top 20 and All. The core three are far worse than the pooled rate suggests."}},
   "2963-1 (#2)": {"note": "Head officer Salvatore Davola; corporate owner Neighborhood Restore. 113 lots citywide.", "rows": [
     ["Buildings in the cluster", "3 core (162 units)", "info"], ["Open Class C", "611", "info"],
