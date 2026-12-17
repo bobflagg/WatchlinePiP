@@ -128,7 +128,7 @@ uv run python scripts/diff_snapshots.py data/snapshots/2026-12-10-ranked.json da
 - ERP counts any work order in the window (about 18,000 buildings citywide); it may be too broad.
 - Fixture mode has no 7A data, and the fixture covers AD86 only.
 - Rent stabilization uses tax-bill unit counts, not DHCR registrations.
-- Several definitions are still open (see `kickoff-prep.md`): whether weaker ownership links count, and
+- Several definitions are still open: whether weaker ownership links count, and
   whether nonprofit or HDFC owners belong. "Top portfolios" is settled (ranked by open Class C per unit).
 - Ranking by per-unit rate favours small portfolios with a few very bad buildings over large ones. In AD86
   the largest, `17792-1` (43 buildings), ranks #11 pooled; it would rank higher on the mean of building rates.

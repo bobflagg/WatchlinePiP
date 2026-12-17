@@ -93,7 +93,6 @@ Entries are stored in `data/verified_clusters.json`. Snapshots:
 - `scripts/build_programs.py` – builds `data/programs/program_flags.json`
 - `data/boundary/` – Assembly district boundaries; `data/fixtures/` – saved AD86 query results
 - `artifacts/` – AEP list and district names
-- `kickoff-prep.md` – briefing notes
 
 ## Known gaps
 - 32 of 250 AEP addresses did not match a PLUTO address.
