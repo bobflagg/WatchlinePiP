@@ -650,7 +650,7 @@ def build(data, db, args):
             h = hpd[m["bbl"]]
             points.append({"type": "Feature", "geometry": {"type": "Point", "coordinates": [m["lon"], m["lat"]]},
                            "properties": {
-                               "bbl": m["bbl"], "address": title_name(m["address"]), "pid": pid,
+                               "bbl": m["bbl"], "address": title_name(m["address"]), "pid": pid, "portfolio": port[pid],
                                "color": colors[pid], "rank": rank, "core": m["core"],
                                "ppu": round(p["score"], 2), "ppu_mean": round(p["score_mean"], 2),
                                "units": m["units"], "year": m["year"], "openc": m["openc"], "recent": m["recent"],
@@ -673,14 +673,14 @@ def build(data, db, args):
             lines.append({"type": "Feature",
                           "geometry": {"type": "LineString",
                                        "coordinates": [[a["lon"], a["lat"]], [b["lon"], b["lat"]]]},
-                          "properties": {"pid": pid, "color": colors[pid], "rank": rank, "m": round(dist_m(a, b)), "core": 0}})
+                          "properties": {"pid": pid, "portfolio": port[pid], "color": colors[pid], "rank": rank, "m": round(dist_m(a, b)), "core": 0}})
         anchor = next(m for m in ms if m["anchor"])
         for m in ms:                      # solid lines join the anchor to the other core buildings
             if m["core"] and m is not anchor:
                 lines.append({"type": "Feature",
                               "geometry": {"type": "LineString",
                                            "coordinates": [[anchor["lon"], anchor["lat"]], [m["lon"], m["lat"]]]},
-                              "properties": {"pid": pid, "color": colors[pid], "rank": rank,
+                              "properties": {"pid": pid, "portfolio": port[pid], "color": colors[pid], "rank": rank,
                                              "m": round(dist_m(anchor, m)), "core": 1}})
 
     # dotted links join clusters of one portfolio (nearest pair of buildings, shortest links first)
@@ -754,6 +754,8 @@ TEMPLATE = r"""<!doctype html>
   .note summary{cursor:pointer;font-weight:600;color:var(--ink);margin-bottom:4px;}
   .home-btn{display:flex;align-items:center;justify-content:center;}
   .maplibregl-popup-content{font:13px/1.4 -apple-system,sans-serif;padding:9px 12px;border-radius:7px;box-shadow:0 2px 10px rgba(0,0,0,.18);}
+  .isobar{margin:0 0 8px;padding:7px 10px;font-size:.75rem;background:#eef2ff;border:1px solid #c7d2fe;border-radius:6px;}
+  .isobar button{margin-left:6px;font:inherit;font-size:.75rem;padding:2px 8px;border:1px solid var(--line);border-radius:5px;background:#fff;cursor:pointer;}
   .pp{color:#5b6570;font-family:ui-monospace,monospace;font-size:.72rem;}
   .tip .mrow{margin-top:4px;font-size:.78rem;color:var(--ink);}
   .tip .tag{background:#111827;color:#fff;font-size:.66rem;padding:1px 5px;border-radius:3px;}
@@ -837,7 +839,7 @@ function setBorough(b){
   setDistrict(ads.sort((x,y)=>nBuildings(y)-nBuildings(x) || x-y)[0], true);   // most clusters first
 }
 function setDistrict(a, fly){
-  ad = a; D = DISTRICTS[a];
+  ad = a; D = DISTRICTS[a]; iso = null; sel = -1;
   const bs = document.getElementById("boro");
   if(bs.value !== D.boro || !document.getElementById("ad").options.length){bs.value = D.boro; fillDistricts(D.boro);}
   document.getElementById("ad").value = a;
@@ -849,43 +851,61 @@ function setDistrict(a, fly){
   fitDistrict(fly?600:0);
   setTop(topN);
 }
-function setTop(k){
-  topN = k;
-  document.querySelectorAll("#tops button").forEach(b=>b.classList.toggle("on", +b.dataset.k===k));
-  document.getElementById("sub").textContent = D.subs[k];
-  const f = k ? ["<=",["get","rank"],k] : null;          // rank of the building's portfolio in this district
+function filt(){   // what is on the map: the isolated portfolio, else the clusters within Top N
+  return iso ? ["==",["get","portfolio"],iso] : (topN ? ["<=",["get","rank"],topN] : null);
+}
+function applyFilters(){
+  const f = filt();
   map.setFilter("pts", f);
   map.setFilter("lines", f?["all",f,["==",["get","core"],0]]:["==",["get","core"],0]);
   const lf = f?["all",f,["==",["get","core"],2]]:["==",["get","core"],2];
   map.setFilter("links", lf); map.setFilter("links-halo", lf);
   map.setFilter("corelines", f?["all",f,["==",["get","core"],1]]:["==",["get","core"],1]);
+  document.getElementById("sub").textContent = iso ? isoSub() : D.subs[topN];
+}
+function isoSub(){
+  const cs = listed(), n = cs.reduce((a,c)=>a+c.n,0), below = cs.filter(c=>topN && c.rank>topN).length;
+  return `Portfolio ${cs[0].portfolio} · ${cs.length} cluster${cs.length>1?"s":""} · ${n} buildings`
+    + (below ? ` · ${below} below Top ${topN}` : "") + ". Select the row again, press Esc or use the home button to return.";
+}
+function setTop(k){
+  topN = k;
+  document.querySelectorAll("#tops button").forEach(b=>b.classList.toggle("on", +b.dataset.k===k));
+  applyFilters();
   adLabels();
   renderLegend();
 }
+function listed(){return iso ? D.clusters.filter(c=>c.portfolio===iso) : shown(D);}
 function toggleList(open){   // small screens: let the portfolio list fill the panel
   const on = document.body.classList.toggle("list-open", open);
-  const n = shown(D).length;
+  const n = listed().length;
   document.getElementById("listbar").innerHTML = on
     ? `Clusters (${n}) <span>&#9652; Back to map</span>`
     : `Clusters (${n}) <span>&#9662; Show list</span>`;
 }
+function sibs(c){   // the other clusters of this portfolio, as "#3" (with a note when below Top N)
+  const rs = iso ? c.same : vis(c.same);
+  return rs.map(r=>"#"+r+(topN && r>topN ? " (below Top "+topN+")" : "")).join(", ");
+}
 function renderLegend(){
-  const cs = shown(D);
+  const cs = listed();
   toggleList(document.body.classList.contains("list-open"));   // refresh the count
   if(!cs.length){document.getElementById("legend").innerHTML = '<div class="sub" style="padding:10px 6px">No clusters in this district.</div>'; return;}
-  document.getElementById("legend").innerHTML = cs.map((c,i)=>{
+  const bar = iso ? `<div class="isobar">Only this portfolio is shown. <button type="button" onclick="resetView(true)">Show all clusters</button></div>` : "";
+  document.getElementById("legend").innerHTML = bar + cs.map(c=>{
+    const i = D.clusters.indexOf(c);
     const city = c.city_lots ? ` · ${c.city_lots} lots citywide` : "";
     const det = c.ev.details.map(d=>`<div>${esc(d)}</div>`).join("");
     return `<div class="row" data-i="${i}" onclick="pick(${i})" onmouseenter="hi(${i})" onmouseleave="hi(-1)">
       <span class="dot" style="background:${c.color}"></span>
       <span class="nm">#${c.rank} ${esc(c.pid)} · ${esc(c.officer)}</span><br>
-      <span class="sub">${vis(c.same).length ? 'Same portfolio as '+vis(c.same).map(r=>'#'+r).join(', ')+' (dotted line)<br>' : ''}${c.n>3 ? c.n+' buildings (3 core, '+(c.n-3)+' nearby)' : '3 core buildings'}${city}<br>${c.openc} open Class C on ${c.units} units: <b>${c.pu}</b> per unit in its weakest core building (whole cluster ${c.pu_mean})</span><br>
+      <span class="sub">${sibs(c) ? 'Same portfolio as '+sibs(c)+' (dotted line)<br>' : ''}${c.n>3 ? c.n+' buildings (3 core, '+(c.n-3)+' nearby)' : '3 core buildings'}${city}<br>${c.openc} open Class C on ${c.units} units: <b>${c.pu}</b> per unit in its weakest core building (whole cluster ${c.pu_mean})</span><br>
       <span class="badge b-${c.ev.strength}">${esc(c.ev.label)}</span>
       <div class="det">${det}</div></div>`;}).join("");
 }
 const vis = rs => rs.filter(r=>!topN || r<=topN);   // only the clusters shown
 function hi(i){
-  if(i < 0) i = sel;   // hover a legend row: emphasise that portfolio's buildings and lines, dim the rest
+  if(i < 0) i = iso ? -1 : sel;   // hover a legend row: emphasise that portfolio's buildings and lines, dim the rest
   const pid = i < 0 ? null : D.clusters[i].pid, is = ["==",["get","pid"],pid];
   map.setPaintProperty("pts","circle-opacity", pid ? ["case",is,["case",["==",["get","core"],1],1,0.7],0.15] : BASE_OP);
   map.setPaintProperty("pts","circle-stroke-width", pid ? ["case",is,["case",["==",["get","core"],1],1.6,1.1],1] : CORE_W);
@@ -896,7 +916,7 @@ function hi(i){
   map.setPaintProperty("corelines","line-width", pid ? ["case",is,1.6,1] : 1);
 }
 const CORE_W=["case",["==",["get","core"],1],1,1], BASE_OP=["case",["==",["get","core"],1],0.95,0.55];
-let sel = -1;
+let sel = -1, iso = null;   // iso: the portfolio shown on its own after a cluster is picked
 const NARROW = 700;   // same breakpoint as the CSS media query: the card becomes a top sheet
 function pad(desk, m){
   // Map padding that keeps the fitted area clear of the card. Wide screens: the card is on the left
@@ -918,18 +938,23 @@ function pad(desk, m){
 function fitDistrict(duration){
   map.fitBounds(D.bounds,{padding:pad({top:40,bottom:40,left:400,right:40}, 20),duration});
 }
-function resetView(clearHighlight){   // whole-district view: close the open legend row, zoom out
-  document.querySelectorAll(".legend .row.open").forEach(r=>r.classList.remove("open"));
-  sel = -1;
+function resetView(clearHighlight){   // whole-district view: show every cluster again, zoom out
+  sel = -1; iso = null;
+  applyFilters();
+  renderLegend();
   hi(-1);
   fitDistrict(600);
 }
-function pick(i){   // click a legend row to zoom to that portfolio; click it again to zoom back out
+function pick(i){   // click a legend row: show only that portfolio and zoom to the cluster; click it again to go back
   if(document.body.classList.contains("list-open")) toggleList(false);   // back to the map first
-  const rows = document.querySelectorAll(".legend .row");
-  if(rows[i].classList.contains("open")){ resetView(false); return; }
-  rows.forEach((r,j)=>r.classList.toggle("open", j===i));
-  sel = i; hi(i);
+  const row = document.querySelector('.legend .row[data-i="'+i+'"]');
+  if(row && row.classList.contains("open")){ resetView(false); return; }
+  sel = i; iso = D.clusters[i].portfolio;
+  applyFilters();
+  renderLegend();
+  const r = document.querySelector('.legend .row[data-i="'+i+'"]');
+  if(r){ r.classList.add("open"); r.scrollIntoView({block:"nearest"}); }
+  hi(-1);
   map.fitBounds(D.clusters[i].bounds,{padding:pad({top:90,bottom:90,left:420,right:90}, 40),maxZoom:17,duration:600});
 }
 class PanelControl {   // small screens only (CSS hides it on wide ones): hide the card to see the whole map

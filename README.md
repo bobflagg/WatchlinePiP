@@ -19,6 +19,7 @@ shows the top 10, the top 20, or all of them.
 
 Clusters take the best three first and remove them, so a portfolio can have several, marked (a), (b).
 Clusters of one portfolio share a colour and are joined by a thin, faint dotted line (nearest pair of buildings).
+Clicking a cluster in the list shows only its portfolio (all its clusters, including ones below Top N) and zooms to the cluster; clicking it again, Esc or the home button brings everything back.
 Clusters of one portfolio share a colour and are joined by a bold dotted line (nearest pair of buildings).
 Other buildings of the portfolio within 400 m of the anchor and above the district rate are shown
 faded, joined by dashed lines, and do not change the score. The three core buildings are joined to the
