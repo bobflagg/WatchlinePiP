@@ -78,6 +78,7 @@ PALETTE = ["#2563eb", "#dc2626", "#d97706", "#059669", "#7c3aed", "#0891b2",
            "#db2777", "#65a30d", "#ea580c", "#0d9488", "#a16207", "#c026d3"]
 # DOF exemption codes treated as an affordability-program signal (see module docstring).
 EXEMPT_CODES = (5130, 1301, 5109, 5101, 5112, 5106)   # Art. XI, 420-c, Mitchell-Lama, NYCHA, UDAAP, HDFC
+SHARED_GAP = 50   # CIE Lab distance a colour must keep from the colours of portfolios with several clusters
 EARTH_R = 6370986.0                                    # metres; matches PostGIS ST_DistanceSphere
 
 # --------------------------------------------------------------------------- queries
@@ -613,16 +614,24 @@ for _h in range(0, 360, 10):
         _CANDIDATES.append("#%02x%02x%02x" % (round(_r * 255), round(_g * 255), round(_b * 255)))
 
 
-def make_colors(n):
+def make_colors(n, shared=()):
     """n portfolio colours: the hand-picked palette first, then each next colour is the candidate
-    that looks most different (CIE Lab distance) from all colours already used."""
+    that looks most different (CIE Lab distance) from all colours already used. `shared` holds the
+    positions of portfolios with several clusters, whose clusters are told apart from others by colour
+    alone; a colour past the palette must also stay at least SHARED_GAP away from each of those."""
     out = list(PALETTE[:n])
     labs = [_lab(c) for c in out]
+    shared_labs = [labs[i] for i in shared if i < len(out)]
     while len(out) < n:
-        best = max((c for c in _CANDIDATES if c not in out),
-                   key=lambda c: min(math.dist(_lab(c), l) for l in labs))
+        pool = [c for c in _CANDIDATES if c not in out]
+        if len(out) not in shared:
+            apart = [c for c in pool if all(math.dist(_lab(c), l) >= SHARED_GAP for l in shared_labs)]
+            pool = apart or pool
+        best = max(pool, key=lambda c: min(math.dist(_lab(c), l) for l in labs))
         out.append(best)
         labs.append(_lab(best))
+        if len(out) - 1 in shared:
+            shared_labs.append(labs[-1])
     return out
 
 
@@ -630,7 +639,8 @@ def build(data, db, args):
     hpd, ranked = data["hpd"], data["ranked"]
     port = {p["pid"]: p["ms"][0]["portfolio"] for p in ranked}
     order = list(dict.fromkeys(port.values()))                  # portfolios in order of their best cluster
-    pcol = dict(zip(order, make_colors(len(order))))
+    several = {pf for pf in order if sum(1 for v in port.values() if v == pf) > 1}
+    pcol = dict(zip(order, make_colors(len(order), {i for i, pf in enumerate(order) if pf in several})))
     colors = {pid: pcol[pf] for pid, pf in port.items()}        # clusters of one portfolio share a colour
 
     points, lines, clusters = [], [], []
