@@ -169,7 +169,16 @@ function sibs(c){   // the other clusters of this portfolio, as "#3" (with a not
   const rs = iso ? c.same : vis(c.same);
   return rs.map(r=>"#"+r+(topN && r>topN ? " (below Top "+topN+")" : "")).join(", ");
 }
+// A re-drawn list puts a new row under a cursor that has not moved, and the browser then reports a hover on it.
+// Ignore a hover that arrives at the pointer position recorded when the list was drawn.
+let lastXY = [-1,-1], frozenXY = null;
+document.addEventListener("mousemove", e=>{lastXY = [e.clientX, e.clientY];}, true);
+function hov(e, i){
+  if(frozenXY && e.clientX === frozenXY[0] && e.clientY === frozenXY[1]) return;
+  frozenXY = null; hi(i);
+}
 function renderLegend(){
+  frozenXY = lastXY.slice();
   const cs = listed();
   toggleList(document.body.classList.contains("list-open"));   // refresh the count
   if(!cs.length){document.getElementById("legend").innerHTML = '<div class="sub" style="padding:10px 6px">No clusters in this district.</div>'; return;}
@@ -178,7 +187,7 @@ function renderLegend(){
     const i = D.clusters.indexOf(c);
     const city = c.city_lots ? ` · ${c.city_lots} lots citywide` : "";
     const det = c.ev.details.map(d=>`<div>${esc(d)}</div>`).join("");
-    return `<div class="row" data-i="${i}" onclick="pick(${i})" onmouseenter="hi(${i})" onmouseleave="hi(-1)">
+    return `<div class="row" data-i="${i}" onclick="pick(${i})" onmouseenter="hov(event,${i})" onmouseleave="hi(-1)">
       <span class="dot" style="background:${c.color}"></span>
       <span class="nm">#${c.rank} ${esc(c.pid)} · ${esc(c.officer)}</span><br>
       <span class="sub">${sibs(c) ? 'Same portfolio as '+sibs(c)+' (dotted line)<br>' : ''}${c.n>3 ? c.n+' buildings (3 core, '+(c.n-3)+' nearby)' : '3 core buildings'}${city}<br>${c.openc} open Class C on ${c.units} units: <b>${c.pu}</b> per unit in its weakest core building (whole cluster ${c.pu_mean})</span><br>
