@@ -94,6 +94,7 @@ async function showCluster(pid) {
 
   // 3. Program basis
   out.push(h("h2", {}, "3. Program basis (any one is enough)"));
+  out.push(h("div", { class: "gaps" }, h("strong", {}, "Known data gaps for this section"), h("ul", {}, d.gaps.map(g => h("li", {}, g)))));
   for (const b of bs) if (!b.missing) out.push(item("program|" + b.bbl, bname(b), h("div", {},
     b.erp_only ? h("div", { class: "warn" }, "Qualifies only through ERP (broad test): treat as weakest.") : null,
     h("ul", {}, Object.values(b.tests).map(t => h("li", {}, t.label + ": ", h("strong", {}, t.yes ? "yes" : "no")))),
@@ -139,7 +140,6 @@ async function showCluster(pid) {
   out.push(h("div", { class: "note" }, "Item results above, the ownership call and the other flags are added to the note automatically. Saved to data/verified_clusters.json through scripts/verify_cluster.py."));
   out.push(h("p", {}, h("button", { onclick: () => post("/api/save", { pid: d.pid, reviewer: state.reviewer, notes: state.notes, not_checked: state.notChecked,
     other: state.other, results: state.results }, "Saved.") }, "Save"), " ", h("span", { id: "msg", class: state.msg && state.msg.bad ? "bad" : "good" }, state.msg ? state.msg.text : "")));
-  out.push(h("h2", {}, "Known data gaps"), h("ul", {}, d.gaps.map(g => h("li", {}, g))));
   root.replaceChildren(...out);
   loadLive(d);
 }
