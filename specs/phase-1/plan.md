@@ -4,7 +4,7 @@ Vertical slices: each group leaves a runnable app. Run with `uv run python -m ve
 
 ## 1. Server skeleton and snapshot list
 - `verify_app/__main__.py`, `server.py`: `ThreadingHTTPServer` on `127.0.0.1`; reject non-local `Host`; saves POST-only.
-- `data.py`: load `data/snapshots/2026-12-10-ranked.json`, district 86 (both configurable); district rate as exact count/unit fractions.
+- `data.py`: load `data/snapshots/ad86.json`, district 86 (both configurable); district rate as exact count/unit fractions.
 - Static `index.html`, `app.js`, `style.css`: ranked list (rank, score, buildings, units, open Class C).
 - Works with no `.env` and no network.
 - Tests: snapshot loading, district rate, list ordering.

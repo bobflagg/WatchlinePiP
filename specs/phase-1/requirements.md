@@ -4,7 +4,7 @@ Clusters are algorithmic leads, not determinations of legal ownership. UI text a
 
 ## Scope
 In:
-- List AD86's 24 ranked clusters from `data/snapshots/2026-12-10-ranked.json`.
+- List AD86's 22 ranked clusters from `data/snapshots/ad86.json`.
 - Cluster page with the six VERIFICATION.md topics, per BBL, our data beside the public source, with link-outs.
 - Per-item ok / differs / not checked, notes, save and remove through `scripts/verify_cluster.py`.
 - Live read-only Postgres and Neo4j lookups from the start, failing soft.

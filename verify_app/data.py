@@ -4,7 +4,7 @@ from fractions import Fraction
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_SNAPSHOT = ROOT / "data" / "snapshots" / "2026-12-10-ranked.json"
+DEFAULT_SNAPSHOT = ROOT / "data" / "snapshots" / "ad86.json"
 # Saved query results holding every 6+ unit building in AD86 (written by map.py --dump-fixture).
 DEFAULT_FIXTURE = ROOT / "data" / "fixtures" / "ad86_clusters.json"
 MIN_UNITS = 6

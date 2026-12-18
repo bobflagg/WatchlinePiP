@@ -7,7 +7,7 @@ from verify_app import data, server
 SNAP = {"format": 2, "generated": "2026-12-10", "data_through": "2026-11-26", "label": "x",
         "districts": {"86": {
             "b-1": {"rank": 2, "score": 1.5, "score_mean": 1.6, "bbls": ["1", "2", "3"], "units": 30, "open_c": 40, "nodes": [1]},
-            "a-1": {"rank": 1, "score": 3.7716, "score_mean": 3.8, "bbls": ["4", "5", "6"], "units": 162, "open_c": 611, "nodes": [2]}}}}
+            "a-1": {"rank": 1, "score": 2.3636, "score_mean": 3.7716, "bbls": ["4", "5", "6"], "units": 162, "open_c": 611, "nodes": [2]}}}}
 LOTS = [{"units": 10, "openc": 5}, {"units": 5, "openc": 99}, {"units": 20, "openc": 10}]
 
 
@@ -22,7 +22,7 @@ class Data(unittest.TestCase):
 
     def test_row_rounds_for_display_only(self):
         r = data.cluster_row(data.district_clusters(SNAP, 86)[0])
-        self.assertEqual((r["score"], r["buildings"], r["units"], r["open_c"]), (3.77, 3, 162, 611))
+        self.assertEqual((r["score"], r["buildings"], r["units"], r["open_c"]), (2.36, 3, 162, 611))
 
     def test_rate_missing_fixture_is_reported(self):
         rate, note = data.load_district_rate("/nonexistent/fx.json")
@@ -35,8 +35,8 @@ class Data(unittest.TestCase):
             with self.assertRaises(ValueError):
                 data.load_snapshot(p)
 
-    def test_real_snapshot_has_24_clusters_in_ad86(self):
-        self.assertEqual(len(data.district_clusters(data.load_snapshot(), 86)), 24)
+    def test_real_snapshot_has_22_clusters_in_ad86(self):
+        self.assertEqual(len(data.district_clusters(data.load_snapshot(), 86)), 22)
 
 
 class Server(unittest.TestCase):

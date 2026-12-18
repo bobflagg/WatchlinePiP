@@ -6,7 +6,7 @@ Phase 1 can merge when the following holds.
 1. Start the app: `uv run python -m verify_app`.
 2. The reviewer picks one real AD86 cluster from the list (reviewer name and cluster chosen by the user) and works every checklist section in the app.
 3. Save. The new entry in `data/verified_clusters.json` matches what the CLI would write for the same inputs:
-   `uv run python scripts/verify_cluster.py data/snapshots/2026-12-10-ranked.json --district 86 --pid <pid> --reviewer "<name>" --notes "<notes>"`
+   `uv run python scripts/verify_cluster.py data/snapshots/ad86.json --district 86 --pid <pid> --reviewer "<name>" --notes "<notes>"`
    run against a scratch copy of the file, then compare the two entries field by field.
 4. The notes in the saved entry say what was not checked.
 5. Undo works: removing the entry restores the file to its prior content.
