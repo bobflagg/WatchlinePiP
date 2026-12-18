@@ -503,6 +503,21 @@ def load_program_flags():
     return json.loads(p.read_text())
 
 
+def program_tests(l):
+    """The program tests a building passes: {rs, afford, sevena, aep, erp, fin} -> bool. Any one qualifies it."""
+    return {k: bool(l.get(k)) for k in ("rs", "afford", "sevena", "aep", "erp", "fin")}
+
+
+def has_program(l):
+    return any(program_tests(l).values())
+
+
+def erp_only(l):
+    """True if the building qualifies through the ERP test and no other (flagged as weakest in VERIFICATION.md)."""
+    t = program_tests(l)
+    return t["erp"] and not any(v for k, v in t.items() if k != "erp")
+
+
 def basis_text(l):
     parts = []
     if l["rs"]:
@@ -528,7 +543,7 @@ def fetch(db, args, geom, label, meta=None):
         f = flags.get(l["bbl"], {})
         l["aep"], l["erp"], l["fin"] = f.get("aep"), f.get("erp"), f.get("fin")
         l["sevena"] = bool(l.get("sevena"))
-        l["prog"] = bool(l["rs"] or l["afford"] or l["sevena"] or l["aep"] or l["erp"] or l["fin"])
+        l["prog"] = has_program(l)
     print(f"{label}: buildings with {args.min_units}+ units: {len(lots)}", file=sys.stderr)
     rate = sum(l["openc"] for l in lots) / max(1, sum(l["units"] for l in lots))   # the district's rate
     cands = [l for l in lots if l["pr"] >= args.cut and l["prog"]]
@@ -1120,6 +1135,7 @@ def snapshot(results, args):
         out["districts"][str(r["ad"])] = {
             p["pid"]: {"rank": p["rank"], "score": round(p["score"], 4), "score_mean": round(p["score_mean"], 4),
                        "portfolio": p["ms"][0]["portfolio"], "core": sorted(m["bbl"] for m in p["ms"] if m["core"]),
+                       "anchor": next((m["bbl"] for m in p["ms"] if m["anchor"]), None),
                        "bbls": sorted(m["bbl"] for m in p["ms"]), "units": p["units"], "open_c": p["openc"],
                        "nodes": sorted({x["nodeId"] for m in p["ms"] for x in m["landlords"]})}
             for p in r["data"]["ranked"]}
