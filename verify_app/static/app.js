@@ -1,28 +1,137 @@
 const $ = s => document.querySelector(s);
-const td = (t, cls) => { const e = document.createElement("td"); e.textContent = t; if (cls) e.className = cls; return e; };
-
-async function main() {
-  let d;
-  try {
-    const r = await fetch("/api/clusters");
-    if (!r.ok) throw new Error("HTTP " + r.status);
-    d = await r.json();
-  } catch (e) {
-    $("#status").className = "warn";
-    $("#status").textContent = "Could not load the cluster list: " + e.message;
-    return;
+const root = $("#app");
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === "class") e.className = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (v !== false && v != null) e.setAttribute(k, v === true ? "" : v);
   }
-  $("#title").textContent = `AD${d.district}: ${d.clusters.length} ranked clusters`;
+  for (const k of kids.flat()) if (k != null && k !== false) e.append(k.nodeType ? k : document.createTextNode(String(k)));
+  return e;
+}
+const fr = r => r ? `${r.num}/${r.den} = ${r.display.toFixed(2)}` : "n/a";
+const yn = v => v == null ? "not available" : v ? "yes" : "no";
+
+// Per-item results live here until saving is added; keyed by "section|bbl".
+const state = { pid: null, results: {}, notes: "", other: "" };
+
+async function getJSON(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  return r.json();
+}
+function fail(msg) { root.replaceChildren(h("div", { class: "warn" }, msg)); }
+
+async function showList() {
+  let d;
+  try { d = await getJSON("/api/clusters"); } catch (e) { return fail("Could not load the cluster list: " + e.message); }
   const s = d.snapshot;
   const rate = d.rate ? `District rate ${d.rate.display} open Class C per unit (${d.rate.num}/${d.rate.den}); ${d.rate_note}.`
                       : `District rate not available (${d.rate_note}).`;
-  $("#meta").textContent = `Snapshot ${s.generated}, data through ${s.data_through}. ${rate}`;
-  const body = $("#list tbody");
-  for (const c of d.clusters) {
-    const tr = document.createElement("tr");
-    tr.append(td(c.rank), td(c.pid), td(c.score.toFixed(2), "n"), td(c.buildings, "n"), td(c.units, "n"), td(c.open_c, "n"));
-    body.append(tr);
-  }
-  $("#list").hidden = false;
+  root.replaceChildren(
+    h("h1", {}, `AD${d.district}: ${d.clusters.length} ranked clusters`),
+    h("div", { class: "note" }, `Snapshot ${s.generated}, data through ${s.data_through}. Score = the weakest core building's open Class C per unit. ${rate}`),
+    h("table", {}, h("thead", {}, h("tr", {}, ["Rank", "Cluster", "Score", "Buildings", "Units", "Open Class C"].map((t, i) => h("th", { class: i > 1 ? "n" : "" }, t)))),
+      h("tbody", {}, d.clusters.map(c => h("tr", {},
+        h("td", {}, c.rank), h("td", {}, h("a", { href: "#" + encodeURIComponent(c.pid) }, c.pid)),
+        [c.score.toFixed(2), c.buildings, c.units, c.open_c].map(v => h("td", { class: "n" }, v)))))));
 }
-main();
+
+function resultControl(key) {
+  const cur = state.results[key] || "not checked";
+  return h("span", { class: "res" }, [["ok", "ok"], ["differs", "differs"], ["not checked", "not checked"]].map(([v, l]) =>
+    h("label", {}, h("input", { type: "radio", name: key, value: v, checked: cur === v, onchange: () => { state.results[key] = v; } }), " " + l)));
+}
+function item(key, title, content) {
+  return h("div", { class: "item" }, h("div", { class: "row" }, h("strong", {}, title), resultControl(key)), content);
+}
+function roleTag(b) { return h("span", { class: "tag " + b.role }, b.role); }
+function bname(b) { return b.address ? `${b.address} (${b.bbl})` : b.bbl; }
+function linkRow(b, names) {
+  return h("div", { class: "links note" }, b.links.filter(l => !names || names.some(n => l.name.startsWith(n)))
+    .map(l => h("a", { href: l.url, target: "_blank", rel: "noopener noreferrer", title: l.hint }, l.name)));
+}
+
+async function showCluster(pid) {
+  if (state.pid !== pid) Object.assign(state, { pid, results: {}, notes: "", other: "" });
+  let d;
+  try { d = await getJSON("/api/cluster?pid=" + encodeURIComponent(pid)); } catch (e) { return fail("Could not load cluster " + pid + ": " + e.message); }
+  const bs = d.buildings, sc = d.score_check, c = d.cluster;
+  const out = [h("p", {}, h("a", { href: "#" }, "← all clusters")),
+    h("h1", {}, `${d.pid}: rank #${d.rank} in AD${d.district}`),
+    h("div", { class: "note" }, `Snapshot ${d.snapshot.generated}, data through ${d.snapshot.data_through}. Building data comes from the saved AD86 query results; live lookups are added later and will show here.`)];
+  if (d.unavailable) out.push(h("div", { class: "warn" }, d.unavailable + ". Only BBLs and link-outs are shown."));
+  if (!d.core_known) out.push(h("div", { class: "warn" }, "This snapshot does not record which buildings are core or the anchor."));
+
+  // 1. Building
+  out.push(h("h2", {}, "1. The building itself"));
+  for (const b of bs) out.push(item("building|" + b.bbl, bname(b), h("div", {},
+    b.missing ? h("div", { class: "muted" }, "Not in the saved building data.") :
+    h("div", {}, `${b.units} units, built ${b.year ?? "?"}. Inside district: `, h("strong", {}, yn(b.in_district)),
+      ". Is it really 6+ residential units? Compare with PLUTO or ZoLa."), roleTag(b), linkRow(b, ["ZoLa", "HPD Online"]))));
+
+  // 2. Violations
+  out.push(h("h2", {}, "2. Violations"));
+  const dr = d.district_rate;
+  out.push(h("div", { class: "note" }, `District rate (total open Class C / total units over all 6+ unit buildings): ${fr(dr)}. Small differences from live open data are normal (our database is a snapshot).`));
+  if (sc) out.push(h("div", { class: "item" }, h("strong", {}, "Score arithmetic"), h("div", {},
+    `Weakest core building: ${sc.weakest_address} (${sc.weakest_bbl}): ${sc.open_c} open Class C / ${sc.units} units = ${fr(sc.rate)}. `,
+    "Snapshot score ", h("strong", {}, c.score.toFixed(4)), ": ", h("span", { class: sc.matches ? "good" : "bad" }, sc.matches ? "matches" : "DOES NOT MATCH"),
+    `. ${sc.above_district_rate ? "Above" : "NOT above"} the district rate.`),
+    h("div", { class: "note" }, `Pooled rate of all ${c.n} buildings, for comparison only: ${c.open_c}/${c.units} = ${(c.open_c / c.units).toFixed(2)}.`),
+    h("div", { class: "note" }, "Rank neighbours: " + d.rank_context.map(r => `#${r.rank} ${r.pid} (${r.score.toFixed(2)})${r.this ? " ← this" : ""}`).join("; ") +
+      ". Order across the district " + (d.rank_order_ok ? "is consistent." : "IS NOT sorted by score."))));
+  for (const b of bs) if (!b.missing) out.push(item("violations|" + b.bbl, bname(b), h("div", {},
+    `${b.open_c} open Class C / ${b.units} units = ${fr(b.rate)}. `,
+    h("span", { class: b.above_rate ? "good" : "bad" }, b.above_rate ? "Above" : "Not above"), " the district rate. ", roleTag(b),
+    h("div", { class: "note" }, "Share of open Class C inspected before 2022 (about 21% in AD86): check in the open-data rows."),
+    linkRow(b, ["HPD Online", "Open Data"]))));
+
+  // 3. Program basis
+  out.push(h("h2", {}, "3. Program basis (any one is enough)"));
+  for (const b of bs) if (!b.missing) out.push(item("program|" + b.bbl, bname(b), h("div", {},
+    b.erp_only ? h("div", { class: "warn" }, "Qualifies only through ERP (broad test): treat as weakest.") : null,
+    h("ul", {}, Object.values(b.tests).map(t => h("li", {}, t.label + ": ", h("strong", {}, t.yes ? "yes" : "no")))),
+    h("div", { class: "note" }, b.basis || "No program basis in the saved data."),
+    h("div", { class: "note" }, "Saved data has no 7A cases; check HPD Online."))));
+
+  // 4. Ownership
+  out.push(h("h2", {}, "4. Ownership (the most important check)"));
+  const ev = d.ownership;
+  if (ev) out.push(h("div", { class: "item" }, h("strong", {}, "Graph evidence: "), ev.label,
+    h("div", { class: "note" }, "Strongest first: one node covers all; same name and address; Splink match only; shared business address only. The last two need a human decision."),
+    h("ul", {}, (ev.details || []).map(t => h("li", {}, t)))));
+  for (const b of bs) if (!b.missing) out.push(item("ownership|" + b.bbl, bname(b), h("div", {},
+    h("div", {}, "HPD head officer: ", h("strong", {}, b.officer || "none"), "; corporate owner: ", h("strong", {}, b.corporate_owner || "none"), "."),
+    h("div", { class: "note" }, "Business address: not in the saved data (check HPD Online or hpd_registrations)."),
+    h("div", {}, "Landlord nodes: ", b.landlords.length ? b.landlords.map(x => `${x.name} (#${x.nodeId}${x.addr ? ", " + x.addr : ""})`).join("; ") : "none"),
+    linkRow(b, ["HPD Online", "Who Owns What", "ACRIS"]))));
+  out.push(h("div", { class: "item" }, h("div", { class: "row" }, h("strong", {}, "Overall ownership call"),
+    h("span", { class: "res" }, ["confirmed", "could not confirm"].map(v => h("label", {}, h("input", { type: "radio", name: "own-overall", value: v,
+      checked: state.results["own-overall"] === v, onchange: () => { state.results["own-overall"] = v; } }), " " + v)))),
+    h("div", { class: "note" }, "'Could not confirm' is a valid answer. Say what you could and could not confirm in the notes.")));
+
+  // 5. Spatial rule
+  out.push(h("h2", {}, "5. Spatial rule (each core building within 400 m of the anchor)"));
+  out.push(h("div", { class: "note" }, d.core_known ? "Anchor and core come from the snapshot. Core buildings can be farther apart than 400 m; only the distance to the anchor matters." : "Core and anchor are not recorded in this snapshot."));
+  for (const b of bs) if (!b.missing && b.dist_m != null) out.push(item("spatial|" + b.bbl, bname(b), h("div", {},
+    b.role === "anchor" ? "Anchor." : [`${b.dist_m} m from the anchor: `, h("strong", { class: b.within_radius ? "good" : "bad" }, b.within_radius ? "within 400 m" : "OUTSIDE 400 m"), " ", roleTag(b)])));
+
+  // 6. Other flags
+  out.push(h("h2", {}, "6. Anything else to flag"));
+  out.push(h("textarea", { placeholder: "Nonprofit, HDFC or mission-driven owner, litigation, pending 7A, press...", oninput: e => { state.other = e.target.value; } }, state.other));
+
+  out.push(h("h2", {}, "Notes"));
+  out.push(h("textarea", { placeholder: "What you checked and found. State what you did NOT check.", oninput: e => { state.notes = e.target.value; } }, state.notes));
+  out.push(h("div", { class: "note" }, "Saving to data/verified_clusters.json is added in the next step; nothing here is stored yet."));
+  out.push(h("h2", {}, "Known data gaps"), h("ul", {}, d.gaps.map(g => h("li", {}, g))));
+  root.replaceChildren(...out);
+}
+
+function route() {
+  const pid = decodeURIComponent(location.hash.slice(1));
+  if (pid) showCluster(pid); else showList();
+}
+window.addEventListener("hashchange", route);
+route();

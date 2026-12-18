@@ -94,3 +94,93 @@ class Server(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Detail(unittest.TestCase):
+    """cluster_detail against the committed snapshot and fixture (both offline)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.snap = data.load_snapshot()
+        cls.fx, err = data.load_fixture()
+        assert cls.fx, err
+        cls.rate = cls.fx.rate()
+
+    def detail(self, pid):
+        return data.cluster_detail(self.snap, 86, pid, self.fx, self.rate)
+
+    def test_weakest_building_arithmetic_is_exact(self):
+        d = self.detail("2963-1")
+        sc = d["score_check"]
+        self.assertEqual((sc["open_c"], sc["units"], sc["rate"]["num"], sc["rate"]["den"]), (130, 55, 26, 11))
+        self.assertTrue(sc["matches"])
+        self.assertTrue(sc["above_district_rate"])
+        self.assertEqual(d["district_rate"]["num"], 20293)
+
+    def test_every_snapshot_score_matches_its_weakest_core_building(self):
+        for c in data.district_clusters(self.snap, 86):
+            self.assertTrue(self.detail(c["pid"])["score_check"]["matches"], c["pid"])
+
+    def test_core_buildings_within_400m_of_anchor(self):
+        for c in data.district_clusters(self.snap, 86):
+            for b in self.detail(c["pid"])["buildings"]:
+                if b["role"] in ("anchor", "core"):
+                    self.assertTrue(b["within_radius"], (c["pid"], b["bbl"], b["dist_m"]))
+                    self.assertTrue(b["in_district"], (c["pid"], b["bbl"]))
+
+    def test_roles_and_pooled_comparison(self):
+        d = self.detail("2061-1")
+        self.assertEqual([b["role"] for b in d["buildings"]], ["anchor", "core", "core", "extra"])
+        self.assertEqual((d["cluster"]["open_c"], d["cluster"]["units"]), (143, 139))
+        self.assertTrue(d["rank_order_ok"])
+
+    def test_unknown_cluster(self):
+        self.assertIsNone(self.detail("nope"))
+
+    def test_fixture_unavailable_degrades(self):
+        fx, err = data.load_fixture("/nonexistent/fx.json")
+        self.assertIsNone(fx)
+        d = data.cluster_detail(self.snap, 86, "2963-1", None, None, err)
+        self.assertIn("not available", d["unavailable"])
+        self.assertEqual(len(d["buildings"]), 3)
+        self.assertTrue(all(b["links"] for b in d["buildings"]))
+
+    def test_erp_only_flag_uses_map_logic(self):
+        m = data.wl_map()
+        base = {"rs": False, "afford": False, "sevena": False, "aep": None, "erp": None, "fin": None}
+        self.assertTrue(m.erp_only(dict(base, erp="2025-09-04")))
+        self.assertFalse(m.erp_only(dict(base, erp="2025-09-04", aep="x")))
+        self.assertFalse(m.erp_only(dict(base, rs=True, erp="2025-09-04")))
+        self.assertFalse(m.erp_only(base))
+        self.assertFalse(m.has_program(base))
+
+    def test_in_geometry_respects_holes(self):
+        sq = [[0, 0], [10, 0], [10, 10], [0, 10]]
+        hole = [[4, 4], [6, 4], [6, 6], [4, 6]]
+        g = {"type": "Polygon", "coordinates": [sq, hole]}
+        self.assertTrue(data.in_geometry(1, 1, g))
+        self.assertFalse(data.in_geometry(5, 5, g))
+        self.assertFalse(data.in_geometry(11, 1, g))
+
+    def test_links_use_block_and_lot(self):
+        names = {l["name"]: l["url"] for l in data.links("2031970023", "2290 Davidson Avenue")}
+        self.assertIn("block=3197&lot=23", names["Open Data wvxf-dwi5 (rows)"])
+        self.assertTrue(names["ZoLa"].endswith("/2/3197/23"))
+
+
+class DetailServer(unittest.TestCase):
+    def test_cluster_endpoint(self):
+        app = server.App(data.DEFAULT_SNAPSHOT, 86)
+        srv = server.make_server(app, 0)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        try:
+            base = f"http://127.0.0.1:{srv.server_address[1]}"
+            with urllib.request.urlopen(base + "/api/cluster?pid=17790-1%20(a)") as r:
+                d = json.loads(r.read())
+            self.assertEqual(d["rank"], 1)
+            self.assertEqual(len(d["buildings"]), 9)
+            with self.assertRaises(urllib.error.HTTPError) as cm:
+                urllib.request.urlopen(base + "/api/cluster?pid=zzz")
+            self.assertEqual(cm.exception.code, 404)
+        finally:
+            srv.shutdown(); srv.server_close()

@@ -2,7 +2,7 @@
 import json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 
 from . import data
 
@@ -24,6 +24,10 @@ class App:
         self.snap = data.load_snapshot(snapshot_path)
         self.district = district
         self.rate, self.rate_note = data.load_district_rate(fixture_path)
+        self.fixture, self.fixture_err = data.load_fixture(fixture_path)
+
+    def cluster(self, pid):
+        return data.cluster_detail(self.snap, self.district, pid, self.fixture, self.rate, self.fixture_err)
 
     def clusters(self):
         return data.list_payload(self.snap, self.district, self.rate, self.rate_note)
@@ -48,9 +52,13 @@ def make_handler(app):
         def do_GET(self):
             if not host_ok(self.headers.get("Host")):
                 return self._json({"error": "non-local Host rejected"}, 403)
-            path = urlparse(self.path).path
+            u = urlparse(self.path)
+            path = u.path
             if path == "/api/clusters":
                 return self._json(app.clusters())
+            if path == "/api/cluster":
+                d = app.cluster((parse_qs(u.query).get("pid") or [""])[0])
+                return self._json(d) if d else self._json({"error": "no such cluster"}, 404)
             name = "index.html" if path == "/" else path.lstrip("/")
             f = (STATIC / name).resolve()
             if STATIC not in f.parents or not f.is_file():
