@@ -20,7 +20,6 @@ shows the top 10, the top 20, or all of them.
 Clusters take the best three first and remove them, so a portfolio can have several, marked (a), (b).
 Clusters of one portfolio share a colour and are joined by a thin, faint dotted line (nearest pair of buildings).
 Clicking a cluster in the list shows only its portfolio (all its clusters, including ones below Top N) and zooms to the cluster; clicking it again, Esc or the home button brings everything back.
-Clusters of one portfolio share a colour and are joined by a bold dotted line (nearest pair of buildings).
 Other buildings of the portfolio within 400 m of the anchor and above the district rate are shown
 faded, joined by dashed lines, and do not change the score. The three core buildings are joined to the
 anchor by thin solid lines. Legend and popups also show the pooled rate of the whole cluster.
@@ -70,7 +69,7 @@ Save a snapshot of each run and diff it against the previous one:
 
 ```bash
 uv run python scripts/map.py --snapshot data/snapshots/NEW.json --snapshot-label "pipeline v2" --out output/x.html
-uv run python scripts/diff_snapshots.py data/snapshots/2026-12-09-baseline.json data/snapshots/NEW.json
+uv run python scripts/diff_snapshots.py data/snapshots/baseline.json data/snapshots/NEW.json
 ```
 Portfolios are matched by their buildings, because graph portfolio ids are reassigned when the graph is
 rebuilt. The diff lists clusters that were added, removed, changed or renumbered, and rank
@@ -79,17 +78,118 @@ list of hand-checked clusters; see the script's docstring) to flag verified clus
 changed. Record a hand-checked cluster (it copies the buildings, rank and score from a snapshot) with:
 
 ```bash
-uv run python scripts/verify_cluster.py data/snapshots/2026-12-10-ranked.json --district 86 \
+uv run python scripts/verify_cluster.py data/snapshots/ad86.json --district 86 \
     --pid 2061-1 --reviewer "Name" --notes "what was checked"
 ```
 Entries are stored in `data/verified_clusters.json`. Snapshots:
-- `data/snapshots/2026-12-10-ranked.json`: baseline for the ranked map (use this one).
-- `data/snapshots/2026-12-09-baseline.json`: older format, one set of clusters per 10/25/50% cut, from
-  before ranking; `diff_snapshots.py` compares its 50% cut by default (`--old-cut`).
+- `data/snapshots/baseline.json`: all 65 districts, ranked by weakest building (building cut top 50%).
+  The frozen reference for diffs; replace it only deliberately, when the baseline itself should move.
+- `data/snapshots/ad86.json`: AD86 only, same rule. The current snapshot the verification app reads;
+  regenerate and overwrite it after a pipeline change (git keeps the history; diff against the committed
+  copy with `git show REV:data/snapshots/ad86.json`).
+
+## Reproduce the AD86 method comparison
+
+The experimental comparison is separate from `map.py` and does not build or change the published map.
+It compares the current rules with a three-building core: all pairs within 400 m, every core lot
+strictly above the district-wide open Class C / apartment rate, ranked by the weakest core rate.
+There is one entry per inferred portfolio. Ties favor more core apartments, smaller maximum pairwise
+distance, then sorted BBLs. Nearby program-eligible lots are context only, including those below the
+severity threshold. BBLs stand in for buildings; multi-building lots require review.
+
+Replay the committed **complete** snapshot with Python's standard library (no credentials, databases,
+or current program files required):
+
+```bash
+python3 scripts/compare_methods.py compare \
+  --snapshot data/snapshots/2026-12-15-ad86-method-input.json \
+  --out output/comparison
+python3 -m unittest discover -s scripts -p 'test_compare_methods.py'
+```
+
+Outputs are `comparison.md` and `comparison.json`; the JSON includes all stages, ranks, membership
+changes, core/context BBLs, and per-building evidence. The archived report is
+`reports/2026-12-15-ad86-method-comparison.md`. Replay is deterministic, validates the snapshot's
+SHA-256, and refuses the old partial `ad86_clusters.json` fixture (150 selected lots cannot supply
+the full district denominator or every possible core).
+
+The 2026-12-15 snapshot contains 1,202 lots, 48,136 apartments and 20,293 open Class C violations;
+the district rate is 0.421576. Sequential stages yield:
+
+| Rules | Portfolios | Scored BBLs |
+|---|---:|---:|
+| Current: top-half percentile, anchor neighborhoods, pooled portfolio rate | 24 | 162 |
+| Replace percentile with above-district-rate threshold | 18 | 112 |
+| Require membership in a pairwise-within-400-m triple, still pooling per portfolio | 17 | 105 |
+| Select best three-building core, rank by weakest rate | 17 | 51 |
+| Select best core with stronger recorded ownership connection (default) | 11 | 33 |
+
+The ownership default requires a common landlord node or an exact normalized corporate-owner or
+head-officer name across the three lots. This is automated record evidence, **not verified ownership**.
+Weak or probabilistic links remain visible in the unfiltered `three_building_core` stage and frozen
+graph edges. The ownership stage searches for an alternative qualifying core before dropping a
+portfolio. Historical persistence and current-owner responsibility are not assessed in this stage.
+Changes are attributed sequentially and depend on rule order; intermediate pooled stages are
+diagnostics, not alternate definitions of the proposed three-building core.
+
+To explore a stricter severity bar, use `--severity-multiplier 1.5` or `2` with a separate `--out`.
+The comparison uses exact count/unit fractions for thresholds and core selection, not rounded rates.
+
+To refresh inputs, capture once from the configured databases, then replay that new file:
+
+```bash
+uv run python scripts/compare_methods.py capture \
+  --snapshot data/snapshots/NEW-ad86-method-input.json
+python3 scripts/compare_methods.py compare \
+  --snapshot data/snapshots/NEW-ad86-method-input.json --out output/comparison-new
+```
+
+Capture refuses to overwrite an existing snapshot and only reads the databases. It freezes all
+district lots, program flags per lot, portfolio/landlord mappings, registration names, graph edges,
+the boundary, source/query hashes, and capture metadata. No credentials are stored. Source freshness
+differs by dataset; the maximum inspection date is not a status-refresh date. The sequential capture
+is not an atomic transaction across databases, but both comparison methods replay exactly the same
+frozen records. The current first-portfolio mapping behavior is inherited from `map.py`.
+
+## Local frozen comparison map
+
+Build a self-contained preview of all 24 current portfolios beside the 11 proposed leads:
+
+```bash
+python3 scripts/preview_comparison.py \
+  --snapshot data/snapshots/2026-12-15-ad86-method-input.json \
+  --out output/comparison/preview.html
+python3 -m unittest discover -s scripts -p 'test_*.py'
+```
+
+Open `output/comparison/preview.html` in a browser. The maps move together; selecting a portfolio
+compares current pooled scoring with its proposed core, or explains why it has no proposed lead.
+Selected core buildings are amber, context buildings have faint teal circles and outer rings,
+and context links are dashed. Expand the evidence sections for frozen HPD registrations, shared
+landlord record IDs, direct graph links, and per-building program eligibility. Context is not scored
+and its ownership is not verified by the core's evidence. All building data are embedded; only
+MapLibre and Esri basemap tiles require internet. No database connection is used. The generator
+refuses output under published `docs/` and does not modify `map.py` or the published map.
+
+## Verify clusters locally
+A small local web app walks a reviewer through the `VERIFICATION.md` checklist for one cluster and
+records the result in `data/verified_clusters.json` through `scripts/verify_cluster.py`.
+
+```bash
+scripts/run_verify_app.sh        # starts the app, opens the browser, stops when you press Enter
+uv run python -m verify_app      # or run it directly (http://127.0.0.1:8086)
+```
+Options: `--snapshot` (default `data/snapshots/ad86.json`), `--district` (86), `--port`, `--verified FILE`,
+`--no-live`. The cluster list loads from the snapshot with no credentials or network. Live lookups
+(Postgres, Neo4j, NYC Open Data) are read-only, read credentials from `.env` at run time, and show
+"not available" when a source cannot be reached. The app binds to 127.0.0.1 only. Saving needs a
+reviewer name and a statement of what was not checked; Remove undoes an entry. Tests:
+`python3 -m unittest discover -s verify_app -t . -p 'test_*.py'`.
 
 ## Layout
 - `scripts/map.py` – queries, clustering, HTML page
 - `scripts/diff_snapshots.py` – compare two cluster snapshots; `scripts/verify_cluster.py` – record verified clusters
+- `verify_app/` – local verification web app; `scripts/run_verify_app.sh` – launcher
 - `scripts/build_programs.py` – builds `data/programs/program_flags.json`
 - `data/boundary/` – Assembly district boundaries; `data/fixtures/` – saved AD86 query results
 - `artifacts/` – AEP list and district names
