@@ -43,14 +43,16 @@ function resultControl(key) {
   return h("span", { class: "res" }, [["ok", "ok"], ["differs", "differs"], ["not checked", "not checked"]].map(([v, l]) =>
     h("label", {}, h("input", { type: "radio", name: key, value: v, checked: cur === v, onchange: () => { state.results[key] = v; } }), " " + l)));
 }
+const LIVE_SECTIONS = ["building", "violations", "program", "ownership"];
 function item(key, title, content) {
-  return h("div", { class: "item" }, h("div", { class: "row" }, h("strong", {}, title), resultControl(key)), content);
+  const live = LIVE_SECTIONS.includes(key.split("|")[0]) ? h("div", { class: "live", "data-live": key }, "Loading live data…") : null;
+  return h("div", { class: "item" }, h("div", { class: "row" }, h("strong", {}, title), resultControl(key)), content, live);
 }
 function roleTag(b) { return h("span", { class: "tag " + b.role }, b.role); }
 function bname(b) { return b.address ? `${b.address} (${b.bbl})` : b.bbl; }
 function linkRow(b, names) {
   return h("div", { class: "links note" }, b.links.filter(l => !names || names.some(n => l.name.startsWith(n)))
-    .map(l => h("a", { href: l.url, target: "_blank", rel: "noopener noreferrer", title: l.hint }, l.name)));
+    .map(l => h("a", { href: l.url, target: "_blank", rel: "noopener noreferrer", title: l.hint, "data-hpd-bbl": l.name.startsWith("HPD Online") ? b.bbl : null }, l.name)));
 }
 
 async function showCluster(pid) {
@@ -61,6 +63,7 @@ async function showCluster(pid) {
   const out = [h("p", {}, h("a", { href: "#" }, "← all clusters")),
     h("h1", {}, `${d.pid}: rank #${d.rank} in AD${d.district}`),
     h("div", { class: "note" }, `Snapshot ${d.snapshot.generated}, data through ${d.snapshot.data_through}. Building data comes from the saved AD86 query results; live lookups are added later and will show here.`)];
+  out.push(h("div", { id: "livestatus", class: "note" }, "Live lookups: loading…"));
   if (d.unavailable) out.push(h("div", { class: "warn" }, d.unavailable + ". Only BBLs and link-outs are shown."));
   if (d.lookup_note) out.push(h("div", { class: "note" }, d.lookup_note + "."));
   if (!d.core_known) out.push(h("div", { class: "warn" }, "This snapshot does not record which buildings are core or the anchor."));
@@ -100,7 +103,7 @@ async function showCluster(pid) {
   // 4. Ownership
   out.push(h("h2", {}, "4. Ownership (the most important check)"));
   const ev = d.ownership;
-  if (ev) out.push(h("div", { class: "item" }, h("strong", {}, "Graph evidence: "), ev.label,
+  if (ev) out.push(h("div", { class: "item" }, h("strong", {}, "Graph evidence (saved data): "), ev.label, h("div", { id: "live-evidence", class: "live" }, "Loading live data…"),
     h("div", { class: "note" }, "Strongest first: one node covers all; same name and address; Splink match only; shared business address only. The last two need a human decision."),
     h("ul", {}, (ev.details || []).map(t => h("li", {}, t)))));
   for (const b of bs) if (!b.missing) out.push(item("ownership|" + b.bbl, bname(b), h("div", {},
@@ -138,7 +141,67 @@ async function showCluster(pid) {
     other: state.other, results: state.results }, "Saved.") }, "Save"), " ", h("span", { id: "msg", class: state.msg && state.msg.bad ? "bad" : "good" }, state.msg ? state.msg.text : "")));
   out.push(h("h2", {}, "Known data gaps"), h("ul", {}, d.gaps.map(g => h("li", {}, g))));
   root.replaceChildren(...out);
+  loadLive(d);
 }
+
+// ---- live lookups: filled in after the page renders; unavailable sources say why --------------------------
+const driftSpan = dr => h("span", { class: dr && dr.kind === "large" ? "bad" : "muted" }, dr ? dr.text : "");
+function setLive(sel, ...kids) { document.querySelectorAll(sel).forEach(e => e.replaceChildren(...kids)); }
+function liveNote(text, bad) { return h("span", { class: bad ? "bad" : "muted" }, text); }
+
+async function loadLive(d) {
+  const pid = d.pid;
+  let L;
+  try { L = await getJSON("/api/live?pid=" + encodeURIComponent(pid)); }
+  catch (e) { L = { enabled: true, postgres: { ok: false, reason: "live request failed: " + e.message }, neo4j: { ok: false, reason: "live request failed: " + e.message }, buildings: {} }; }
+  if (state.pid !== pid || !$("#livestatus")) return;      // the reviewer moved on
+  if (!L.enabled) {
+    $("#livestatus").textContent = "Live lookups are off (started with --no-live). Showing saved data only.";
+    setLive(".live", liveNote("Live lookups are off."));
+    return;
+  }
+  const pg = L.postgres, neo = L.neo4j;
+  $("#livestatus").replaceChildren(
+    h("span", { class: pg.ok ? "good" : "bad" }, pg.ok ? `Postgres: connected (live inspections through ${L.data_through || "?"}; ours through ${L.snapshot_through})` : "Postgres: not available. " + pg.reason),
+    " · ", h("span", { class: neo.ok ? "good" : "bad" }, neo.ok ? "Neo4j: connected" : "Neo4j: not available. " + neo.reason));
+  for (const b of d.buildings) {
+    const x = (L.buildings || {})[b.bbl] || {};
+    if (x.building_id) document.querySelectorAll(`a[data-hpd-bbl="${b.bbl}"]`).forEach(a => {
+      a.href = `https://hpdonline.nyc.gov/hpdonline/building/${x.building_id}/overview`; a.title = "building id " + x.building_id; });
+    const off = (src, text) => liveNote(`${src} not available: ${text}`, true);
+    // building
+    setLive(`[data-live="building|${b.bbl}"]`, !pg.ok ? off("Postgres", pg.reason) :
+      !x.pluto ? liveNote("Not in live PLUTO.", true) :
+      h("div", {}, h("strong", {}, "Live PLUTO: "), `${x.pluto.address}, ${x.pluto.units} units, built ${x.pluto.year ?? "?"}, owner of record ${x.pluto.ownername || "?"}. `,
+        driftSpan(x.units_drift)));
+    // violations
+    const old = x.before_2022, tot = x.open_c;
+    setLive(`[data-live="violations|${b.bbl}"]`, !pg.ok ? off("Postgres", pg.reason) :
+      h("div", {}, h("strong", {}, "Live open Class C: "), `${tot}. `, driftSpan(x.open_c_drift),
+        h("div", { class: "note" }, `Inspected before 2022: ${old} of ${tot}${tot ? ` (${Math.round(100 * old / tot)}%)` : ""}; latest inspection ${x.latest_violation || "n/a"}.`)));
+    // program: live 7A
+    const ours7a = b.tests && b.tests.sevena && b.tests.sevena.yes;
+    setLive(`[data-live="program|${b.bbl}"]`, !pg.ok ? off("Postgres", pg.reason) :
+      h("div", {}, h("strong", {}, "Live open 7A case: "), x.open_7a ? "yes" : "no",
+        x.open_7a && !ours7a ? liveNote(" (the saved data has no 7A cases, so 7A may be this building's only basis)") : null));
+    // ownership
+    const reg = (r) => r ? `${r.name || "?"}${r.business_address ? ", " + r.business_address : ""}` : "none on file";
+    const lit = x.litigation || [];
+    const own = [];
+    if (pg.ok) {
+      own.push(h("div", {}, h("strong", {}, "HPD registration: "), "head officer ", h("strong", {}, reg(x.officer)), "; corporate owner ", h("strong", {}, reg(x.corporate_owner)), ".",
+        x.officer || x.corporate_owner ? h("span", { class: "muted" }, ` Registered ${(x.officer || x.corporate_owner).registered || "?"}, expires ${(x.officer || x.corporate_owner).expires || "?"}.`) : null));
+      own.push(h("div", {}, h("strong", {}, "HPD litigation: "), lit.length ? lit.map(l => `${l.casetype} ${l.casestatus} (${l.opened || "?"}${l.findingofharassment ? ", harassment finding: " + l.findingofharassment : ""})`).join("; ") : "none on file"));
+    } else own.push(off("Postgres", pg.reason));
+    if (neo.ok) own.push(h("div", {}, h("strong", {}, "Live Landlord nodes: "), (x.landlords || []).length ? x.landlords.map(n => `${n.name} (#${n.nodeId}${n.addr ? ", " + n.addr : ""})`).join("; ") : "none"));
+    else own.push(off("Neo4j", neo.reason));
+    setLive(`[data-live="ownership|${b.bbl}"]`, ...own);
+  }
+  setLive("#live-evidence", neo.ok && L.evidence ? h("div", {}, h("strong", {}, "Live: "), L.evidence.label,
+      h("ul", {}, (L.evidence.details || []).map(t => h("li", {}, t))), h("div", { class: "note" }, L.portfolio_note || ""))
+    : off2("Neo4j", neo.reason));
+}
+const off2 = (src, text) => liveNote(`${src} not available: ${text}`, true);
 
 async function post(url, body, okText, confirmFn) {
   if (confirmFn && !confirmFn()) return;

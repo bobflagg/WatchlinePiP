@@ -20,7 +20,8 @@ def host_ok(header):
 
 
 class App:
-    def __init__(self, snapshot_path, district, fixture_path=data.DEFAULT_FIXTURE, open_data=True, verified_path=records.VERIFIED):
+    def __init__(self, snapshot_path, district, fixture_path=data.DEFAULT_FIXTURE, open_data=True, verified_path=records.VERIFIED, live=None):
+        self.live = live            # a live.Live, or None for snapshot-only
         self.snapshot_path, self.verified_path = snapshot_path, verified_path
         self.snap = data.load_snapshot(snapshot_path)
         self.district = district
@@ -46,6 +47,25 @@ class App:
             d["lookup_note"] = note
         if d:
             d["verified"] = records.find_entry(records.read_entries(self.verified_path), self.district, c["bbls"])
+        return d
+
+    def live_detail(self, pid):
+        """Live lookups for one cluster, or {'enabled': False}. Never raises."""
+        c = next((x for x in data.district_clusters(self.snap, self.district) if x["pid"] == pid), None)
+        if c is None:
+            return None
+        if self.live is None:
+            return {"enabled": False}
+        from . import live as live_mod
+        ours = {b: {"units": l["units"], "open_c": l["openc"]} for b in c["bbls"]
+                for l in [self.fixture.lots.get(b)] if l} if self.fixture else {}
+        try:
+            d = live_mod.cluster_live(self.live, c, ours, self.snap.get("data_through"))
+        except Exception as e:                      # defensive: a live bug must not break the page
+            return {"enabled": True, "postgres": {"ok": False, "reason": f"live lookup failed ({type(e).__name__})"},
+                    "neo4j": {"ok": False, "reason": f"live lookup failed ({type(e).__name__})"}, "buildings": {}}
+        d["enabled"] = True
+        d["snapshot_through"] = self.snap.get("data_through")
         return d
 
     def save(self, payload):
@@ -86,6 +106,9 @@ def make_handler(app):
             path = u.path
             if path == "/api/clusters":
                 return self._json(app.clusters())
+            if path == "/api/live":
+                d = app.live_detail((parse_qs(u.query).get("pid") or [""])[0])
+                return self._json(d) if d else self._json({"error": "no such cluster"}, 404)
             if path == "/api/cluster":
                 d = app.cluster((parse_qs(u.query).get("pid") or [""])[0])
                 return self._json(d) if d else self._json({"error": "no such cluster"}, 404)
