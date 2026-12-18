@@ -136,7 +136,7 @@ def links(bbl, address, boro_name="bronx"):
     street = (address or "").strip().lower()
     q = f"boroid={boro}&block={block}&lot={lot}"
     return [
-        {"name": "HPD Online", "url": "https://hpdonline.nyc.gov/HPDonline/", "hint": f"search by address or BBL {bbl}"},
+        {"name": "HPD Online", "url": "https://hpdonline.nyc.gov/", "hint": f"search by address or BBL {bbl}"},
         {"name": "Open Data wvxf-dwi5 (open Class C count)",
          "url": f"https://data.cityofnewyork.us/resource/wvxf-dwi5.json?$select=count(*)&{q}&class=C&violationstatus=Open",
          "hint": "live count; ours is a snapshot through the data-through date"},
