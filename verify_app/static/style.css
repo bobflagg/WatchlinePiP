@@ -1,0 +1,19 @@
+body{font:15px/1.4 system-ui,sans-serif;max-width:1000px;margin:1.5rem auto;padding:0 1rem;color:#222}
+h1{font-size:1.4rem;margin:.3rem 0}h2{font-size:1.1rem;margin:1.6rem 0 .3rem;border-bottom:2px solid #ddd}
+h3{font-size:1rem;margin:.9rem 0 .2rem}
+.note{color:#555;font-size:.9em}.muted{color:#777}
+table{border-collapse:collapse;width:100%;margin:.4rem 0}
+th,td{padding:.3rem .5rem;border-bottom:1px solid #e4e4e4;text-align:left;vertical-align:top}
+.n{text-align:right;font-variant-numeric:tabular-nums}
+.warn{background:#fff4d6;border:1px solid #e0c36a;padding:.5rem .75rem;margin:.6rem 0}
+.bad{color:#a4241b;font-weight:600}.good{color:#1c6b32}
+.item{border:1px solid #ddd;border-radius:6px;padding:.5rem .7rem;margin:.5rem 0}
+.item .row{display:flex;gap:1rem;flex-wrap:wrap;align-items:center}
+.res label{margin-right:.7rem;white-space:nowrap}
+.tag{display:inline-block;font-size:.75em;padding:0 .4em;border-radius:3px;background:#eee;margin-left:.3rem}
+.tag.anchor{background:#dbeafe}.tag.core{background:#e0f2e9}.tag.erp{background:#fde2e0}
+textarea{width:100%;min-height:4.5rem;box-sizing:border-box}
+.links a{margin-right:.8rem}
+a{color:#1d4ed8}
+.live{margin-top:.4rem;border-top:1px dashed #ddd;padding-top:.3rem;font-size:.95em}
+.gaps{background:#fff8e1;border-left:3px solid #e0b000;padding:.4em .8em;margin:.5em 0;font-size:.9em}.gaps ul{margin:.3em 0 0 1em;padding:0}
