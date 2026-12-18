@@ -62,6 +62,7 @@ async function showCluster(pid) {
     h("h1", {}, `${d.pid}: rank #${d.rank} in AD${d.district}`),
     h("div", { class: "note" }, `Snapshot ${d.snapshot.generated}, data through ${d.snapshot.data_through}. Building data comes from the saved AD86 query results; live lookups are added later and will show here.`)];
   if (d.unavailable) out.push(h("div", { class: "warn" }, d.unavailable + ". Only BBLs and link-outs are shown."));
+  if (d.lookup_note) out.push(h("div", { class: "note" }, d.lookup_note + "."));
   if (!d.core_known) out.push(h("div", { class: "warn" }, "This snapshot does not record which buildings are core or the anchor."));
 
   // 1. Building

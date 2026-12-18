@@ -131,12 +131,43 @@ def boro_block_lot(bbl):
     return bbl[0], bbl[1:6].lstrip("0"), bbl[6:].lstrip("0")
 
 
-def links(bbl, address, boro_name="bronx"):
+OPEN_DATA = "https://data.cityofnewyork.us/resource/wvxf-dwi5.json"
+
+
+def hpd_building_ids(bbls, opener=None, timeout=15):
+    """({bbl: [HPD building ids]}, error). One public Open Data query on block/lot only; fails soft.
+
+    HPD Online building pages are /hpdonline/building/<id>/overview, and <id> is `buildingid` in wvxf-dwi5."""
+    import urllib.parse, urllib.request
+    if not bbls:
+        return {}, None
+    parts = []
+    for b in bbls:
+        boro, block, lot = boro_block_lot(b)
+        parts.append(f"(boroid='{boro}' AND block='{block}' AND lot='{lot}')")
+    q = urllib.parse.urlencode({"$select": "boroid,block,lot,buildingid", "$group": "boroid,block,lot,buildingid",
+                                "$where": " OR ".join(parts), "$limit": "5000"})
+    try:
+        with (opener or urllib.request.urlopen)(f"{OPEN_DATA}?{q}", timeout=timeout) as r:
+            rows = json.loads(r.read())
+    except Exception as e:                      # offline, timeout, bad JSON: the page still works
+        return {}, f"HPD building ids not available ({type(e).__name__}); using HPD Online search"
+    out = {}
+    for r in rows:
+        bbl = f"{r['boroid']}{int(r['block']):05d}{int(r['lot']):04d}"
+        out.setdefault(bbl, []).append(r["buildingid"])
+    return {k: sorted(set(v)) for k, v in out.items()}, None
+
+
+def links(bbl, address, building_ids=()):
     boro, block, lot = boro_block_lot(bbl)
     street = (address or "").strip().lower()
     q = f"boroid={boro}&block={block}&lot={lot}"
-    return [
-        {"name": "HPD Online", "url": "https://hpdonline.nyc.gov/", "hint": f"search by address or BBL {bbl}"},
+    hpd = [{"name": "HPD Online" + (f" (building {i})" if len(building_ids) > 1 else ""),
+            "url": f"https://hpdonline.nyc.gov/hpdonline/building/{i}/overview", "hint": f"building id {i}"}
+           for i in building_ids] or [
+        {"name": "HPD Online", "url": "https://hpdonline.nyc.gov/", "hint": f"search by address or BBL {bbl}"}]
+    return hpd + [
         {"name": "Open Data wvxf-dwi5 (open Class C count)",
          "url": f"https://data.cityofnewyork.us/resource/wvxf-dwi5.json?$select=count(*)&{q}&class=C&violationstatus=Open",
          "hint": "live count; ours is a snapshot through the data-through date"},
@@ -166,12 +197,13 @@ PROGRAM_LABELS = {
 }
 
 
-def cluster_detail(snap, district, pid, fx, rate, unavailable=None):
+def cluster_detail(snap, district, pid, fx, rate, unavailable=None, hpd_ids=None):
     """Everything the cluster page shows. Rates are exact fractions; `display` values are rounded."""
     cs = district_clusters(snap, district)
     c = next((x for x in cs if x["pid"] == pid), None)
     if c is None:
         return None
+    hpd_ids = hpd_ids or {}
     out = {"district": int(district), "pid": pid, "rank": c["rank"], "gaps": GAPS,
            "snapshot": {"generated": snap.get("generated"), "data_through": snap.get("data_through"),
                         "rule": (snap.get("params") or {}).get("rule")},
@@ -187,7 +219,7 @@ def cluster_detail(snap, district, pid, fx, rate, unavailable=None):
     anchor = c.get("anchor")
     out["core_known"] = bool(core and anchor)
     if fx is None:
-        out["buildings"] = [{"bbl": b, "role": "core" if b in core else "extra", "links": links(b, "")} for b in c["bbls"]]
+        out["buildings"] = [{"bbl": b, "role": "core" if b in core else "extra", "links": links(b, "", hpd_ids.get(b, ()))} for b in c["bbls"]]
         return out
 
     m = wl_map()
@@ -197,7 +229,7 @@ def cluster_detail(snap, district, pid, fx, rate, unavailable=None):
     for bbl in c["bbls"]:
         l = fx.lots.get(bbl)
         if l is None:
-            bs.append({"bbl": bbl, "missing": True, "role": "core" if bbl in core else "extra", "links": links(bbl, "")})
+            bs.append({"bbl": bbl, "missing": True, "role": "core" if bbl in core else "extra", "links": links(bbl, "", hpd_ids.get(bbl, ()))})
             continue
         r = Fraction(l["openc"], l["units"]) if l["units"] else None
         tests = m.program_tests(l)
@@ -215,7 +247,7 @@ def cluster_detail(snap, district, pid, fx, rate, unavailable=None):
             "officer": m.title_name(h.get("HeadOfficer")) if h.get("HeadOfficer") else None,
             "corporate_owner": h.get("CorporateOwner"),
             "landlords": (fx.graph.get(bbl) or {}).get("landlords") or [],
-            "links": links(bbl, m.title_name(l["address"])),
+            "links": links(bbl, m.title_name(l["address"]), hpd_ids.get(bbl, ())),
         })
     out["buildings"] = bs
     out["buildings"].sort(key=lambda b: ({"anchor": 0, "core": 1, "extra": 2}[b["role"]], b["bbl"]))

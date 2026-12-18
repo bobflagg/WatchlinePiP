@@ -168,9 +168,37 @@ class Detail(unittest.TestCase):
         self.assertTrue(names["ZoLa"].endswith("/2/3197/23"))
 
 
+class BuildingIds(unittest.TestCase):
+    class Resp:
+        def __init__(self, body): self.body = body
+        def __enter__(self): return self
+        def __exit__(self, *a): pass
+        def read(self): return self.body
+
+    def test_ids_parsed_per_bbl(self):
+        rows = json.dumps([{"boroid": "2", "block": "3145", "lot": "31", "buildingid": "114429"},
+                           {"boroid": "2", "block": "3145", "lot": "31", "buildingid": "5"}]).encode()
+        seen = []
+        got, err = data.hpd_building_ids(["2031450031"], opener=lambda url, timeout: seen.append(url) or self.Resp(rows))
+        self.assertIsNone(err)
+        self.assertEqual(got, {"2031450031": ["114429", "5"]})
+        self.assertIn("3145", seen[0])
+
+    def test_fails_soft(self):
+        def boom(url, timeout): raise OSError("offline")
+        got, err = data.hpd_building_ids(["2031450031"], opener=boom)
+        self.assertEqual(got, {})
+        self.assertIn("not available", err)
+
+    def test_links_use_building_page_when_known(self):
+        ls = data.links("2031450031", "2263 Tiebout Avenue", ["114429"])
+        self.assertEqual(ls[0]["url"], "https://hpdonline.nyc.gov/hpdonline/building/114429/overview")
+        self.assertEqual(data.links("2031450031", "x")[0]["url"], "https://hpdonline.nyc.gov/")
+
+
 class DetailServer(unittest.TestCase):
     def test_cluster_endpoint(self):
-        app = server.App(data.DEFAULT_SNAPSHOT, 86)
+        app = server.App(data.DEFAULT_SNAPSHOT, 86, open_data=False)
         srv = server.make_server(app, 0)
         threading.Thread(target=srv.serve_forever, daemon=True).start()
         try:

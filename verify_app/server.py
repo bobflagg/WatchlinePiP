@@ -20,14 +20,30 @@ def host_ok(header):
 
 
 class App:
-    def __init__(self, snapshot_path, district, fixture_path=data.DEFAULT_FIXTURE):
+    def __init__(self, snapshot_path, district, fixture_path=data.DEFAULT_FIXTURE, open_data=True):
         self.snap = data.load_snapshot(snapshot_path)
         self.district = district
         self.rate, self.rate_note = data.load_district_rate(fixture_path)
         self.fixture, self.fixture_err = data.load_fixture(fixture_path)
+        self.open_data, self.hpd_ids, self.notes = open_data, {}, {}
 
     def cluster(self, pid):
-        return data.cluster_detail(self.snap, self.district, pid, self.fixture, self.rate, self.fixture_err)
+        c = next((x for x in data.district_clusters(self.snap, self.district) if x["pid"] == pid), None)
+        ids, note = {}, None
+        if c and self.open_data:
+            need = [b for b in c["bbls"] if b not in self.hpd_ids]
+            if need:
+                got, err = data.hpd_building_ids(need)
+                if err:
+                    self.notes[pid] = err
+                else:
+                    self.hpd_ids.update({b: got.get(b, []) for b in need})
+            ids = {b: self.hpd_ids[b] for b in c["bbls"] if b in self.hpd_ids}
+            note = self.notes.get(pid) if len(ids) < len(c["bbls"]) else None
+        d = data.cluster_detail(self.snap, self.district, pid, self.fixture, self.rate, self.fixture_err, ids)
+        if d and note:
+            d["lookup_note"] = note
+        return d
 
     def clusters(self):
         return data.list_payload(self.snap, self.district, self.rate, self.rate_note)
