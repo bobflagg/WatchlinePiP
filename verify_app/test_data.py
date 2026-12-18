@@ -82,7 +82,8 @@ class Server(unittest.TestCase):
         self.assertEqual(self.get("/..%2f__init__.py")[0], 404)
 
     def test_post_not_served(self):
-        req = urllib.request.Request(f"http://127.0.0.1:{self.port}/api/clusters", data=b"{}", method="POST")
+        req = urllib.request.Request(f"http://127.0.0.1:{self.port}/api/clusters", data=b"{}", method="POST",
+                                     headers={"Content-Type": "application/json"})
         with self.assertRaises(urllib.error.HTTPError) as cm:
             urllib.request.urlopen(req)
         self.assertEqual(cm.exception.code, 404)

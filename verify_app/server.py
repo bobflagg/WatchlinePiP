@@ -4,7 +4,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from . import data
+from . import data, records
 
 STATIC = Path(__file__).resolve().parent / "static"
 TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8"}
@@ -20,7 +20,8 @@ def host_ok(header):
 
 
 class App:
-    def __init__(self, snapshot_path, district, fixture_path=data.DEFAULT_FIXTURE, open_data=True):
+    def __init__(self, snapshot_path, district, fixture_path=data.DEFAULT_FIXTURE, open_data=True, verified_path=records.VERIFIED):
+        self.snapshot_path, self.verified_path = snapshot_path, verified_path
         self.snap = data.load_snapshot(snapshot_path)
         self.district = district
         self.rate, self.rate_note = data.load_district_rate(fixture_path)
@@ -43,7 +44,20 @@ class App:
         d = data.cluster_detail(self.snap, self.district, pid, self.fixture, self.rate, self.fixture_err, ids)
         if d and note:
             d["lookup_note"] = note
+        if d:
+            d["verified"] = records.find_entry(records.read_entries(self.verified_path), self.district, c["bbls"])
         return d
+
+    def save(self, payload):
+        pid = str(payload.get("pid") or "")
+        d = self.cluster(pid)
+        labels = {b["bbl"]: b.get("address") or b["bbl"] for b in (d or {}).get("buildings", [])}
+        e = records.save(self.verified_path, self.snapshot_path, self.snap, self.district, pid, payload, labels)
+        return {"saved": e}
+
+    def remove(self, payload):
+        records.remove(self.verified_path, self.snapshot_path, self.snap, self.district, str(payload.get("pid") or ""))
+        return {"removed": True}
 
     def clusters(self):
         return data.list_payload(self.snap, self.district, self.rate, self.rate_note)
@@ -84,7 +98,29 @@ def make_handler(app):
         def do_POST(self):
             if not host_ok(self.headers.get("Host")):
                 return self._json({"error": "non-local Host rejected"}, 403)
-            self._json({"error": "not implemented"}, 404)
+            if self.headers.get("Content-Type", "").split(";")[0].strip() != "application/json":
+                return self._json({"error": "JSON only"}, 415)
+            origin = self.headers.get("Origin")
+            if origin and not host_ok(urlparse(origin).netloc):
+                return self._json({"error": "cross-origin request rejected"}, 403)
+            path = urlparse(self.path).path
+            if path not in ("/api/save", "/api/remove"):
+                return self._json({"error": "not found"}, 404)
+            try:
+                n = int(self.headers.get("Content-Length") or 0)
+                if n > 200_000:
+                    return self._json({"error": "request too large"}, 413)
+                payload = json.loads(self.rfile.read(n) or b"{}")
+                if not isinstance(payload, dict):
+                    raise ValueError
+            except ValueError:
+                return self._json({"error": "bad JSON"}, 400)
+            try:
+                return self._json(app.save(payload) if path == "/api/save" else app.remove(payload))
+            except records.SaveError as e:
+                return self._json({"error": str(e)}, 400)
+            except Exception as e:                     # the file may be unwritable, the snapshot unreadable
+                return self._json({"error": f"could not write the record ({type(e).__name__})"}, 500)
 
     return Handler
 

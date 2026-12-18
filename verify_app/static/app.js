@@ -14,7 +14,7 @@ const fr = r => r ? `${r.num}/${r.den} = ${r.display.toFixed(2)}` : "n/a";
 const yn = v => v == null ? "not available" : v ? "yes" : "no";
 
 // Per-item results live here until saving is added; keyed by "section|bbl".
-const state = { pid: null, results: {}, notes: "", other: "" };
+const state = { pid: null, results: {}, notes: "", other: "", reviewer: "", notChecked: "", msg: null };
 
 async function getJSON(url) {
   const r = await fetch(url);
@@ -54,7 +54,7 @@ function linkRow(b, names) {
 }
 
 async function showCluster(pid) {
-  if (state.pid !== pid) Object.assign(state, { pid, results: {}, notes: "", other: "" });
+  if (state.pid !== pid) Object.assign(state, { pid, results: {}, notes: "", other: "", reviewer: "", notChecked: "", msg: null });
   let d;
   try { d = await getJSON("/api/cluster?pid=" + encodeURIComponent(pid)); } catch (e) { return fail("Could not load cluster " + pid + ": " + e.message); }
   const bs = d.buildings, sc = d.score_check, c = d.cluster;
@@ -123,11 +123,33 @@ async function showCluster(pid) {
   out.push(h("h2", {}, "6. Anything else to flag"));
   out.push(h("textarea", { placeholder: "Nonprofit, HDFC or mission-driven owner, litigation, pending 7A, press...", oninput: e => { state.other = e.target.value; } }, state.other));
 
-  out.push(h("h2", {}, "Notes"));
-  out.push(h("textarea", { placeholder: "What you checked and found. State what you did NOT check.", oninput: e => { state.notes = e.target.value; } }, state.notes));
-  out.push(h("div", { class: "note" }, "Saving to data/verified_clusters.json is added in the next step; nothing here is stored yet."));
+  out.push(h("h2", {}, "Record the result"));
+  const v = d.verified;
+  if (v) out.push(h("div", { class: "warn" }, h("strong", {}, `Already recorded by ${v.reviewer || "?"} on ${v.date}`),
+    ` (snapshot ${v.snapshot}, rank #${v.rank}). Saving again replaces it.`, h("pre", { class: "note" }, v.notes || ""),
+    h("button", { onclick: () => post("/api/remove", { pid: d.pid }, "Entry removed.", () => confirm("Remove this saved entry from data/verified_clusters.json?")) }, "Remove entry")));
+  out.push(h("label", {}, "Reviewer (your name) ", h("input", { type: "text", value: state.reviewer, oninput: e => { state.reviewer = e.target.value; } })));
+  out.push(h("h3", {}, "What you checked and found"));
+  out.push(h("textarea", { oninput: e => { state.notes = e.target.value; } }, state.notes));
+  out.push(h("h3", {}, "What you did NOT check (required)"));
+  out.push(h("textarea", { placeholder: "e.g. ACRIS and Department of State filings; 2380 Creston ownership", oninput: e => { state.notChecked = e.target.value; } }, state.notChecked));
+  out.push(h("div", { class: "note" }, "Item results above, the ownership call and the other flags are added to the note automatically. Saved to data/verified_clusters.json through scripts/verify_cluster.py."));
+  out.push(h("p", {}, h("button", { onclick: () => post("/api/save", { pid: d.pid, reviewer: state.reviewer, notes: state.notes, not_checked: state.notChecked,
+    other: state.other, results: state.results }, "Saved.") }, "Save"), " ", h("span", { id: "msg", class: state.msg && state.msg.bad ? "bad" : "good" }, state.msg ? state.msg.text : "")));
   out.push(h("h2", {}, "Known data gaps"), h("ul", {}, d.gaps.map(g => h("li", {}, g))));
   root.replaceChildren(...out);
+}
+
+async function post(url, body, okText, confirmFn) {
+  if (confirmFn && !confirmFn()) return;
+  const set = (text, bad) => { state.msg = { text, bad }; const m = $("#msg"); if (m) { m.textContent = text; m.className = bad ? "bad" : "good"; } };
+  try {
+    const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) return set(j.error || "HTTP " + r.status, true);
+    state.msg = { text: okText, bad: false };
+    await showCluster(state.pid);
+  } catch (e) { set("Could not reach the app: " + e.message, true); }
 }
 
 function route() {

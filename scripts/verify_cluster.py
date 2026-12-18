@@ -14,6 +14,48 @@ from pathlib import Path
 DEFAULT = Path(__file__).resolve().parent.parent / "data" / "verified_clusters.json"
 
 
+class VerifyError(Exception):
+    """A problem the caller should report (unknown cluster, format-1 snapshot without --cut)."""
+
+
+def record(path, snapshot, district, pid, reviewer="", notes="", cut=None, remove=False):
+    """Add (or with remove=True delete) the entry for one cluster in `path`; returns the number of entries.
+
+    Importable so verify_app writes exactly what the CLI writes. Re-recording replaces any entry in the
+    district that shares a building with the cluster."""
+    path = Path(path)
+    entries = json.loads(path.read_text()) if path.is_file() else []
+    with open(snapshot) as f:
+        snap = json.load(f)
+    d = snap["districts"].get(str(district), {})
+    if snap.get("format", 1) < 2:
+        if cut is None and not remove:
+            raise VerifyError("This is a format-1 snapshot: pass --cut 10, 25 or 50")
+        d = d.get(str(cut), {})
+    c = d.get(pid)
+    if c is None and not remove:
+        raise VerifyError(f"No cluster {pid} in AD{district} in {snapshot}")
+
+    def same_cluster(e):
+        if e["district"] != district:
+            return False
+        return bool(set(e["bbls"]) & set(c["bbls"])) if c else e["pid"] == pid
+
+    entries = [e for e in entries if not same_cluster(e)]
+    if not remove:
+        e = {"district": district, "pid": pid, "bbls": c["bbls"],
+             "reviewer": reviewer, "date": datetime.date.today().isoformat(),
+             "notes": notes, "snapshot": snap.get("generated"), "label": snap.get("label")}
+        if snap.get("format", 1) >= 2:
+            e.update(rank=c.get("rank"), score=c.get("score"), building_cut=snap["params"].get("cut"))
+        else:
+            e["cut"] = cut
+        entries.append(e)
+    entries.sort(key=lambda e: (e["district"], e["pid"]))
+    path.write_text(json.dumps(entries, indent=1) + "\n")
+    return len(entries)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("snapshot")
@@ -25,37 +67,11 @@ def main():
     ap.add_argument("--file", default=str(DEFAULT))
     ap.add_argument("--remove", action="store_true")
     a = ap.parse_args()
-
-    path = Path(a.file)
-    entries = json.loads(path.read_text()) if path.is_file() else []
-    snap = json.load(open(a.snapshot))
-    d = snap["districts"].get(str(a.district), {})
-    if snap.get("format", 1) < 2:
-        if a.cut is None and not a.remove:
-            sys.exit("This is a format-1 snapshot: pass --cut 10, 25 or 50")
-        d = d.get(str(a.cut), {})
-    c = d.get(a.pid)
-    if c is None and not a.remove:
-        sys.exit(f"No cluster {a.pid} in AD{a.district} in {a.snapshot}")
-
-    def same_cluster(e):
-        if e["district"] != a.district:
-            return False
-        return bool(set(e["bbls"]) & set(c["bbls"])) if c else e["pid"] == a.pid
-
-    entries = [e for e in entries if not same_cluster(e)]
-    if not a.remove:
-        e = {"district": a.district, "pid": a.pid, "bbls": c["bbls"],
-             "reviewer": a.reviewer, "date": datetime.date.today().isoformat(),
-             "notes": a.notes, "snapshot": snap.get("generated"), "label": snap.get("label")}
-        if snap.get("format", 1) >= 2:
-            e.update(rank=c.get("rank"), score=c.get("score"), building_cut=snap["params"].get("cut"))
-        else:
-            e["cut"] = a.cut
-        entries.append(e)
-    entries.sort(key=lambda e: (e["district"], e["pid"]))
-    path.write_text(json.dumps(entries, indent=1) + "\n")
-    print(f"{path}: {len(entries)} verified clusters")
+    try:
+        n = record(a.file, a.snapshot, a.district, a.pid, a.reviewer, a.notes, a.cut, a.remove)
+    except VerifyError as e:
+        sys.exit(str(e))
+    print(f"{a.file}: {n} verified clusters")
 
 
 if __name__ == "__main__":
