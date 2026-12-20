@@ -36,6 +36,7 @@ Program test (a building needs at least one)
   - an Emergency Repair Program work order since 2024-12-09 (OMO + HWO charges, non-demolition), or
   - in HPD's Affordable Housing Production by Building.
   The last three come from data/programs/program_flags.json, built by scripts/build_programs.py.
+  Optional --exclude-hdfc: also drop buildings held by an HDFC (exemption name or HPD corporate owner name).
 
 Districts: boundaries come from --boundary (default data/boundary/all_ad.geojson, 65 districts) and
 names from --names; pick districts with --districts (e.g. 86 or 85,86,87). Fixture mode replays saved
@@ -131,6 +132,20 @@ from hpd_registrations r
 join hpd_contacts c on c.registrationid = r.registrationid
 where trim(r.bbl) = any(%(bbls)s) and c.type in ('HeadOfficer', 'CorporateOwner')
 order by trim(r.bbl), c.type, r.lastregistrationdate desc nulls last, r.registrationid desc"""
+
+# Optional "not held by an HDFC" test (--exclude-hdfc). A building is flagged if a DOF exemption name or the
+# HPD corporate owner name matches HDFC_PATTERN (a POSIX regex, case-insensitive); exemptions count for the latest year only. Params: bbls, pat.
+HDFC_PATTERN = r"(HDFC|HOUSING DEV|HSG DEV|DEVELOPMENT FUND)"
+SQL_HDFC = """
+select b.bbl,
+  exists (select 1 from dof_exemptions e
+          where e.bbl = b.bbl and e.exname ~* %(pat)s
+            and e.year = (select max(year) from dof_exemptions)) as exempt_hdfc,
+  exists (select 1 from hpd_registrations r
+          join hpd_contacts c on c.registrationid = r.registrationid
+          where trim(r.bbl) = b.bbl and c.type = 'CorporateOwner'
+            and c.corporationname ~* %(pat)s) as hpd_owner_hdfc
+from unnest(%(bbls)s::text[]) as b(bbl)"""
 
 # Borough of every tax lot inside the district (to name the district's majority borough).
 SQL_BORO = """
@@ -535,6 +550,18 @@ def basis_text(l):
     return "; ".join(parts)
 
 
+def hdfc_held(db, bbls):
+    """BBL -> {"exempt_hdfc", "hpd_owner_hdfc"} for buildings flagged by the HDFC test (others are left out)."""
+    if isinstance(db, FixtureBackend) and "hdfc" not in db.data:
+        sys.exit("--exclude-hdfc: this fixture has no 'hdfc' rows; re-dump it with --exclude-hdfc against the database")
+    out = {}
+    for part in chunks(bbls, db.chunk_size):
+        for r in db.sql("hdfc", SQL_HDFC, bbls=part, pat=HDFC_PATTERN):
+            if r.get("exempt_hdfc") or r.get("hpd_owner_hdfc"):
+                out[r["bbl"]] = {"exempt_hdfc": bool(r.get("exempt_hdfc")), "hpd_owner_hdfc": bool(r.get("hpd_owner_hdfc"))}
+    return out
+
+
 def fetch(db, args, geom, label, meta=None):
     lots = db.sql("lots", SQL_LOTS, poly=json.dumps(geom), min_units=args.min_units,
                   recent_since=args.recent_since, codes=list(EXEMPT_CODES))
@@ -548,6 +575,13 @@ def fetch(db, args, geom, label, meta=None):
     rate = sum(l["openc"] for l in lots) / max(1, sum(l["units"] for l in lots))   # the district's rate
     cands = [l for l in lots if l["pr"] >= args.cut and l["prog"]]
     print(f"District rate {rate:.2f} open Class C per unit; candidates with a program basis: {len(cands)}", file=sys.stderr)
+    if getattr(args, "exclude_hdfc", False):      # optional test; the district rate above stays over all buildings
+        held = hdfc_held(db, [c["bbl"] for c in cands])
+        for c in cands:
+            if c["bbl"] in held:
+                c["hdfc"] = held[c["bbl"]]
+        cands = [c for c in cands if c["bbl"] not in held]
+        print(f"  held by an HDFC (excluded): {len(held)}; candidates left: {len(cands)}", file=sys.stderr)
 
     graph = {}
     for part in chunks([c["bbl"] for c in cands], db.chunk_size):
@@ -1089,6 +1123,7 @@ def render(results, args):
             "list, a recent Emergency Repair Program work order, or HPD-financed affordable housing. Portfolios are the Watchline portfolioId from the "
             "JustFix knowledge graph; the badge shows how the Landlord nodes covering a cluster are linked "
             "(one node is strongest; ADDRESS or SPLINK links are weaker than a shared head officer). "
+            + ("Buildings held by an HDFC (by DOF exemption name or HPD corporate owner name) are excluded. " if getattr(args, "exclude_hdfc", False) else "") +
             "Circle size is residential units. Base map © Esri.")
     districts = {}
     for r in results:
@@ -1129,7 +1164,7 @@ def snapshot(results, args):
            "label": args.snapshot_label,
            "params": {"rule": "weakest-building", "cut": args.cut, "tops": args.tops, "radius": args.radius, "min_cluster": args.min_cluster,
                       "min_units": args.min_units, "recent_since": args.recent_since,
-                      "fixture": bool(args.fixture)},
+                      "fixture": bool(args.fixture), **({"exclude_hdfc": True} if getattr(args, "exclude_hdfc", False) else {})},
            "districts": {}}
     for r in results:
         out["districts"][str(r["ad"])] = {
@@ -1195,6 +1230,9 @@ def main(argv=None):
     ap.add_argument("--title")
     ap.add_argument("--as-of", dest="as_of", help="date text for the footer (default: today)")
     ap.add_argument("--env-file", dest="env_file", help="path to the .env file (default: search from the current directory up, then the project root)")
+    ap.add_argument("--exclude-hdfc", dest="exclude_hdfc", action="store_true",
+                    help="optional test: drop buildings held by an HDFC (DOF exemption name or HPD corporate owner "
+                         "name matches HDFC / housing development fund); off by default")
     ap.add_argument("--fixture", help="replay saved query results instead of connecting")
     ap.add_argument("--snapshot", help="also write a JSON snapshot of the clusters (for scripts/diff_snapshots.py)")
     ap.add_argument("--snapshot-label", dest="snapshot_label", default="",

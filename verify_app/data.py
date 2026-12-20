@@ -43,13 +43,123 @@ def load_district_rate(path=DEFAULT_FIXTURE):
     return district_rate(lots), f"from {Path(path).name} ({len(lots)} buildings)"
 
 
+# Ownership-link tiers, weakest first (VERIFICATION.md "Ownership"); the review queue works these first.
+TIERS = {
+    "unknown": (0, "Link evidence not available"),
+    "incomplete": (0, "Not every building has a Landlord node in the saved graph data"),
+    "indirect": (1, "Landlord nodes joined only through other nodes"),
+    "address": (2, "Shared business address only"),
+    "splink": (3, "Probabilistic Splink match needed"),
+    "name": (4, "Linked by name, deed or curation"),
+    "single": (5, "One Landlord node covers all buildings"),
+}
+STRONG_EDGES = ("NAME", "DEED", "CURATION")
+BAND_SIZE, TOP_N = 10, 20
+
+
+def _components(ids, edges, types):
+    parent = {i: i for i in ids}
+
+    def find(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+    for e in edges:
+        if e["type"].replace("CONNECTED_BY_", "") in types:
+            parent[find(e["a"])] = find(e["b"])
+    return len({find(i) for i in ids})
+
+
+def ownership_tier(landlords_by_bbl, edges):
+    """Weakest-link tier of a cluster from the Landlord nodes covering its buildings and the edges between them.
+
+    `landlords_by_bbl` is a list of per-building lists of {"nodeId": ...}; `edges` are {"a","b","type"} rows.
+    A cluster is only as strong as the weakest kind of link needed to connect all of its nodes."""
+    if not landlords_by_bbl:
+        return "unknown"
+    if any(not ls for ls in landlords_by_bbl):
+        return "incomplete"
+    ids = sorted({x["nodeId"] for ls in landlords_by_bbl for x in ls})
+    if len(ids) == 1:
+        return "single"
+    mine = [e for e in edges if e["a"] in ids and e["b"] in ids]
+    if _components(ids, mine, STRONG_EDGES) == 1:
+        return "name"
+    if _components(ids, mine, STRONG_EDGES + ("SPLINK",)) == 1:
+        return "splink"
+    if _components(ids, mine, STRONG_EDGES + ("SPLINK", "ADDRESS")) == 1:
+        return "address"
+    return "indirect"
+
+
+GAP_TEXT = {
+    "erp_only": "Qualifies only through ERP (a broad test): treat as weakest.",
+    "rent_stab": "Rent-stabilization basis uses 2024 tax-bill unit counts, not DHCR registrations.",
+    "rs_over_units": "Rent-stabilized unit count is higher than the PLUTO unit count; check it.",
+}
+
+
+def building_gaps(l):
+    """Data-gap keys that apply to one saved building (a dict from the fixture). Only what the data can tell:
+    the AEP address mismatch and the missing 7A cases cannot be pinned to a building and stay general notes."""
+    m = wl_map()
+    keys = []
+    if m.erp_only(l):
+        keys.append("erp_only")
+    if l.get("rs"):
+        keys.append("rent_stab")
+        if (l.get("rsunits") or 0) > (l.get("units") or 0):
+            keys.append("rs_over_units")
+    return keys
+
+
+def cluster_gaps(bbls, fx):
+    """{gap key: number of the cluster's buildings it applies to}, or None without saved building data."""
+    if fx is None:
+        return None
+    out = {k: 0 for k in GAP_TEXT}
+    for b in bbls:
+        for k in building_gaps(fx.lots[b]) if b in fx.lots else ():
+            out[k] += 1
+    return out
+
+
+def band(rank):
+    """1 for ranks 1 to 10, 2 for 11 to 20, 3 for the rest."""
+    return 1 if rank <= BAND_SIZE else 2 if rank <= TOP_N else 3
+
+
+def queue(snap, district, fx=None):
+    """Clusters in review order: rank band first (1-10, 11-20, rest), then weakest ownership link, then rank.
+
+    Each item is the snapshot entry plus `pid`, `band`, `tier` (key or None), `tier_label`, `position`.
+    Without a fixture the tier is None and the order is plain rank order."""
+    out = []
+    for c in district_clusters(snap, district):
+        tier = None
+        if fx is not None:
+            members = [(fx.graph.get(b) or {}).get("landlords") or [] for b in c["bbls"]]
+            tier = ownership_tier(members, fx.edges)
+        out.append({**c, "band": band(c["rank"]), "tier": tier, "gaps": cluster_gaps(c["bbls"], fx),
+                    "tier_label": TIERS[tier][1] if tier else "Link evidence not available (no saved graph data)"})
+    out.sort(key=lambda c: (c["band"], TIERS[c["tier"]][0] if c["tier"] else 0, c["rank"]))
+    for i, c in enumerate(out, 1):
+        c["position"] = i
+    return out
+
+
 def cluster_row(c):
     """List-row view of a cluster. Rates stay exact in `score_frac`; `score` is rounded for display."""
-    return {"pid": c["pid"], "rank": c["rank"], "score": round(c["score"], 2),
-            "buildings": len(c["bbls"]), "units": c["units"], "open_c": c["open_c"]}
+    row = {"pid": c["pid"], "rank": c["rank"], "score": round(c["score"], 2),
+           "buildings": len(c["bbls"]), "units": c["units"], "open_c": c["open_c"]}
+    for k in ("position", "band", "tier", "tier_label", "gaps"):
+        if k in c:
+            row[k] = c[k]
+    return row
 
 
-def list_payload(snap, district, rate, rate_note):
+def list_payload(snap, district, rate, rate_note, fx=None):
     return {
         "district": int(district),
         "snapshot": {"generated": snap.get("generated"), "data_through": snap.get("data_through"),
@@ -57,7 +167,10 @@ def list_payload(snap, district, rate, rate_note):
         "rate": None if rate is None else {"num": rate.numerator, "den": rate.denominator,
                                            "display": round(float(rate), 2)},
         "rate_note": rate_note,
-        "clusters": [cluster_row(c) for c in district_clusters(snap, district)],
+        "gaps_general": GAPS,
+        "gap_text": GAP_TEXT,
+        "order_note": "Review order: ranks 1-10, then 11-20, then the rest; within each, weakest ownership link first, then rank.",
+        "clusters": [cluster_row(c) for c in queue(snap, district, fx)],
     }
 
 
@@ -241,6 +354,7 @@ def cluster_detail(snap, district, pid, fx, rate, unavailable=None, hpd_ids=None
             "above_rate": None if r is None or rate is None else r > rate,
             "tests": {k: {"label": PROGRAM_LABELS[k], "yes": v} for k, v in tests.items()},
             "basis": m.basis_text(l), "erp_only": bool(m.erp_only(l)), "has_program": bool(m.has_program(l)),
+            "gap_flags": [{"key": k, "text": GAP_TEXT[k]} for k in building_gaps(l)],
             "rs_units": l.get("rsunits"), "programs": l.get("programs"), "aep": l.get("aep"), "erp": l.get("erp"), "fin": l.get("fin"),
             "dist_m": None if d is None else round(d), "within_radius": None if d is None else d <= RADIUS_M,
             "in_district": None if geom is None else in_geometry(l["lon"], l["lat"], geom),

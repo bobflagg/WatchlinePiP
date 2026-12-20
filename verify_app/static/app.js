@@ -23,19 +23,62 @@ async function getJSON(url) {
 }
 function fail(msg) { root.replaceChildren(h("div", { class: "warn" }, msg)); }
 
+const STATUS_LABEL = { "verified": "verified", "needs re-check": "needs re-check", "unreviewed": "unreviewed" };
+function statusCell(c) {
+  const bits = [];
+  if (c.status !== "unreviewed") bits.push(`${c.reviewer || "?"}, ${c.date || "?"}`);
+  if (c.status === "needs re-check") bits.push(`+${c.added.length} / -${c.dropped.length} buildings since`);
+  return h("td", {}, h("span", { class: "st st-" + c.status.replace(" ", "-").replace("-re-check", "-recheck") }, STATUS_LABEL[c.status]), bits.length ? h("div", { class: "note" }, bits.join("; ")) : "");
+}
+function gapCell(c, text) {
+  if (!c.gaps) return h("td", { class: "note" }, "n/a");
+  const lab = { erp_only: "ERP-only", rent_stab: "rent-stab (tax bill)", rs_over_units: "rent-stab > units" };
+  const chips = Object.entries(c.gaps).filter(([, n]) => n).map(([k, n]) => h("span", { class: "chip", title: text[k] }, `${lab[k]} ×${n}`));
+  return h("td", {}, chips.length ? chips : "");
+}
+function counts(x) { return `${x.verified} verified, ${x["needs re-check"]} needs re-check, ${x.unreviewed} unreviewed`; }
+
+async function showRecheck() {
+  let r;
+  try { r = await getJSON("/api/recheck"); } catch (e) { return; }
+  const box = document.getElementById("recheck");
+  if (!box) return;
+  box.replaceChildren(h("details", { open: r.need_recheck > 0 },
+    h("summary", {}, `Verified clusters to re-check (diff_snapshots --verified): ${r.need_recheck}`),
+    h("pre", { class: "note" }, r.text),
+    h("div", { class: "note" }, "Compares each saved record's buildings with this snapshot, by overlap, not by portfolio id.")));
+}
+
 async function showList() {
   let d;
   try { d = await getJSON("/api/clusters"); } catch (e) { return fail("Could not load the cluster list: " + e.message); }
   const s = d.snapshot;
   const rate = d.rate ? `District rate ${d.rate.display} open Class C per unit (${d.rate.num}/${d.rate.den}); ${d.rate_note}.`
                       : `District rate not available (${d.rate_note}).`;
+  const filter = h("select", { onchange: () => draw() }, [["", "all statuses"], ["unreviewed", "unreviewed"], ["verified", "verified"], ["needs re-check", "needs re-check"]]
+    .map(([v, l]) => h("option", { value: v }, l)));
+  const body = h("tbody", {});
+  const draw = () => {
+    const rows = d.clusters.filter(c => !filter.value || c.status === filter.value);
+    body.replaceChildren(...rows.map((c, i) => h("tr", c.band === 3 && rows[i - 1] && rows[i - 1].band !== 3 ? { class: "sep" } : {},
+      h("td", {}, c.position), h("td", {}, c.rank), h("td", {}, h("a", { href: "#" + encodeURIComponent(c.pid) }, c.pid)),
+      h("td", {}, c.tier_label), statusCell(c), gapCell(c, d.gap_text),
+      [c.score.toFixed(2), c.buildings, c.units, c.open_c].map(v => h("td", { class: "n" }, v)))));
+  };
+  draw();
+  showRecheck();
   root.replaceChildren(
     h("h1", {}, `AD${d.district}: ${d.clusters.length} ranked clusters`),
     h("div", { class: "note" }, `Snapshot ${s.generated}, data through ${s.data_through}. Score = the weakest core building's open Class C per unit. ${rate}`),
-    h("table", {}, h("thead", {}, h("tr", {}, ["Rank", "Cluster", "Score", "Buildings", "Units", "Open Class C"].map((t, i) => h("th", { class: i > 1 ? "n" : "" }, t)))),
-      h("tbody", {}, d.clusters.map(c => h("tr", {},
-        h("td", {}, c.rank), h("td", {}, h("a", { href: "#" + encodeURIComponent(c.pid) }, c.pid)),
-        [c.score.toFixed(2), c.buildings, c.units, c.open_c].map(v => h("td", { class: "n" }, v)))))));
+    h("div", {}, h("strong", {}, `Top ${d.summary.top.n}: `), counts(d.summary.top), `. All ${d.summary.all.total}: `, counts(d.summary.all), "."),
+    ...(d.orphan_records.length ? [h("div", { class: "warn" }, `${d.orphan_records.length} saved record(s) match no cluster in this snapshot: ` +
+      d.orphan_records.map(o => `${o.pid} (${o.buildings} buildings, ${o.reviewer || "?"}, ${o.date || "?"})`).join("; ") + ". Cluster gone or merged away; not counted above.")] : []),
+    h("div", { id: "recheck" }),
+    h("details", { class: "gaps" }, h("summary", {}, "Known data gaps (affect how far to trust the program basis)"),
+      h("ul", {}, d.gaps_general.map(g => h("li", {}, g))),
+      h("div", { class: "note" }, "The Data gaps column counts a cluster's buildings that a gap applies to; hover a chip for the reason. The AEP and 7A gaps cannot be tied to single buildings.")),
+    h("div", { class: "note" }, d.order_note, " Show: ", filter),
+    h("table", {}, h("thead", {}, h("tr", {}, ["Order", "Rank", "Cluster", "Ownership link", "Status", "Data gaps", "Score", "Buildings", "Units", "Open Class C"].map((t, i) => h("th", { class: i > 5 ? "n" : "" }, t)))), body));
 }
 
 function resultControl(key) {
@@ -96,7 +139,7 @@ async function showCluster(pid) {
   out.push(h("h2", {}, "3. Program basis (any one is enough)"));
   out.push(h("div", { class: "gaps" }, h("strong", {}, "Known data gaps for this section"), h("ul", {}, d.gaps.map(g => h("li", {}, g)))));
   for (const b of bs) if (!b.missing) out.push(item("program|" + b.bbl, bname(b), h("div", {},
-    b.erp_only ? h("div", { class: "warn" }, "Qualifies only through ERP (broad test): treat as weakest.") : null,
+    ...(b.gap_flags || []).map(g => h("div", { class: g.key === "erp_only" ? "warn" : "note" }, g.text)),
     h("ul", {}, Object.values(b.tests).map(t => h("li", {}, t.label + ": ", h("strong", {}, t.yes ? "yes" : "no")))),
     h("div", { class: "note" }, b.basis || "No program basis in the saved data."),
     h("div", { class: "note" }, "Saved data has no 7A cases; check HPD Online."))));
@@ -128,6 +171,10 @@ async function showCluster(pid) {
   out.push(h("textarea", { placeholder: "Nonprofit, HDFC or mission-driven owner, litigation, pending 7A, press...", oninput: e => { state.other = e.target.value; } }, state.other));
 
   out.push(h("h2", {}, "Record the result"));
+  if (d.recheck) out.push(h("div", { class: "warn" }, h("strong", {}, "Needs re-check: "),
+    `this cluster's buildings changed since ${d.recheck.reviewer || "?"} verified it on ${d.recheck.date || "?"}. `,
+    d.recheck.added.length ? `Added: ${d.recheck.added.join(", ")}. ` : "", d.recheck.dropped.length ? `Dropped: ${d.recheck.dropped.join(", ")}. ` : "",
+    "Check the new buildings in every section, then save again to replace the record."));
   const v = d.verified;
   if (v) out.push(h("div", { class: "warn" }, h("strong", {}, `Already recorded by ${v.reviewer || "?"} on ${v.date}`),
     ` (snapshot ${v.snapshot}, rank #${v.rank}). Saving again replaces it.`, h("pre", { class: "note" }, v.notes || ""),

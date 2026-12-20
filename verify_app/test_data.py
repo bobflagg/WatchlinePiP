@@ -11,6 +11,96 @@ SNAP = {"format": 2, "generated": "2026-12-10", "data_through": "2026-11-26", "l
 LOTS = [{"units": 10, "openc": 5}, {"units": 5, "openc": 99}, {"units": 20, "openc": 10}]
 
 
+def _ll(*ids):
+    return [{"nodeId": i} for i in ids]
+
+
+def _e(a, b, t):
+    return {"a": a, "b": b, "type": "CONNECTED_BY_" + t}
+
+
+class Queue(unittest.TestCase):
+    def test_tiers(self):
+        t = data.ownership_tier
+        self.assertEqual(t([_ll(1), _ll(1)], []), "single")
+        self.assertEqual(t([_ll(1), _ll(2)], [_e(1, 2, "NAME")]), "name")
+        self.assertEqual(t([_ll(1), _ll(2)], [_e(1, 2, "SPLINK"), _e(1, 2, "NAME")]), "name")
+        self.assertEqual(t([_ll(1), _ll(2)], [_e(1, 2, "SPLINK")]), "splink")
+        self.assertEqual(t([_ll(1), _ll(2)], [_e(1, 2, "ADDRESS")]), "address")
+        self.assertEqual(t([_ll(1), _ll(2), _ll(3)], [_e(1, 2, "NAME"), _e(2, 3, "ADDRESS")]), "address")
+        self.assertEqual(t([_ll(1), _ll(2)], []), "indirect")
+        self.assertEqual(t([_ll(1), []], []), "incomplete")
+        self.assertEqual(t([], []), "unknown")
+
+    def test_edges_outside_the_cluster_are_ignored(self):
+        self.assertEqual(data.ownership_tier([_ll(1), _ll(2)], [_e(1, 9, "NAME"), _e(9, 2, "NAME")]), "indirect")
+
+    def _snap(self, n=22):
+        return {"districts": {"86": {f"p{r}": {"rank": r, "score": 3 - r / 10, "bbls": [f"b{r}"], "units": 6, "open_c": 1}
+                                     for r in range(1, n + 1)}}}
+
+    def test_bands_then_weakest_first_then_rank(self):
+        snap = self._snap()
+        # clusters p1..p22 have one building each: single node each, except p4 and p15 which have none (incomplete)
+        class F:
+            edges = []
+            lots = {}
+            graph = {f"b{r}": {"landlords": [] if r in (4, 15) else _ll(r)} for r in range(1, 23)}
+        q = data.queue(snap, 86, F)
+        order = [c["pid"] for c in q]
+        self.assertEqual(order[:10], ["p4"] + [f"p{r}" for r in (1, 2, 3, 5, 6, 7, 8, 9, 10)])
+        self.assertEqual(order[10:20], ["p15"] + [f"p{r}" for r in (11, 12, 13, 14, 16, 17, 18, 19, 20)])
+        self.assertEqual(order[20:], ["p21", "p22"])
+        self.assertEqual([c["band"] for c in q][:1] + [q[10]["band"], q[20]["band"]], [1, 2, 3])
+        self.assertEqual([c["position"] for c in q], list(range(1, 23)))
+
+    def test_without_graph_data_order_is_rank(self):
+        q = data.queue(self._snap(), 86, None)
+        self.assertEqual([c["rank"] for c in q], list(range(1, 23)))
+        self.assertTrue(all(c["tier"] is None and "not available" in c["tier_label"] for c in q))
+
+    def test_ties_keep_rank_order(self):
+        class F:
+            edges = []
+            lots = {}
+            graph = {f"b{r}": {"landlords": _ll(r)} for r in range(1, 23)}
+        self.assertEqual([c["rank"] for c in data.queue(self._snap(), 86, F)], list(range(1, 23)))
+
+
+class Gaps(unittest.TestCase):
+    BASE = {"rs": False, "afford": False, "sevena": False, "aep": None, "erp": None, "fin": None, "units": 10, "rsunits": None}
+
+    def test_building_gap_flags(self):
+        g = data.building_gaps
+        self.assertEqual(g(dict(self.BASE)), [])
+        self.assertEqual(g(dict(self.BASE, erp="2025-09-04")), ["erp_only"])
+        self.assertEqual(g(dict(self.BASE, erp="2025-09-04", aep="x")), [])          # another basis: not ERP-only
+        self.assertEqual(g(dict(self.BASE, rs=True, rsunits=8)), ["rent_stab"])
+        self.assertEqual(g(dict(self.BASE, rs=True, rsunits=12)), ["rent_stab", "rs_over_units"])
+
+    def test_cluster_counts_and_no_fixture(self):
+        class FX:
+            lots = {"1": dict(Gaps.BASE, erp="2025-09-04"), "2": dict(Gaps.BASE, rs=True, rsunits=12), "3": dict(Gaps.BASE, rs=True, rsunits=6)}
+        self.assertEqual(data.cluster_gaps(["1", "2", "3", "missing"], FX),
+                         {"erp_only": 1, "rent_stab": 2, "rs_over_units": 1})
+        self.assertIsNone(data.cluster_gaps(["1"], None))
+
+    def test_payload_carries_general_gaps_and_per_cluster_counts(self):
+        fx, _ = data.load_fixture()
+        snap = data.load_snapshot()
+        p = data.list_payload(snap, 86, None, "x", fx)
+        self.assertEqual(p["gaps_general"], data.GAPS)
+        self.assertTrue(all(isinstance(c["gaps"], dict) for c in p["clusters"]))
+        self.assertTrue(any("32 of 250 AEP" in g for g in p["gaps_general"]))
+        none = data.list_payload(snap, 86, None, "x", None)
+        self.assertTrue(all(c["gaps"] is None for c in none["clusters"]))
+
+    def test_detail_building_gap_flags(self):
+        fx, _ = data.load_fixture()
+        d = data.cluster_detail(data.load_snapshot(), 86, "12250-1", fx, None)
+        self.assertTrue(any(f["key"] == "erp_only" for b in d["buildings"] for f in b["gap_flags"]))
+
+
 class Data(unittest.TestCase):
     def test_clusters_sorted_by_rank(self):
         self.assertEqual([c["pid"] for c in data.district_clusters(SNAP, 86)], ["a-1", "b-1"])
