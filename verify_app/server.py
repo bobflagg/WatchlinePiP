@@ -46,7 +46,11 @@ class App:
         if d and note:
             d["lookup_note"] = note
         if d:
-            d["verified"] = records.find_entry(records.read_entries(self.verified_path), self.district, c["bbls"])
+            entries = records.read_entries(self.verified_path)
+            d["verified"] = records.find_entry(entries, self.district, c["bbls"])
+            st = matching.statuses(entries, data.district_clusters(self.snap, self.district), self.district)[0].get(pid, {})
+            if st.get("status") == matching.RECHECK:
+                d["recheck"] = {k: st[k] for k in ("added", "dropped", "reviewer", "date", "snapshot")}
         return d
 
     def live_detail(self, pid):
@@ -79,6 +83,9 @@ class App:
         records.remove(self.verified_path, self.snapshot_path, self.snap, self.district, str(payload.get("pid") or ""))
         return {"removed": True}
 
+    def recheck(self):
+        return matching.verified_report(records.read_entries(self.verified_path), self.snap, self.district)
+
     def clusters(self):
         payload = data.list_payload(self.snap, self.district, self.rate, self.rate_note, self.fixture)
         return matching.annotate(payload, records.read_entries(self.verified_path),
@@ -108,6 +115,8 @@ def make_handler(app):
             path = u.path
             if path == "/api/clusters":
                 return self._json(app.clusters())
+            if path == "/api/recheck":
+                return self._json(app.recheck())
             if path == "/api/live":
                 d = app.live_detail((parse_qs(u.query).get("pid") or [""])[0])
                 return self._json(d) if d else self._json({"error": "no such cluster"}, 404)

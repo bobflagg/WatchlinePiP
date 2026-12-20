@@ -76,3 +76,35 @@ def annotate(payload, entries, clusters, district, top_n=data.TOP_N):
     payload["orphan_records"] = [{"pid": e.get("pid"), "reviewer": e.get("reviewer"), "date": e.get("date"), "buildings": len(e["bbls"])}
                                  for e in unmatched]
     return payload
+
+
+def verified_report(entries, snap, district, cut="50"):
+    """What `scripts/diff_snapshots.py OLD NEW --verified FILE` prints for one district's records, as data and text.
+
+    That check compares each record's buildings with the NEW snapshot only (the OLD snapshot is not used), pairing
+    by the closest overlap via the script's own `closest`. The lines are the script's, word for word."""
+    ds = diff_snapshots()
+    group = ds.clusters(snap, str(district), cut)
+    items, lines = [], []
+    for v in entries:
+        if int(v.get("district", -1)) != int(district):
+            continue
+        pid = ds.closest(v["bbls"], group, v["pid"])
+        cur = group.get(pid)
+        name = v["pid"] if pid in (None, v["pid"]) else f"{v['pid']} (now {pid})"
+        changed = cur is None or set(cur["bbls"]) != set(v["bbls"])
+        if changed:
+            line = (f"VERIFIED CLUSTER CHANGED: AD{v['district']} {name} "
+                    f"(checked {v.get('date')} by {v.get('reviewer')}): now "
+                    f"{'absent' if cur is None else str(len(cur['bbls'])) + ' buildings, ' + ds.rank_text(cur)}"
+                    + (f"; was {len(v['bbls'])} buildings" if cur is not None else ""))
+        else:
+            line = f"verified cluster unchanged: AD{v['district']} {name} {ds.rank_text(cur)}"
+        then, now = set(v["bbls"]), set(cur["bbls"]) if cur else set()
+        items.append({"record_pid": v["pid"], "now_pid": pid, "changed": changed, "line": line,
+                      "reviewer": v.get("reviewer"), "date": v.get("date"),
+                      "added": sorted(now - then), "dropped": sorted(then - now)})
+        lines.append(line)
+    bad = sum(i["changed"] for i in items)
+    lines.append(f"{bad} verified clusters need re-checking")
+    return {"items": items, "need_recheck": bad, "text": "\n".join(lines)}

@@ -19,10 +19,9 @@ Each group leaves a runnable app (`uv run python -m verify_app`).
 - Tests: each status, and a record from another district is ignored.
 
 ## 4. Surface diff_snapshots --verified
-- Server route returns the `--verified` result (which verified clusters changed, and how) comparing each record's own `snapshot` file to the current one.
-- UI: panel on the list page and a banner on an affected cluster, naming added and removed BBLs.
-- If a record's snapshot file is missing, fall back to `baseline.json` and say so in the UI; fail soft if that is missing too.
-- Tests: route output matches the script's text for the same inputs.
+- `/api/recheck` returns what `diff_snapshots.py --verified` prints for the district's records against the loaded snapshot (the check does not use an OLD snapshot), with the script's own lines.
+- UI: re-check panel on the list page; banner on an affected cluster naming added and dropped BBLs.
+- Tests: report text equals the script's output for the same records; route and cluster banner.
 
 ## 5. Re-check 2061-1
 - Open 2061-1 (now #11, 2380 Creston added) and check that the app flags the new building and the old record.

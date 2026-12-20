@@ -1,4 +1,6 @@
 import unittest
+import urllib.parse
+import urllib.request
 
 from verify_app import matching
 
@@ -105,6 +107,66 @@ class Api(unittest.TestCase):
         row = next(r for r in j["clusters"] if r["pid"] == first["pid"])
         self.assertEqual((row["status"], len(row["added"]), row["reviewer"]), ("needs re-check", 1, "T"))
         self.assertEqual(j["summary"]["all"]["needs re-check"], 1)
+
+
+class Report(unittest.TestCase):
+    def setUp(self):
+        from verify_app import data
+        self.snap = data.load_snapshot()
+        cs = data.district_clusters(self.snap, 86)
+        self.cs = cs
+        self.recs = [
+            {"district": 86, "pid": "same-id", "bbls": cs[0]["bbls"], "reviewer": "A", "date": "2026-01-01"},      # unchanged, other id
+            {"district": 86, "pid": cs[1]["pid"], "bbls": cs[1]["bbls"][:-1], "reviewer": "B", "date": "2026-01-02"},  # gained one
+            {"district": 86, "pid": cs[2]["pid"], "bbls": cs[2]["bbls"] + ["9999999999"], "reviewer": "C", "date": "2026-01-03"},  # dropped one
+            {"district": 86, "pid": "gone", "bbls": ["8888888881", "8888888882"], "reviewer": "D", "date": "2026-01-04"},  # absent
+            {"district": 28, "pid": "elsewhere", "bbls": ["1", "2"], "reviewer": "E", "date": "2026-01-05"},
+        ]
+
+    def test_text_equals_the_script_output(self):
+        import json, subprocess, sys, tempfile
+        from pathlib import Path
+        from verify_app import data
+        mine = [r for r in self.recs if r["district"] == 86]
+        with tempfile.TemporaryDirectory() as d:
+            vp = Path(d) / "v.json"
+            vp.write_text(json.dumps(mine))
+            out = subprocess.run([sys.executable, str(data.ROOT / "scripts" / "diff_snapshots.py"), str(data.DEFAULT_SNAPSHOT),
+                                  str(data.DEFAULT_SNAPSHOT), "--district", "86", "--verified", str(vp)],
+                                 capture_output=True, text=True).stdout
+        script_lines = out.split("with a new id\n", 1)[1].strip()
+        self.assertEqual(matching.verified_report(self.recs, self.snap, 86)["text"], script_lines)
+
+    def test_items(self):
+        r = matching.verified_report(self.recs, self.snap, 86)
+        self.assertEqual([i["changed"] for i in r["items"]], [False, True, True, True])
+        self.assertEqual(r["need_recheck"], 3)
+        self.assertEqual(len(r["items"][1]["added"]), 1)
+        self.assertEqual(r["items"][2]["dropped"], ["9999999999"])
+        self.assertIsNone(r["items"][3]["now_pid"])
+        self.assertIn("now absent", r["items"][3]["line"])
+
+
+class RecheckApi(unittest.TestCase):
+    def test_route_and_cluster_banner(self):
+        import json, tempfile, threading, urllib.request
+        from pathlib import Path
+        from verify_app import data, server
+        snap = data.load_snapshot()
+        c = data.district_clusters(snap, 86)[0]
+        with tempfile.TemporaryDirectory() as d:
+            vp = Path(d) / "v.json"
+            vp.write_text(json.dumps([{"district": 86, "pid": "old", "bbls": c["bbls"][1:], "reviewer": "T", "date": "2026-01-01"}]))
+            srv = server.make_server(server.App(data.DEFAULT_SNAPSHOT, 86, open_data=False, verified_path=vp), 0)
+            threading.Thread(target=srv.serve_forever, daemon=True).start()
+            base = f"http://127.0.0.1:{srv.server_address[1]}"
+            try:
+                rc = json.load(urllib.request.urlopen(base + "/api/recheck"))
+                det = json.load(urllib.request.urlopen(base + "/api/cluster?pid=" + urllib.parse.quote(c["pid"])))
+            finally:
+                srv.shutdown()
+        self.assertEqual(rc["need_recheck"], 1)
+        self.assertEqual(det["recheck"]["added"], [c["bbls"][0]])
 
 
 if __name__ == "__main__":

@@ -27,7 +27,7 @@ and re-verify clusters whose buildings changed. Clusters stay algorithmic leads,
 1. Specs live in `specs/phase-2` (`specs/phase-1` stays the Phase 1 record).
 2. "Weaker ownership link" = evidence-strength tiers from CLAUDE.md, weakest first: shared business address only, Splink-only, same name and address, one Landlord node covers all. Needs the snapshot `nodes` field to expose the tier; if not derivable offline, fall back to rank order and say so.
 3. Top 20 is fixed: ranks 1 to 10, then 11 to 20 of `ad86.json`.
-4. "Old" snapshot for `--verified` is each record's own `snapshot` date; if that file is missing, fall back to `data/snapshots/baseline.json` and label the comparison as using the baseline.
+4. `diff_snapshots.py --verified` compares each record's buildings with the NEW snapshot only; the OLD snapshot is not used by that check (found in group 4). So no per-record old snapshot or `baseline.json` fallback is needed: the app compares records with the loaded snapshot. (Supersedes the earlier answer about each record's own snapshot and the baseline fallback.)
 5. "Needs re-check" fires only when the building (BBL) set changes. Score and rank moves are shown, not status-changing.
 6. Verified, unchanged clusters keep their queue position, marked verified.
 7. Existing uncommitted changes (`verified_clusters.json`, `pyproject.toml`, `uv.lock`, `.env.example`, the 2026-12-15 snapshot) stay uncommitted; only Phase 2 work and specs are committed.
