@@ -4,7 +4,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from . import data, records
+from . import data, matching, records
 
 STATIC = Path(__file__).resolve().parent / "static"
 TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8"}
@@ -80,7 +80,9 @@ class App:
         return {"removed": True}
 
     def clusters(self):
-        return data.list_payload(self.snap, self.district, self.rate, self.rate_note, self.fixture)
+        payload = data.list_payload(self.snap, self.district, self.rate, self.rate_note, self.fixture)
+        return matching.annotate(payload, records.read_entries(self.verified_path),
+                                 data.district_clusters(self.snap, self.district), self.district)
 
 
 def make_handler(app):

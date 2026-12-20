@@ -60,5 +60,52 @@ class Match(unittest.TestCase):
         self.assertEqual(list(m), list(ds.match(old, new).values()))
 
 
+class Status(unittest.TestCase):
+    CLUSTERS = [cl("a", 1, "1", "2", "3"), cl("b", 2, "4", "5", "6"), cl("c", 3, "7", "8", "9"), cl("d", 21, "10", "11", "12")]
+
+    def payload(self):
+        return {"clusters": [{"pid": c["pid"], "rank": c["rank"]} for c in self.CLUSTERS]}
+
+    def test_three_statuses(self):
+        recs = [rec("x", "1", "2", "3"), rec("y", "4", "5", "6", "99")]
+        st, un = matching.statuses(recs, self.CLUSTERS, 86)
+        self.assertEqual([st[p]["status"] for p in "abcd"], ["verified", "needs re-check", "unreviewed", "unreviewed"])
+        self.assertEqual((st["b"]["added"], st["b"]["dropped"]), ([], ["99"]))
+        self.assertEqual((st["a"]["reviewer"], un), ("x", []))
+
+    def test_annotate_counts_top_20_and_all_and_orphans(self):
+        recs = [rec("x", "1", "2", "3"), rec("y", "4", "5", "6", "99"), rec("gone", "70", "71", "72")]
+        p = matching.annotate(self.payload(), recs, self.CLUSTERS, 86)
+        self.assertEqual([r["status"] for r in p["clusters"]], ["verified", "needs re-check", "unreviewed", "unreviewed"])
+        self.assertEqual(p["summary"]["top"], {"n": 20, "verified": 1, "needs re-check": 1, "unreviewed": 1, "total": 3})
+        self.assertEqual(p["summary"]["all"]["total"], 4)
+        self.assertEqual([o["pid"] for o in p["orphan_records"]], ["gone"])
+
+    def test_verified_in_another_district_leaves_cluster_unreviewed(self):
+        st, _ = matching.statuses([rec("x", "1", "2", "3", district=28)], self.CLUSTERS, 86)
+        self.assertEqual(st["a"]["status"], "unreviewed")
+
+
+class Api(unittest.TestCase):
+    def test_list_endpoint_reports_status_from_the_records_file(self):
+        import json, tempfile, threading, urllib.request
+        from pathlib import Path
+        from verify_app import data, server
+        snap = data.load_snapshot()
+        first = data.district_clusters(snap, 86)[0]
+        with tempfile.TemporaryDirectory() as d:
+            vp = Path(d) / "v.json"
+            vp.write_text(json.dumps([{"district": 86, "pid": "old", "bbls": first["bbls"][:-1], "reviewer": "T", "date": "2026-01-01"}]))
+            srv = server.make_server(server.App(data.DEFAULT_SNAPSHOT, 86, open_data=False, verified_path=vp), 0)
+            threading.Thread(target=srv.serve_forever, daemon=True).start()
+            try:
+                j = json.load(urllib.request.urlopen(f"http://127.0.0.1:{srv.server_address[1]}/api/clusters"))
+            finally:
+                srv.shutdown()
+        row = next(r for r in j["clusters"] if r["pid"] == first["pid"])
+        self.assertEqual((row["status"], len(row["added"]), row["reviewer"]), ("needs re-check", 1, "T"))
+        self.assertEqual(j["summary"]["all"]["needs re-check"], 1)
+
+
 if __name__ == "__main__":
     unittest.main()

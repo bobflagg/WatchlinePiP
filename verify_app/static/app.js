@@ -23,21 +23,40 @@ async function getJSON(url) {
 }
 function fail(msg) { root.replaceChildren(h("div", { class: "warn" }, msg)); }
 
+const STATUS_LABEL = { "verified": "verified", "needs re-check": "needs re-check", "unreviewed": "unreviewed" };
+function statusCell(c) {
+  const bits = [];
+  if (c.status !== "unreviewed") bits.push(`${c.reviewer || "?"}, ${c.date || "?"}`);
+  if (c.status === "needs re-check") bits.push(`+${c.added.length} / -${c.dropped.length} buildings since`);
+  return h("td", {}, h("span", { class: "st st-" + c.status.replace(" ", "-").replace("-re-check", "-recheck") }, STATUS_LABEL[c.status]), bits.length ? h("div", { class: "note" }, bits.join("; ")) : "");
+}
+function counts(x) { return `${x.verified} verified, ${x["needs re-check"]} needs re-check, ${x.unreviewed} unreviewed`; }
+
 async function showList() {
   let d;
   try { d = await getJSON("/api/clusters"); } catch (e) { return fail("Could not load the cluster list: " + e.message); }
   const s = d.snapshot;
   const rate = d.rate ? `District rate ${d.rate.display} open Class C per unit (${d.rate.num}/${d.rate.den}); ${d.rate_note}.`
                       : `District rate not available (${d.rate_note}).`;
+  const filter = h("select", { onchange: () => draw() }, [["", "all statuses"], ["unreviewed", "unreviewed"], ["verified", "verified"], ["needs re-check", "needs re-check"]]
+    .map(([v, l]) => h("option", { value: v }, l)));
+  const body = h("tbody", {});
+  const draw = () => {
+    const rows = d.clusters.filter(c => !filter.value || c.status === filter.value);
+    body.replaceChildren(...rows.map((c, i) => h("tr", c.band === 3 && rows[i - 1] && rows[i - 1].band !== 3 ? { class: "sep" } : {},
+      h("td", {}, c.position), h("td", {}, c.rank), h("td", {}, h("a", { href: "#" + encodeURIComponent(c.pid) }, c.pid)),
+      h("td", {}, c.tier_label), statusCell(c),
+      [c.score.toFixed(2), c.buildings, c.units, c.open_c].map(v => h("td", { class: "n" }, v)))));
+  };
+  draw();
   root.replaceChildren(
     h("h1", {}, `AD${d.district}: ${d.clusters.length} ranked clusters`),
     h("div", { class: "note" }, `Snapshot ${s.generated}, data through ${s.data_through}. Score = the weakest core building's open Class C per unit. ${rate}`),
-    h("div", { class: "note" }, d.order_note),
-    h("table", {}, h("thead", {}, h("tr", {}, ["Order", "Rank", "Cluster", "Ownership link", "Score", "Buildings", "Units", "Open Class C"].map((t, i) => h("th", { class: i > 3 ? "n" : "" }, t)))),
-      h("tbody", {}, d.clusters.map((c, i) => h("tr", c.band === 3 && d.clusters[i - 1] && d.clusters[i - 1].band !== 3 ? { class: "sep" } : {},
-        h("td", {}, c.position), h("td", {}, c.rank), h("td", {}, h("a", { href: "#" + encodeURIComponent(c.pid) }, c.pid)),
-        h("td", {}, c.tier_label),
-        [c.score.toFixed(2), c.buildings, c.units, c.open_c].map(v => h("td", { class: "n" }, v)))))));
+    h("div", {}, h("strong", {}, `Top ${d.summary.top.n}: `), counts(d.summary.top), `. All ${d.summary.all.total}: `, counts(d.summary.all), "."),
+    ...(d.orphan_records.length ? [h("div", { class: "warn" }, `${d.orphan_records.length} saved record(s) match no cluster in this snapshot: ` +
+      d.orphan_records.map(o => `${o.pid} (${o.buildings} buildings, ${o.reviewer || "?"}, ${o.date || "?"})`).join("; ") + ". Cluster gone or merged away; not counted above.")] : []),
+    h("div", { class: "note" }, d.order_note, " Show: ", filter),
+    h("table", {}, h("thead", {}, h("tr", {}, ["Order", "Rank", "Cluster", "Ownership link", "Status", "Score", "Buildings", "Units", "Open Class C"].map((t, i) => h("th", { class: i > 4 ? "n" : "" }, t)))), body));
 }
 
 function resultControl(key) {

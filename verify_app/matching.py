@@ -41,3 +41,38 @@ def match_records(entries, clusters, district):
                         "overlap": ds.jaccard(then, now), "rank_then": e.get("rank"), "rank_now": c.get("rank")}
     unmatched = [e for i, e in enumerate(mine) if str(i) not in pairs]
     return matched, unmatched
+
+
+UNREVIEWED, VERIFIED, RECHECK = "unreviewed", "verified", "needs re-check"
+
+
+def statuses(entries, clusters, district):
+    """({current pid: status info}, unmatched records). Status is `unreviewed` (no record), `verified`
+    (a record whose buildings are unchanged) or `needs re-check` (a record, but the cluster gained or lost buildings)."""
+    matched, unmatched = match_records(entries, clusters, district)
+    out = {}
+    for c in clusters:
+        m = matched.get(c["pid"])
+        if m is None:
+            out[c["pid"]] = {"status": UNREVIEWED}
+            continue
+        e = m["entry"]
+        out[c["pid"]] = {"status": RECHECK if m["changed"] else VERIFIED, "reviewer": e.get("reviewer"), "date": e.get("date"),
+                         "snapshot": e.get("snapshot"), "added": m["added"], "dropped": m["dropped"]}
+    return out, unmatched
+
+
+def annotate(payload, entries, clusters, district, top_n=data.TOP_N):
+    """Add status to each row of data.list_payload(), plus counts for the top `top_n` and for all clusters, and
+    verified records that no longer match any cluster."""
+    st, unmatched = statuses(entries, clusters, district)
+
+    def count(rows):
+        return {k: sum(1 for r in rows if r["status"] == k) for k in (VERIFIED, RECHECK, UNREVIEWED)} | {"total": len(rows)}
+    for row in payload["clusters"]:
+        row.update(st[row["pid"]])
+    payload["summary"] = {"top": {"n": top_n, **count([r for r in payload["clusters"] if r["rank"] <= top_n])},
+                          "all": count(payload["clusters"])}
+    payload["orphan_records"] = [{"pid": e.get("pid"), "reviewer": e.get("reviewer"), "date": e.get("date"), "buildings": len(e["bbls"])}
+                                 for e in unmatched]
+    return payload
