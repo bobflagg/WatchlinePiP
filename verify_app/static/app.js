@@ -32,9 +32,11 @@ async function showList() {
   root.replaceChildren(
     h("h1", {}, `AD${d.district}: ${d.clusters.length} ranked clusters`),
     h("div", { class: "note" }, `Snapshot ${s.generated}, data through ${s.data_through}. Score = the weakest core building's open Class C per unit. ${rate}`),
-    h("table", {}, h("thead", {}, h("tr", {}, ["Rank", "Cluster", "Score", "Buildings", "Units", "Open Class C"].map((t, i) => h("th", { class: i > 1 ? "n" : "" }, t)))),
-      h("tbody", {}, d.clusters.map(c => h("tr", {},
-        h("td", {}, c.rank), h("td", {}, h("a", { href: "#" + encodeURIComponent(c.pid) }, c.pid)),
+    h("div", { class: "note" }, d.order_note),
+    h("table", {}, h("thead", {}, h("tr", {}, ["Order", "Rank", "Cluster", "Ownership link", "Score", "Buildings", "Units", "Open Class C"].map((t, i) => h("th", { class: i > 3 ? "n" : "" }, t)))),
+      h("tbody", {}, d.clusters.map((c, i) => h("tr", c.band === 3 && d.clusters[i - 1] && d.clusters[i - 1].band !== 3 ? { class: "sep" } : {},
+        h("td", {}, c.position), h("td", {}, c.rank), h("td", {}, h("a", { href: "#" + encodeURIComponent(c.pid) }, c.pid)),
+        h("td", {}, c.tier_label),
         [c.score.toFixed(2), c.buildings, c.units, c.open_c].map(v => h("td", { class: "n" }, v)))))));
 }
 

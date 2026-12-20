@@ -80,7 +80,7 @@ class App:
         return {"removed": True}
 
     def clusters(self):
-        return data.list_payload(self.snap, self.district, self.rate, self.rate_note)
+        return data.list_payload(self.snap, self.district, self.rate, self.rate_note, self.fixture)
 
 
 def make_handler(app):
