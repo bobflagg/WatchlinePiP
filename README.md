@@ -186,6 +186,14 @@ Options: `--snapshot` (default `data/snapshots/ad86.json`), `--district` (86), `
 reviewer name and a statement of what was not checked; Remove undoes an entry. Tests:
 `python3 -m unittest discover -s verify_app -t . -p 'test_*.py'`.
 
+Working the top 20: the list is ordered as `VERIFICATION.md` suggests (ranks 1 to 10, then 11 to 20, then
+the rest; weakest ownership link first within each, from the saved Landlord nodes and links, falling back to
+rank if they are missing). Each cluster shows a status: unreviewed, verified, or needs re-check (a saved record
+whose buildings no longer match the cluster; clusters are matched by their buildings, never by portfolio id).
+A panel shows what `scripts/diff_snapshots.py --verified` reports for the loaded snapshot, and the Data gaps
+column and notes mark where known gaps apply (ERP-only basis, tax-bill rent stabilization; the AEP and 7A gaps
+are general notes).
+
 ## Layout
 - `scripts/map.py` – queries, clustering, HTML page
 - `scripts/diff_snapshots.py` – compare two cluster snapshots; `scripts/verify_cluster.py` – record verified clusters

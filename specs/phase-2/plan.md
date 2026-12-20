@@ -28,5 +28,6 @@ Each group leaves a runnable app (`uv run python -m verify_app`).
 - Re-verify it as the first real use; the reviewer types their own name.
 
 ## 6. Known gaps and wrap-up
-- Gaps (32 of 250 AEP unmatched, broad ERP, rent stabilization from tax bills) shown beside affected items in the queue and cluster view.
-- README section update; tick Phase 2 in `roadmap.md`.
+- General gaps (32 of 250 AEP unmatched, broad ERP, no 7A in saved data, tax-bill rent stabilization) in a panel on the list page.
+- Per cluster and per building, only where the data can say: ERP-only basis, rent-stabilization basis (tax-bill counts), rent-stabilized units above the PLUTO unit count. AEP and 7A gaps cannot be tied to a building and stay general notes.
+- README section update; Phase 2 marked in `roadmap.md` (complete after the validation checks).

@@ -30,6 +30,12 @@ function statusCell(c) {
   if (c.status === "needs re-check") bits.push(`+${c.added.length} / -${c.dropped.length} buildings since`);
   return h("td", {}, h("span", { class: "st st-" + c.status.replace(" ", "-").replace("-re-check", "-recheck") }, STATUS_LABEL[c.status]), bits.length ? h("div", { class: "note" }, bits.join("; ")) : "");
 }
+function gapCell(c, text) {
+  if (!c.gaps) return h("td", { class: "note" }, "n/a");
+  const lab = { erp_only: "ERP-only", rent_stab: "rent-stab (tax bill)", rs_over_units: "rent-stab > units" };
+  const chips = Object.entries(c.gaps).filter(([, n]) => n).map(([k, n]) => h("span", { class: "chip", title: text[k] }, `${lab[k]} ×${n}`));
+  return h("td", {}, chips.length ? chips : "");
+}
 function counts(x) { return `${x.verified} verified, ${x["needs re-check"]} needs re-check, ${x.unreviewed} unreviewed`; }
 
 async function showRecheck() {
@@ -56,7 +62,7 @@ async function showList() {
     const rows = d.clusters.filter(c => !filter.value || c.status === filter.value);
     body.replaceChildren(...rows.map((c, i) => h("tr", c.band === 3 && rows[i - 1] && rows[i - 1].band !== 3 ? { class: "sep" } : {},
       h("td", {}, c.position), h("td", {}, c.rank), h("td", {}, h("a", { href: "#" + encodeURIComponent(c.pid) }, c.pid)),
-      h("td", {}, c.tier_label), statusCell(c),
+      h("td", {}, c.tier_label), statusCell(c), gapCell(c, d.gap_text),
       [c.score.toFixed(2), c.buildings, c.units, c.open_c].map(v => h("td", { class: "n" }, v)))));
   };
   draw();
@@ -68,8 +74,11 @@ async function showList() {
     ...(d.orphan_records.length ? [h("div", { class: "warn" }, `${d.orphan_records.length} saved record(s) match no cluster in this snapshot: ` +
       d.orphan_records.map(o => `${o.pid} (${o.buildings} buildings, ${o.reviewer || "?"}, ${o.date || "?"})`).join("; ") + ". Cluster gone or merged away; not counted above.")] : []),
     h("div", { id: "recheck" }),
+    h("details", { class: "gaps" }, h("summary", {}, "Known data gaps (affect how far to trust the program basis)"),
+      h("ul", {}, d.gaps_general.map(g => h("li", {}, g))),
+      h("div", { class: "note" }, "The Data gaps column counts a cluster's buildings that a gap applies to; hover a chip for the reason. The AEP and 7A gaps cannot be tied to single buildings.")),
     h("div", { class: "note" }, d.order_note, " Show: ", filter),
-    h("table", {}, h("thead", {}, h("tr", {}, ["Order", "Rank", "Cluster", "Ownership link", "Status", "Score", "Buildings", "Units", "Open Class C"].map((t, i) => h("th", { class: i > 4 ? "n" : "" }, t)))), body));
+    h("table", {}, h("thead", {}, h("tr", {}, ["Order", "Rank", "Cluster", "Ownership link", "Status", "Data gaps", "Score", "Buildings", "Units", "Open Class C"].map((t, i) => h("th", { class: i > 5 ? "n" : "" }, t)))), body));
 }
 
 function resultControl(key) {
@@ -130,7 +139,7 @@ async function showCluster(pid) {
   out.push(h("h2", {}, "3. Program basis (any one is enough)"));
   out.push(h("div", { class: "gaps" }, h("strong", {}, "Known data gaps for this section"), h("ul", {}, d.gaps.map(g => h("li", {}, g)))));
   for (const b of bs) if (!b.missing) out.push(item("program|" + b.bbl, bname(b), h("div", {},
-    b.erp_only ? h("div", { class: "warn" }, "Qualifies only through ERP (broad test): treat as weakest.") : null,
+    ...(b.gap_flags || []).map(g => h("div", { class: g.key === "erp_only" ? "warn" : "note" }, g.text)),
     h("ul", {}, Object.values(b.tests).map(t => h("li", {}, t.label + ": ", h("strong", {}, t.yes ? "yes" : "no")))),
     h("div", { class: "note" }, b.basis || "No program basis in the saved data."),
     h("div", { class: "note" }, "Saved data has no 7A cases; check HPD Online."))));
