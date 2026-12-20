@@ -27,7 +27,7 @@ Outcome: verify one AD86 cluster from the list to a saved record.
 
 **Status: complete** (merged in `4f17631`). **Done when:** one real AD86 cluster is verified in the app and the resulting `verified_clusters.json` entry matches what the CLI would write.
 
-## Phase 2: Working the whole top 20
+## Phase 2: Working the whole top 20 — COMPLETE
 - Order the queue as VERIFICATION.md suggests: top 10 first, then ranks 11 to 20, weaker ownership links first.
 - Show status per cluster: unreviewed, verified, needs re-check.
 - Surface `diff_snapshots.py --verified` results: verified clusters whose buildings changed.
