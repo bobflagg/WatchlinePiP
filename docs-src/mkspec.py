@@ -10,7 +10,7 @@ to SHA below, which must be a pushed commit; re-check every snippet's start text
 import json
 from pathlib import Path
 
-SHA = "da0347a"
+SHA = "8e47871"
 S = {}
 S["title"] = "Cluster building process"
 S["eyebrow"] = "Working map · WatchlinePiP"
@@ -115,7 +115,7 @@ node("s4", "ml", "4 · Watchline portfolio", "scripts/map.py · Q['lot_graph']",
  "Each surviving building is looked up in the JustFix knowledge graph to get its Watchline `portfolioId`. Buildings with no portfolio are dropped.",
  ["Cypher: `Lot` to `Portfolio` via `IN_PORTFOLIO`; the first `portfolioId` is used.",
   "The covering `Landlord` nodes are fetched in the same query for stage 7.",
-  "The portfolio itself is produced upstream: Landlord nodes are linked by name, address, deed, curation or a probabilistic Splink match, and portfolios are the connected groups. That pipeline is not in this repo and is being tuned."],
+  "The portfolio itself is produced upstream: Landlord nodes are linked by name, address, company, deed, curation or a probabilistic Splink match, and portfolios are the connected groups. That pipeline is not in this repo and is being tuned."],
  nums=[["1,052 of 1,065", "program-test buildings in AD86 that are in a portfolio"], ["134", "lots citywide in portfolio 17790-1"]],
  open=["Everything downstream depends on this assignment. When the portfolio pipeline changes, clusters and ranks change; that is why snapshots and the diff script exist."],
  code=["cypher_lot"])
@@ -144,8 +144,8 @@ node("s6", "det", "6 · Rank clusters", "scripts/map.py · rank_portfolios",
 node("s7", "warn", "7 · Ownership evidence", "scripts/map.py · evidence",
  "For each ranked cluster, the code looks at the Landlord nodes covering its buildings and the Watchline links between them, and labels how strongly the buildings are tied to one owner.",
  ["One node covers every building: strongest.",
-  "Several nodes with direct links: shown with the link types (NAME, DEED, CURATION, ADDRESS, SPLINK). A note appears when only address or Splink links join them.",
-  "Several nodes with no direct link: the shortest Watchline path (up to 6 hops) is shown, or \"no path\".",
+  "Several nodes with direct links: shown with the link types (NAME, DEED, CURATION, SPLINK, COMPANY, ADDRESS). A note appears when only address, company or Splink links join them.",
+  "Several nodes with no direct link: the shortest path (up to 6 hops) is shown, or \"no path\".",
   "A shared address or a probabilistic match is a hint, not proof, and absence of a link does not show the owners differ."],
  nums=[["1 node", "covers all 3 buildings of 2963-1 (#2)"], ["2 nodes", "cover 17790-1 (a) (#1), directly linked by ADDRESS only"]],
  measured=["Three buildings of portfolio 2061-1 were cross-checked against HPD registrations on 2026-12-09, under an earlier rule: all list David Tennenbaum as head officer, each through its own LLC. That was an automated check, not a human review, and it has not been repeated for the current clusters."],
@@ -171,7 +171,7 @@ node("files", "io", "Program lists (files, 7A)", "scripts/build_programs.py",
  code=["build_flags"])
 node("graph", "io", "JustFix knowledge graph", "Neo4j (`justfix`)",
  "Source of portfolios and landlord links. Read-only from this project.",
- ["`Lot`, `Landlord` and `Portfolio` nodes; `CONNECTED_BY_*` edges flagged `inWatchline`."])
+ ["`Lot`, `Landlord` and `Portfolio` nodes; `CONNECTED_BY_*` edges between Landlord nodes (all edge types count)."])
 outs = {"o1": ("Not considered", "Fewer than 6 residential units, or no coordinates. It is never ranked."),
         "o2": ("At or below the rate", "Open Class C per unit is not above the district's overall rate, so the building can be neither a core building nor a nearby extra."),
         "o3": ("No program basis", "None of the six program reasons apply, so it is dropped even if its violation rate is high."),
@@ -205,7 +205,7 @@ S["snippets"] = {
  "dist_m": {"repo": "ad86", "path": "scripts/map.py", "start": "def dist_m", "count": 5, "lang": "python", "caption": "Great-circle distance in metres."},
  "rank_fn": {"repo": "ad86", "path": "scripts/map.py", "start": "def rank_portfolios(cl):", "count": 19, "lang": "python", "caption": "Weakest-core score, pooled rate for comparison, tie-breaks and rank."},
  "ev_single": {"repo": "ad86", "path": "scripts/map.py", "start": "    if len(ids) == 1:", "count": 3, "lang": "python", "caption": "One covering node is the strongest evidence."},
- "ev_weak": {"repo": "ad86", "path": "scripts/map.py", "start": "        weak = len(", "count": 7, "lang": "python", "caption": "Flags clusters joined only by address or Splink links."},
+ "ev_weak": {"repo": "ad86", "path": "scripts/map.py", "start": "        weak = len(", "count": 7, "lang": "python", "caption": "Flags clusters joined only by address, company or Splink links."},
  "link_lines": {"repo": "ad86", "path": "scripts/map.py", "start": "    # dotted links join clusters of one portfolio", "count": 19, "lang": "python", "caption": "Clusters of one portfolio: the nearest pair of buildings, shortest links first, skipping pairs already connected."},
  "core_lines": {"repo": "ad86", "path": "scripts/map.py", "start": "        anchor = next(m for m in ms if m[\"anchor\"])", "count": 8, "lang": "python", "caption": "Solid lines join the anchor to the other core buildings."},
  "topn_js": {"repo": "ad86", "path": "scripts/map.py", "start": "function setTop(k){", "count": 8, "lang": "javascript", "caption": "The page's Top N buttons filter buildings and lines by their cluster's rank."},

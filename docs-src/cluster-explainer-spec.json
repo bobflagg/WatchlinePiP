@@ -6,7 +6,7 @@
  "repos": {
   "ad86": {
    "path": "~/code/AD86",
-   "sha": "da0347a",
+   "sha": "8e47871",
    "slug": "bobflagg/WatchlinePiP",
    "label": "WatchlinePiP"
   }
@@ -430,7 +430,7 @@
    "what": [
     "Cypher: Lot to Portfolio via IN_PORTFOLIO; the first portfolioId is used.",
     "The covering Landlord nodes are fetched in the same query for stage 7.",
-    "The portfolio itself is produced upstream: Landlord nodes are linked by name, address, deed, curation or a probabilistic Splink match, and portfolios are the connected groups. That pipeline is not in this repo and is being tuned."
+    "The portfolio itself is produced upstream: Landlord nodes are linked by name, address, company, deed, curation or a probabilistic Splink match, and portfolios are the connected groups. That pipeline is not in this repo and is being tuned."
    ],
    "nums": [
     [
@@ -529,8 +529,8 @@
    "lede": "For each ranked cluster, the code looks at the Landlord nodes covering its buildings and the Watchline links between them, and labels how strongly the buildings are tied to one owner.",
    "what": [
     "One node covers every building: strongest.",
-    "Several nodes with direct links: shown with the link types (NAME, DEED, CURATION, ADDRESS, SPLINK). A note appears when only address or Splink links join them.",
-    "Several nodes with no direct link: the shortest Watchline path (up to 6 hops) is shown, or \"no path\".",
+    "Several nodes with direct links: shown with the link types (NAME, DEED, CURATION, SPLINK, COMPANY, ADDRESS). A note appears when only address, company or Splink links join them.",
+    "Several nodes with no direct link: the shortest path (up to 6 hops) is shown, or \"no path\".",
     "A shared address or a probabilistic match is a hint, not proof, and absence of a link does not show the owners differ."
    ],
    "nums": [
@@ -607,7 +607,7 @@
    "ref": "Neo4j (justfix)",
    "lede": "Source of portfolios and landlord links. Read-only from this project.",
    "what": [
-    "Lot, Landlord and Portfolio nodes; CONNECTED_BY_* edges flagged inWatchline."
+    "Lot, Landlord and Portfolio nodes; CONNECTED_BY_* edges between Landlord nodes (all edge types count)."
    ]
   },
   "o1": {
@@ -718,7 +718,7 @@
    "what": [
     "Cypher: Lot to Portfolio via IN_PORTFOLIO; the first portfolioId is used.",
     "The covering Landlord nodes are fetched in the same query for stage 7.",
-    "The portfolio itself is produced upstream: Landlord nodes are linked by name, address, deed, curation or a probabilistic Splink match, and portfolios are the connected groups. That pipeline is not in this repo and is being tuned."
+    "The portfolio itself is produced upstream: Landlord nodes are linked by name, address, company, deed, curation or a probabilistic Splink match, and portfolios are the connected groups. That pipeline is not in this repo and is being tuned."
    ],
    "code": [
     "cypher_lot"
@@ -873,7 +873,7 @@
    "start": "        weak = len(",
    "count": 7,
    "lang": "python",
-   "caption": "Flags clusters joined only by address or Splink links."
+   "caption": "Flags clusters joined only by address, company or Splink links."
   },
   "link_lines": {
    "repo": "ad86",
