@@ -10,7 +10,7 @@ to SHA below, which must be a pushed commit; re-check every snippet's start text
 import json
 from pathlib import Path
 
-SHA = "eda6a8f"
+SHA = "da0347a"
 S = {}
 S["title"] = "Cluster building process"
 S["eyebrow"] = "Working map · WatchlinePiP"
