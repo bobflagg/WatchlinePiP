@@ -169,17 +169,16 @@ Q = {
         WITH l, head(collect(DISTINCT p.portfolioId)) AS pid
         RETURN l.bbl AS bbl, pid,
                [(x:Landlord)-[:COVERS]->(l) | {nodeId: x.nodeId, name: x.name, addr: x.businessAddress}] AS landlords""",
-    # Watchline edges directly between landlord nodes
+    # edges directly between landlord nodes
     "edges": """
         MATCH (a:Landlord)-[r]-(b:Landlord)
         WHERE a.nodeId IN $ids AND b.nodeId IN $ids AND a.nodeId < b.nodeId
-          AND type(r) STARTS WITH 'CONNECTED_BY' AND r.inWatchline
+          AND type(r) STARTS WITH 'CONNECTED_BY'
         RETURN a.nodeId AS a, b.nodeId AS b, type(r) AS type, r.weight AS weight""",
-    # shortest Watchline path between two landlord nodes with no direct edge
+    # shortest path between two landlord nodes with no direct edge
     "path": """
         MATCH (a:Landlord {nodeId: $a}), (b:Landlord {nodeId: $b})
-        MATCH path = shortestPath((a)-[:CONNECTED_BY_NAME|CONNECTED_BY_ADDRESS|CONNECTED_BY_SPLINK|CONNECTED_BY_DEED|CONNECTED_BY_CURATION*..6]-(b))
-        WHERE all(r IN relationships(path) WHERE r.inWatchline)
+        MATCH path = shortestPath((a)-[:CONNECTED_BY_NAME|CONNECTED_BY_ADDRESS|CONNECTED_BY_SPLINK|CONNECTED_BY_DEED|CONNECTED_BY_CURATION|CONNECTED_BY_COMPANY*..6]-(b))
         RETURN $a AS a, $b AS b, length(path) AS hops,
                [n IN nodes(path) | {nodeId: n.nodeId, name: n.name, addr: n.businessAddress}] AS nodes,
                [r IN relationships(path) | {type: type(r), weight: r.weight}] AS edges""",
@@ -439,7 +438,7 @@ def evidence(members, edges, db):
         weak = len({sfind(i) for i in ids}) > 1
         return {"strength": "linked",
                 "label": f"{len(ids)} landlord nodes, directly linked ({', '.join(types)})"
-                         + ("; some links are address/Splink only" if weak else ""),
+                         + ("; some links are address/Splink/company only" if weak else ""),
                 "details": details}
 
     reps = [c[0] for c in comps.values()]
@@ -451,7 +450,7 @@ def evidence(members, edges, db):
             hops = " → ".join(f"{n['name']} ({n.get('addr') or '?'})" for n in r["nodes"])
             via.append(f"{r['hops']} hops via {hops}; links " + ", ".join(short(e["type"]) for e in r["edges"]))
         else:
-            via.append(f"no Watchline path between {base} and {other}")
+            via.append(f"no path between {base} and {other}")
     return {"strength": "indirect",
             "label": f"{len(ids)} landlord nodes, no direct link; joined only through other nodes",
             "details": details + via}
@@ -1122,7 +1121,7 @@ def render(results, args):
             "exemption such as Article XI, 420-c or HDFC, an open HPD 7A case, the HPD Alternative Enforcement Program "
             "list, a recent Emergency Repair Program work order, or HPD-financed affordable housing. Portfolios are the Watchline portfolioId from the "
             "JustFix knowledge graph; the badge shows how the Landlord nodes covering a cluster are linked "
-            "(one node is strongest; ADDRESS or SPLINK links are weaker than a shared head officer). "
+            "(one node is strongest; ADDRESS, SPLINK or COMPANY links are weaker than a shared head officer). "
             + ("Buildings held by an HDFC (by DOF exemption name or HPD corporate owner name) are excluded. " if getattr(args, "exclude_hdfc", False) else "") +
             "Circle size is residential units. Base map © Esri.")
     districts = {}

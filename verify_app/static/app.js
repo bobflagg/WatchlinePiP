@@ -148,7 +148,7 @@ async function showCluster(pid) {
   out.push(h("h2", {}, "4. Ownership (the most important check)"));
   const ev = d.ownership;
   if (ev) out.push(h("div", { class: "item" }, h("strong", {}, "Graph evidence (saved data): "), ev.label, h("div", { id: "live-evidence", class: "live" }, "Loading live data…"),
-    h("div", { class: "note" }, "Strongest first: one node covers all; same name and address; Splink match only; shared business address only. The last two need a human decision."),
+    h("div", { class: "note" }, "Strongest first: one node covers all; same name and address; Splink match only; company link only; shared business address only. The last three need a human decision."),
     h("ul", {}, (ev.details || []).map(t => h("li", {}, t)))));
   for (const b of bs) if (!b.missing) out.push(item("ownership|" + b.bbl, bname(b), h("div", {},
     h("div", {}, "HPD head officer: ", h("strong", {}, b.officer || "none"), "; corporate owner: ", h("strong", {}, b.corporate_owner || "none"), "."),

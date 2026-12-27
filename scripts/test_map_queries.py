@@ -19,6 +19,11 @@ class PortfolioSchemaNames(unittest.TestCase):
         self.assertNotIn("Watchline_Portfolio", text)
         self.assertNotIn("IN_WATCHLINE_PORTFOLIO", text)
 
+    def test_edges_have_no_inwatchline_filter_and_include_company(self):
+        text = " ".join(wl_map.Q.values())
+        self.assertNotIn("inWatchline", text)
+        self.assertIn("CONNECTED_BY_COMPANY", wl_map.Q["path"])
+
 
 if __name__ == "__main__":
     unittest.main()

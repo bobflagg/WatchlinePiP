@@ -49,9 +49,10 @@ TIERS = {
     "incomplete": (0, "Not every building has a Landlord node in the saved graph data"),
     "indirect": (1, "Landlord nodes joined only through other nodes"),
     "address": (2, "Shared business address only"),
-    "splink": (3, "Probabilistic Splink match needed"),
-    "name": (4, "Linked by name, deed or curation"),
-    "single": (5, "One Landlord node covers all buildings"),
+    "company": (3, "Company link needed (weaker than Splink)"),
+    "splink": (4, "Probabilistic Splink match needed"),
+    "name": (5, "Linked by name, deed or curation"),
+    "single": (6, "One Landlord node covers all buildings"),
 }
 STRONG_EDGES = ("NAME", "DEED", "CURATION")
 BAND_SIZE, TOP_N = 10, 20
@@ -88,7 +89,9 @@ def ownership_tier(landlords_by_bbl, edges):
         return "name"
     if _components(ids, mine, STRONG_EDGES + ("SPLINK",)) == 1:
         return "splink"
-    if _components(ids, mine, STRONG_EDGES + ("SPLINK", "ADDRESS")) == 1:
+    if _components(ids, mine, STRONG_EDGES + ("SPLINK", "COMPANY")) == 1:
+        return "company"
+    if _components(ids, mine, STRONG_EDGES + ("SPLINK", "COMPANY", "ADDRESS")) == 1:
         return "address"
     return "indirect"
 

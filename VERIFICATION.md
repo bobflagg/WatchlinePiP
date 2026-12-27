@@ -71,8 +71,8 @@ For each building (BBL) in the cluster, using the snapshot for the BBL list:
 - Beyond HPD: ACRIS deeds and mortgages (do the LLCs share a signatory or lender?), NY Department of
   State entity filings, and Who Owns What (whoownswhat.justfix.org) as an independent portfolio view.
 - Graph evidence: the cluster's popup shows the Landlord nodes and how they are linked. Strength, strongest first:
-  one node covers all buildings; same name and address; probabilistic Splink match only; shared business address only.
-  Treat the last two as needing a human decision. Say what you could and could not confirm.
+  one node covers all buildings; same name and address; probabilistic Splink match only; company link only
+  (`CONNECTED_BY_COMPANY`); shared business address only. Treat the last three as needing a human decision. Say what you could and could not confirm.
 
 **5. Spatial rule**
 - The 3 core buildings are each within 400 m of the anchor (solid lines on the map). This is
