@@ -113,7 +113,7 @@ node("s3", "warn", "3 · Program test", "scripts/map.py · SQL_LOTS, fetch",
  code=["sql_rs", "prog_flag"], tag="Broadest test")
 node("s4", "ml", "4 · Watchline portfolio", "scripts/map.py · Q['lot_graph']",
  "Each surviving building is looked up in the JustFix knowledge graph to get its Watchline `portfolioId`. Buildings with no portfolio are dropped.",
- ["Cypher: `Lot` to `Watchline_Portfolio` via `IN_WATCHLINE_PORTFOLIO`; the first `portfolioId` is used.",
+ ["Cypher: `Lot` to `Portfolio` via `IN_PORTFOLIO`; the first `portfolioId` is used.",
   "The covering `Landlord` nodes are fetched in the same query for stage 7.",
   "The portfolio itself is produced upstream: Landlord nodes are linked by name, address, deed, curation or a probabilistic Splink match, and portfolios are the connected groups. That pipeline is not in this repo and is being tuned."],
  nums=[["1,052 of 1,065", "program-test buildings in AD86 that are in a portfolio"], ["134", "lots citywide in portfolio 17790-1"]],
@@ -171,7 +171,7 @@ node("files", "io", "Program lists (files, 7A)", "scripts/build_programs.py",
  code=["build_flags"])
 node("graph", "io", "JustFix knowledge graph", "Neo4j (`justfix`)",
  "Source of portfolios and landlord links. Read-only from this project.",
- ["`Lot`, `Landlord` and `Watchline_Portfolio` nodes; `CONNECTED_BY_*` edges flagged `inWatchline`."])
+ ["`Lot`, `Landlord` and `Portfolio` nodes; `CONNECTED_BY_*` edges flagged `inWatchline`."])
 outs = {"o1": ("Not considered", "Fewer than 6 residential units, or no coordinates. It is never ranked."),
         "o2": ("At or below the rate", "Open Class C per unit is not above the district's overall rate, so the building can be neither a core building nor a nearby extra."),
         "o3": ("No program basis", "None of the six program reasons apply, so it is dropped even if its violation rate is high."),

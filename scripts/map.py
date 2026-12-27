@@ -15,7 +15,7 @@ Pipeline (run once per district)
      "pre-1974 and mostly rent stabilized" flag, DOF exemptions, and open 7A cases.
   2. Keep buildings that pass the program test (--cut, default 0, can pre-filter by district percentile).
      The district rate is its total open Class C divided by its total units (all 6+ unit buildings).
-  3. Neo4j: each building's Watchline portfolioId (IN_WATCHLINE_PORTFOLIO) and covering Landlord nodes.
+  3. Neo4j: each building's Watchline portfolioId (IN_PORTFOLIO) and covering Landlord nodes.
   4. A building's score is its open Class C per unit. A cluster is an anchor plus the other
      --min-cluster - 1 buildings of its portfolio within --radius metres of it (default 400 m, about
      five short Bronx blocks), chosen to make the weakest building as strong as possible; that
@@ -165,7 +165,7 @@ Q = {
     "lot_graph": """
         UNWIND $bbls AS bbl
         MATCH (l:Lot {bbl: bbl})
-        OPTIONAL MATCH (l)-[:IN_WATCHLINE_PORTFOLIO]->(p:Watchline_Portfolio)
+        OPTIONAL MATCH (l)-[:IN_PORTFOLIO]->(p:Portfolio)
         WITH l, head(collect(DISTINCT p.portfolioId)) AS pid
         RETURN l.bbl AS bbl, pid,
                [(x:Landlord)-[:COVERS]->(l) | {nodeId: x.nodeId, name: x.name, addr: x.businessAddress}] AS landlords""",
@@ -185,8 +185,8 @@ Q = {
                [r IN relationships(path) | {type: type(r), weight: r.weight}] AS edges""",
     "portfolio_info": """
         UNWIND $pids AS pid
-        MATCH (p:Watchline_Portfolio {portfolioId: pid})
-        RETURN pid, size([(x:Lot)-[:IN_WATCHLINE_PORTFOLIO]->(p) | x]) AS nLots""",
+        MATCH (p:Portfolio {portfolioId: pid})
+        RETURN pid, size([(x:Lot)-[:IN_PORTFOLIO]->(p) | x]) AS nLots""",
 }
 
 # --------------------------------------------------------------------------- backends

@@ -428,7 +428,7 @@
    "ref": "scripts/map.py · Q['lot_graph']",
    "lede": "Each surviving building is looked up in the JustFix knowledge graph to get its Watchline portfolioId. Buildings with no portfolio are dropped.",
    "what": [
-    "Cypher: Lot to Watchline_Portfolio via IN_WATCHLINE_PORTFOLIO; the first portfolioId is used.",
+    "Cypher: Lot to Portfolio via IN_PORTFOLIO; the first portfolioId is used.",
     "The covering Landlord nodes are fetched in the same query for stage 7.",
     "The portfolio itself is produced upstream: Landlord nodes are linked by name, address, deed, curation or a probabilistic Splink match, and portfolios are the connected groups. That pipeline is not in this repo and is being tuned."
    ],
@@ -607,7 +607,7 @@
    "ref": "Neo4j (justfix)",
    "lede": "Source of portfolios and landlord links. Read-only from this project.",
    "what": [
-    "Lot, Landlord and Watchline_Portfolio nodes; CONNECTED_BY_* edges flagged inWatchline."
+    "Lot, Landlord and Portfolio nodes; CONNECTED_BY_* edges flagged inWatchline."
    ]
   },
   "o1": {
@@ -716,7 +716,7 @@
    "ref": "scripts/map.py · Q['lot_graph']",
    "lede": "Each surviving building is looked up in the JustFix knowledge graph to get its Watchline portfolioId. Buildings with no portfolio are dropped.",
    "what": [
-    "Cypher: Lot to Watchline_Portfolio via IN_WATCHLINE_PORTFOLIO; the first portfolioId is used.",
+    "Cypher: Lot to Portfolio via IN_PORTFOLIO; the first portfolioId is used.",
     "The covering Landlord nodes are fetched in the same query for stage 7.",
     "The portfolio itself is produced upstream: Landlord nodes are linked by name, address, deed, curation or a probabilistic Splink match, and portfolios are the connected groups. That pipeline is not in this repo and is being tuned."
    ],
