@@ -24,6 +24,11 @@ class PortfolioSchemaNames(unittest.TestCase):
         self.assertNotIn("inWatchline", text)
         self.assertIn("CONNECTED_BY_COMPANY", wl_map.Q["path"])
 
+    def test_pg_dsn_prefers_justfix(self):
+        self.assertEqual(wl_map.pg_dsn({"DATABASE_URL": "c", "POSTGRES_DSN": "b", "JUSTFIX_DATABASE_URL": "a"}), "a")
+        self.assertEqual(wl_map.pg_dsn({"DATABASE_URL": "c"}), "c")
+        self.assertIsNone(wl_map.pg_dsn({}))
+
 
 if __name__ == "__main__":
     unittest.main()

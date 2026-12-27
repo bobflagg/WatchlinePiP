@@ -44,7 +44,7 @@ query results and covers AD86 only.
 
 Usage
 -----
-  python map.py                                  # live, all districts: needs NEO4J_* and DATABASE_URL
+  python map.py                                  # live, all districts: needs NEO4J_* and JUSTFIX_DATABASE_URL
   python map.py --districts 86 --out output/ad86.html   # one district
   python map.py --cut 0.5 --tops 5,10,all --default-top 5   # also require the district's top 50%; offer top 5/10/all
   python map.py --fixture ../data/fixtures/ad86_clusters.json --out output/ad86_clusters.html
@@ -54,7 +54,8 @@ Environment (live mode)
   Read from a .env file with python-dotenv (searched from the current directory up, then the project
   root; --env-file to point at another). Variables already set in the shell take precedence.
   NEO4J_URI, NEO4J_USER, NEO4J_PASSWORD   [NEO4J_DATABASE optional]
-  DATABASE_URL (or POSTGRES_DSN), e.g. postgresql://user:pw@host:5432/watchline
+  JUSTFIX_DATABASE_URL (or POSTGRES_DSN, DATABASE_URL, in that order), e.g. postgresql://user:pw@host:5432/nycdb
+  (the database with pluto_latest, hpd_*, dof_exemptions, rentstab_v2)
 
 Dependencies: neo4j, psycopg2, python-dotenv (listed in pyproject.toml; none needed with --fixture)
 """
@@ -191,6 +192,15 @@ Q = {
 # --------------------------------------------------------------------------- backends
 
 
+PG_ENV = ("JUSTFIX_DATABASE_URL", "POSTGRES_DSN", "DATABASE_URL")
+
+
+def pg_dsn(environ=None):
+    """Postgres DSN holding PLUTO, HPD and DOF tables (the JustFix/NYCDB database): first of PG_ENV that is set."""
+    environ = os.environ if environ is None else environ
+    return next((environ[k] for k in PG_ENV if environ.get(k)), None)
+
+
 class LiveBackend:
     chunk_size = 500
 
@@ -212,9 +222,9 @@ class LiveBackend:
         if self._pg is None:
             import psycopg2
             import psycopg2.extras
-            dsn = os.environ.get("POSTGRES_DSN") or os.environ.get("DATABASE_URL")
+            dsn = pg_dsn()
             if not dsn:
-                sys.exit("Set DATABASE_URL (or POSTGRES_DSN) in .env, or use --fixture.")
+                sys.exit("Set JUSTFIX_DATABASE_URL (or POSTGRES_DSN / DATABASE_URL) in .env, or use --fixture.")
             self._pg = psycopg2.connect(dsn, cursor_factory=psycopg2.extras.RealDictCursor)
             self._pg.set_session(readonly=True, autocommit=True)
         return self._pg
@@ -1193,12 +1203,12 @@ def load_env(env_file: str | None) -> None:
         path = find_dotenv(usecwd=True) or str(ROOT / ".env")   # cwd and parents, then the project root
         if not os.path.isfile(path):
             sys.exit("No .env file found. Create one with NEO4J_URI, NEO4J_USER, NEO4J_PASSWORD, "
-                     "[NEO4J_DATABASE] and DATABASE_URL (or POSTGRES_DSN), or pass --env-file.")
+                     "[NEO4J_DATABASE] and JUSTFIX_DATABASE_URL (or POSTGRES_DSN / DATABASE_URL), or pass --env-file.")
     load_dotenv(path, override=False)
     print(f"Loaded credentials from {path}", file=sys.stderr)
     missing = [k for k in ("NEO4J_URI", "NEO4J_USER", "NEO4J_PASSWORD") if not os.environ.get(k)]
-    if not (os.environ.get("DATABASE_URL") or os.environ.get("POSTGRES_DSN")):
-        missing.append("DATABASE_URL")
+    if not pg_dsn():
+        missing.append("JUSTFIX_DATABASE_URL")
     if missing:
         sys.exit(f"Missing in {path}: {', '.join(missing)}")
 
