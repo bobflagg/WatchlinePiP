@@ -34,7 +34,7 @@ checklist in `VERIFICATION.md` (building, violations, program basis, ownership, 
   `hpd_contacts`, `hpd_litigations`; Neo4j for portfolio and Landlord links) are part of the app from the
   start and read-only. Neo4j uses the same env vars as `map.py`
    (`NEO4J_URI/USER/PASSWORD`); Postgres comes from `JUSTFIX_DATABASE_URL` in `.env`
-  (fall back to `POSTGRES_DSN`/`DATABASE_URL`, which `map.py` uses). Fail soft with a clear "not available" message.
+  (the only Postgres variable; `DATABASE_URL`/`POSTGRES_DSN` are no longer read). Fail soft with a clear "not available" message.
 - Program flags per BBL are in `data/programs/program_flags.json`; district boundaries in
   `data/boundary/`; the AEP list and district names in `artifacts/`.
 - Our database is a snapshot (inspections through 2026-11-26). Small differences from live open data are

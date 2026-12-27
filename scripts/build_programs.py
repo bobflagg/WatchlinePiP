@@ -27,7 +27,7 @@ def main():
     import map as m
     m.load_env(None)
     import psycopg2
-    conn = psycopg2.connect(next(os.environ[k] for k in ("JUSTFIX_DATABASE_URL", "POSTGRES_DSN", "DATABASE_URL") if os.environ.get(k)))
+    conn = psycopg2.connect(m.pg_dsn())
     cur = conn.cursor()
 
     flags = {}

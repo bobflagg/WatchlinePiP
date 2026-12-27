@@ -73,10 +73,9 @@ class Postgres(unittest.TestCase):
         self.assertFalse(r["ok"])
         self.assertIn("JUSTFIX_DATABASE_URL", r["reason"])
 
-    def test_env_order_prefers_justfix(self):
+    def test_only_justfix_url_is_read(self):
         self.assertEqual(live.pg_dsn({"DATABASE_URL": "c", "POSTGRES_DSN": "b", "JUSTFIX_DATABASE_URL": "a"}), "a")
-        self.assertEqual(live.pg_dsn({"DATABASE_URL": "c", "POSTGRES_DSN": "b"}), "b")
-        self.assertEqual(live.pg_dsn({"DATABASE_URL": "c"}), "c")
+        self.assertIsNone(live.pg_dsn({"DATABASE_URL": "c", "POSTGRES_DSN": "b"}))
         self.assertIsNone(live.pg_dsn({}))
 
     def test_failures_never_leak_secrets(self):
@@ -86,7 +85,7 @@ class Postgres(unittest.TestCase):
             self.assertFalse(r["ok"])
             self.assertEqual(r["reason"], "Postgres query failed (Boom)")
         def refuse(dsn): raise OSError("secret-host refused")
-        r = live.Live(pg_connect=refuse, environ={"DATABASE_URL": "postgresql://secret-user:secret-pw@secret-host/db"}).postgres([BBL])
+        r = live.Live(pg_connect=refuse, environ={"JUSTFIX_DATABASE_URL": "postgresql://secret-user:secret-pw@secret-host/db"}).postgres([BBL])
         self.assertEqual(r["reason"], "Postgres unreachable (OSError)")
         self.assertNotIn("secret", json.dumps(r))
 

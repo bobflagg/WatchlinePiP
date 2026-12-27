@@ -24,7 +24,7 @@ Vertical slices: each group leaves a runnable app. Run with `uv run python -m ve
 - Tests: written entry equals what the CLI writes (run against a temp copy of `verified_clusters.json`); remove restores the file.
 
 ## 4. Live read-only lookups, fail soft
-- `live.py`: Postgres (`JUSTFIX_DATABASE_URL`, fallback `POSTGRES_DSN`/`DATABASE_URL`) for PLUTO (address, units, year built), `hpd_violations`, `hpd_registrations`, `hpd_contacts`, `hpd_litigations`; confirm table/column names against `map.py` queries.
+- `live.py`: Postgres (`JUSTFIX_DATABASE_URL` only) for PLUTO (address, units, year built), `hpd_violations`, `hpd_registrations`, `hpd_contacts`, `hpd_litigations`; confirm table/column names against `map.py` queries.
 - Neo4j (`NEO4J_URI/USER/PASSWORD`) for portfolio membership and Landlord links; show link strength in evidence order.
 - Each lookup returns data or an explicit unavailable reason; UI shows the reason. Read-only sessions, parameterized queries.
 - Never print, log or send connection strings to the browser.

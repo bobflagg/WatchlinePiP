@@ -14,7 +14,7 @@ source of truth for saved results (`data/verified_clusters.json` via `scripts/ve
 | Static data | `data/programs/program_flags.json`, `data/boundary/`, `artifacts/` | Program flags, boundaries, AEP list, district names |
 | Live relational | Postgres via `psycopg2` | Already a dependency; `hpd_violations`, `hpd_registrations`, `hpd_contacts`, `hpd_litigations`, PLUTO |
 | Live graph | Neo4j via `neo4j` driver | Already a dependency; portfolio membership and `CONNECTED_BY_*` Landlord edges |
-| Config | `python-dotenv` | Neo4j: `NEO4J_URI/USER/PASSWORD[/DATABASE]` (as `map.py`). Postgres: **`JUSTFIX_DATABASE_URL`** in `.env`. `map.py` and `build_programs.py` read `DATABASE_URL`/`POSTGRES_DSN` instead, so the app should read `JUSTFIX_DATABASE_URL` first and fall back to those |
+| Config | `python-dotenv` | Neo4j: `NEO4J_URI/USER/PASSWORD[/DATABASE]` (as `map.py`). Postgres: **`JUSTFIX_DATABASE_URL`** in `.env`. `map.py`, `build_programs.py` and the app all read only `JUSTFIX_DATABASE_URL`; `DATABASE_URL` and `POSTGRES_DSN` are no longer read |
 | Persistence | `scripts/verify_cluster.py` -> `data/verified_clusters.json` | Import or call it; no second store |
 | Re-check flags | `scripts/diff_snapshots.py --verified` | Surface its output in the UI |
 | Tests | `unittest` | `python3 -m unittest discover -s scripts -p 'test_*.py'` plus app tests |

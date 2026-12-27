@@ -54,7 +54,7 @@ Environment (live mode)
   Read from a .env file with python-dotenv (searched from the current directory up, then the project
   root; --env-file to point at another). Variables already set in the shell take precedence.
   NEO4J_URI, NEO4J_USER, NEO4J_PASSWORD   [NEO4J_DATABASE optional]
-  JUSTFIX_DATABASE_URL (or POSTGRES_DSN, DATABASE_URL, in that order), e.g. postgresql://user:pw@host:5432/nycdb
+  JUSTFIX_DATABASE_URL, e.g. postgresql://user:pw@host:5432/nycdb
   (the database with pluto_latest, hpd_*, dof_exemptions, rentstab_v2)
 
 Dependencies: neo4j, psycopg2, python-dotenv (listed in pyproject.toml; none needed with --fixture)
@@ -192,7 +192,7 @@ Q = {
 # --------------------------------------------------------------------------- backends
 
 
-PG_ENV = ("JUSTFIX_DATABASE_URL", "POSTGRES_DSN", "DATABASE_URL")
+PG_ENV = ("JUSTFIX_DATABASE_URL",)
 
 
 def pg_dsn(environ=None):
@@ -224,7 +224,7 @@ class LiveBackend:
             import psycopg2.extras
             dsn = pg_dsn()
             if not dsn:
-                sys.exit("Set JUSTFIX_DATABASE_URL (or POSTGRES_DSN / DATABASE_URL) in .env, or use --fixture.")
+                sys.exit("Set JUSTFIX_DATABASE_URL in .env, or use --fixture.")
             self._pg = psycopg2.connect(dsn, cursor_factory=psycopg2.extras.RealDictCursor)
             self._pg.set_session(readonly=True, autocommit=True)
         return self._pg
@@ -1203,7 +1203,7 @@ def load_env(env_file: str | None) -> None:
         path = find_dotenv(usecwd=True) or str(ROOT / ".env")   # cwd and parents, then the project root
         if not os.path.isfile(path):
             sys.exit("No .env file found. Create one with NEO4J_URI, NEO4J_USER, NEO4J_PASSWORD, "
-                     "[NEO4J_DATABASE] and JUSTFIX_DATABASE_URL (or POSTGRES_DSN / DATABASE_URL), or pass --env-file.")
+                     "[NEO4J_DATABASE] and JUSTFIX_DATABASE_URL, or pass --env-file.")
     load_dotenv(path, override=False)
     print(f"Loaded credentials from {path}", file=sys.stderr)
     missing = [k for k in ("NEO4J_URI", "NEO4J_USER", "NEO4J_PASSWORD") if not os.environ.get(k)]

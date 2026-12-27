@@ -2,7 +2,7 @@
 
 Every lookup returns {"ok": True, "data": ...} or {"ok": False, "reason": "..."}; nothing raises into the
 caller, and a reason names the failure class only, never connection strings, hosts or driver messages.
-Credentials come from .env at runtime (JUSTFIX_DATABASE_URL, then POSTGRES_DSN, then DATABASE_URL;
+Credentials come from .env at runtime (JUSTFIX_DATABASE_URL;
 NEO4J_URI/USER/PASSWORD[/DATABASE]) and are never printed, logged or sent to the browser."""
 import os
 import threading
@@ -10,7 +10,7 @@ from pathlib import Path
 
 from . import data
 
-PG_ENV = ("JUSTFIX_DATABASE_URL", "POSTGRES_DSN", "DATABASE_URL")
+PG_ENV = ("JUSTFIX_DATABASE_URL",)
 NEO_ENV = ("NEO4J_URI", "NEO4J_USER", "NEO4J_PASSWORD")
 OLD_BEFORE = "2022-01-01"          # VERIFICATION.md: "inspected before 2022"
 CONNECT_TIMEOUT = 6
@@ -113,7 +113,7 @@ class Live:
     def _pg(self):
         dsn = pg_dsn(self._environ)
         if not dsn:
-            raise _Missing("Postgres credentials not set (JUSTFIX_DATABASE_URL, POSTGRES_DSN or DATABASE_URL in .env)")
+            raise _Missing("Postgres credentials not set (JUSTFIX_DATABASE_URL in .env)")
         if self._pg_connect:
             return self._pg_connect(dsn)
         import psycopg2

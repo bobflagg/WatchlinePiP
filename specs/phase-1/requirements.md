@@ -33,7 +33,7 @@ Out (later phases or non-goals):
 ## Context
 - Snapshot shape: `districts[ad][pid] = {rank, score, score_mean, bbls, units, open_c, nodes}`.
 - Database is a snapshot (inspections through 2026-11-26); small drift from live open data is normal and labelled, large drift needs an explanation.
-- Credentials: Neo4j `NEO4J_URI/USER/PASSWORD`; Postgres `JUSTFIX_DATABASE_URL`, falling back to `POSTGRES_DSN`/`DATABASE_URL`. `.env` is never read by Claude, printed, or sent to the browser.
+- Credentials: Neo4j `NEO4J_URI/USER/PASSWORD`; Postgres `JUSTFIX_DATABASE_URL` (no fallbacks). `.env` is never read by Claude, printed, or sent to the browser.
 - Known gaps shown, not hidden: 32 of 250 AEP addresses unmatched; ERP is broad; fixture mode has no 7A; rent stabilization is from tax bills, not DHCR.
 - `compare_methods.py` and `preview_comparison.py` are absent; do not depend on them.
 - Open item: confirm Postgres table and column names for PLUTO units and year built against `map.py`.
