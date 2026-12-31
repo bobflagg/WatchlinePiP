@@ -32,10 +32,10 @@ Program test (a building needs at least one)
   - built before 1974 and more than half of units rent stabilized (rentstab_v2, 2024),
   - a DOF exemption in EXEMPT_CODES (Article XI, 420-c, Mitchell-Lama, NYCHA, UDAAP, HDFC),
   - an open (PENDING) HPD 7A case (hpd_litigations),
-  - on the HPD Alternative Enforcement Program list,
-  - an Emergency Repair Program work order since 2024-12-09 (OMO + HWO charges, non-demolition), or
-  - in HPD's Affordable Housing Production by Building.
-  The last three come from data/programs/program_flags.json, built by scripts/build_programs.py.
+  - currently active in the HPD Alternative Enforcement Program (hpd_aep, any round),
+  - an Emergency Repair Program work order since 2024-12-09 (--erp-since; hpd_omo_charges +
+    hpd_hwo_charges, excluding commercial demolition), or
+  - in HPD's Affordable Housing Production by Building (hpd_affordable_building).
   Optional --exclude-hdfc: also drop buildings held by an HDFC (exemption name or HPD corporate owner name).
 
 Districts: boundaries come from --boundary (default data/boundary/all_ad.geojson, 65 districts) and
@@ -55,7 +55,8 @@ Environment (live mode)
   root; --env-file to point at another). Variables already set in the shell take precedence.
   NEO4J_URI, NEO4J_USER, NEO4J_PASSWORD   [NEO4J_DATABASE optional]
   JUSTFIX_DATABASE_URL, e.g. postgresql://user:pw@host:5432/nycdb
-  (the database with pluto_latest, hpd_*, dof_exemptions, rentstab_v2)
+  (the database with pluto_latest, hpd_* including hpd_aep, the charge and affordable tables,
+  dof_exemptions, rentstab_v2)
 
 Dependencies: neo4j, psycopg2, python-dotenv (listed in pyproject.toml; none needed with --fixture)
 """
@@ -85,7 +86,7 @@ EARTH_R = 6370986.0                                    # metres; matches PostGIS
 
 # --------------------------------------------------------------------------- queries
 
-# Params: poly (GeoJSON geometry text), min_units, recent_since (date), codes (int[]).
+# Params: poly (GeoJSON geometry text), min_units, recent_since (date), erp_since (date), codes (int[]).
 SQL_LOTS = """
 with area as (
   select p.bbl, p.address, p.unitsres as units, nullif(p.yearbuilt, 0) as year,
@@ -110,6 +111,24 @@ prog as (
 l7a as (
   select bbl from hpd_litigations
   where casetype = '7A' and casestatus = 'PENDING' and bbl in (select bbl from area)
+  group by bbl),
+aep as (
+  select bbl from hpd_aep
+  where currentstatus = 'AEP Active' and bbl in (select bbl from area)
+  group by bbl),
+erp as (
+  select bbl, max(created)::date::text as last
+  from (select bbl, omocreatedate as created, iscommercialdemolition::text as demolition
+        from hpd_omo_charges where bbl in (select bbl from area)
+        union all
+        select bbl, hwocreatedate, iscommercialdemolition::text
+        from hpd_hwo_charges where bbl in (select bbl from area)) w
+  where created >= %(erp_since)s::date and demolition is distinct from 'COMM DEMOL'
+  group by bbl),
+fin as (
+  select bbl, max(projectstartdate)::date::text as last
+  from hpd_affordable_building
+  where bbl in (select bbl from area)
   group by bbl)
 select a.bbl, a.address, a.units, a.year, a.lat, a.lon,
        coalesce(v.openc, 0) as openc, coalesce(v.recent, 0) as recent,
@@ -118,12 +137,18 @@ select a.bbl, a.address, a.units, a.year, a.lat, a.lon,
        coalesce(a.year between 1 and 1973 and r.uc2024 > a.units * 0.5, false) as rs,
        r.uc2024 as rsunits,
        (g.bbl is not null) as afford, g.programs,
-       (z.bbl is not null) as sevena
+       (z.bbl is not null) as sevena,
+       case when ap.bbl is not null then 1 end as aep,
+       er.last as erp,
+       case when fi.bbl is not null then coalesce(fi.last, 'date unknown') end as fin
 from area a
 left join viol v using (bbl)
 left join rentstab_v2 r on r.ucbbl = a.bbl
 left join prog g on g.bbl = a.bbl
-left join l7a z on z.bbl = a.bbl"""
+left join l7a z on z.bbl = a.bbl
+left join aep ap on ap.bbl = a.bbl
+left join erp er on er.bbl = a.bbl
+left join fin fi on fi.bbl = a.bbl"""
 
 SQL_HPD = """
 select distinct on (trim(r.bbl), c.type) trim(r.bbl) as bbl, c.type,
@@ -517,16 +542,6 @@ def title_name(s):
     return " ".join(w.capitalize() for w in (s or "").split())
 
 
-def load_program_flags():
-    """BBL -> {aep, erp, fin} from scripts/build_programs.py (empty if not built)."""
-    p = ROOT / "data/programs/program_flags.json"
-    if not p.is_file():
-        print("No data/programs/program_flags.json: AEP, ERP and HPD-financed not applied "
-              "(run scripts/build_programs.py)", file=sys.stderr)
-        return {}
-    return json.loads(p.read_text())
-
-
 def program_tests(l):
     """The program tests a building passes: {rs, afford, sevena, aep, erp, fin} -> bool. Any one qualifies it."""
     return {k: bool(l.get(k)) for k in ("rs", "afford", "sevena", "aep", "erp", "fin")}
@@ -551,7 +566,7 @@ def basis_text(l):
     if l.get("sevena"):
         parts.append("Open HPD 7A (administrator) case")
     if l.get("aep"):
-        parts.append("On HPD Alternative Enforcement Program list")
+        parts.append("Active in HPD Alternative Enforcement Program")
     if l.get("erp"):
         parts.append(f"HPD emergency repair (ERP) work order, latest {l['erp']}")
     if l.get("fin"):
@@ -573,11 +588,8 @@ def hdfc_held(db, bbls):
 
 def fetch(db, args, geom, label, meta=None):
     lots = db.sql("lots", SQL_LOTS, poly=json.dumps(geom), min_units=args.min_units,
-                  recent_since=args.recent_since, codes=list(EXEMPT_CODES))
-    flags = load_program_flags()
+                  recent_since=args.recent_since, erp_since=args.erp_since, codes=list(EXEMPT_CODES))
     for l in lots:
-        f = flags.get(l["bbl"], {})
-        l["aep"], l["erp"], l["fin"] = f.get("aep"), f.get("erp"), f.get("fin")
         l["sevena"] = bool(l.get("sevena"))
         l["prog"] = has_program(l)
     print(f"{label}: buildings with {args.min_units}+ units: {len(lots)}", file=sys.stderr)
@@ -1128,8 +1140,8 @@ def render(results, args):
             "the portfolio within the radius and above the district rate are shown fainter, joined by dashed lines; they do "
             "not change the score. A portfolio can appear more than once, marked (a), (b), in one colour, each joined to the nearest of the others by a thin faint dotted line, and \"Top N\" shows the N highest "
             "clusters. " "Program basis is built before 1974 with most units rent stabilized (2024 tax-bill counts) or a DOF "
-            "exemption such as Article XI, 420-c or HDFC, an open HPD 7A case, the HPD Alternative Enforcement Program "
-            "list, a recent Emergency Repair Program work order, or HPD-financed affordable housing. Portfolios are the Watchline portfolioId from the "
+            "exemption such as Article XI, 420-c or HDFC, an open HPD 7A case, active enrollment in the HPD Alternative "
+            "Enforcement Program, a recent Emergency Repair Program work order, or HPD-financed affordable housing. Portfolios are the Watchline portfolioId from the "
             "JustFix knowledge graph; the badge shows how the Landlord nodes covering a cluster are linked "
             "(one node is strongest; ADDRESS, SPLINK or COMPANY links are weaker than a shared head officer). "
             + ("Buildings held by an HDFC (by DOF exemption name or HPD corporate owner name) are excluded. " if getattr(args, "exclude_hdfc", False) else "") +
@@ -1235,6 +1247,8 @@ def main(argv=None):
     ap.add_argument("--min-units", dest="min_units", type=int, default=6, help="minimum residential units (default 6)")
     ap.add_argument("--recent-since", dest="recent_since", default="2024-12-01",
                     help="count violations inspected on/after this date as recent (default 2024-12-01)")
+    ap.add_argument("--erp-since", dest="erp_since", default="2024-12-09",
+                    help="count Emergency Repair Program work orders created on/after this date (default 2024-12-09)")
     ap.add_argument("--out", default=str(ROOT / "output" / "ad_clusters.html"))
     ap.add_argument("--title")
     ap.add_argument("--as-of", dest="as_of", help="date text for the footer (default: today)")

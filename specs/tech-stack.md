@@ -11,10 +11,10 @@ source of truth for saved results (`data/verified_clusters.json` via `scripts/ve
 | Server | stdlib `http.server` (`ThreadingHTTPServer`) | Bind to `127.0.0.1` only; small JSON API plus static files |
 | Frontend | One HTML page, vanilla JS, plain CSS | No build step, no framework, no CDN needed |
 | Snapshot data | `data/snapshots/ad86.json` (`baseline.json`: all districts) | `districts[ad][pid] = {rank, score, score_mean, portfolio, core, anchor, bbls, units, open_c, nodes}`; `score` = weakest core building, `score_mean` = pooled |
-| Static data | `data/programs/program_flags.json`, `data/boundary/`, `artifacts/` | Program flags, boundaries, AEP list, district names |
-| Live relational | Postgres via `psycopg2` | Already a dependency; `hpd_violations`, `hpd_registrations`, `hpd_contacts`, `hpd_litigations`, PLUTO |
+| Static data | `data/boundary/`, `artifacts/` | Boundaries, district names |
+| Live relational | Postgres via `psycopg2` | Already a dependency; `hpd_violations`, `hpd_registrations`, `hpd_contacts`, `hpd_litigations`, PLUTO; program tests also use `hpd_aep`, the OMO/HWO charge and affordable-building tables |
 | Live graph | Neo4j via `neo4j` driver | Already a dependency; portfolio membership and `CONNECTED_BY_*` Landlord edges |
-| Config | `python-dotenv` | Neo4j: `NEO4J_URI/USER/PASSWORD[/DATABASE]` (as `map.py`). Postgres: **`JUSTFIX_DATABASE_URL`** in `.env`. `map.py`, `build_programs.py` and the app all read only `JUSTFIX_DATABASE_URL`; `DATABASE_URL` and `POSTGRES_DSN` are no longer read |
+| Config | `python-dotenv` | Neo4j: `NEO4J_URI/USER/PASSWORD[/DATABASE]` (as `map.py`). Postgres: **`JUSTFIX_DATABASE_URL`** in `.env`. `map.py` and the app read only `JUSTFIX_DATABASE_URL`; `DATABASE_URL` and `POSTGRES_DSN` are no longer read |
 | Persistence | `scripts/verify_cluster.py` -> `data/verified_clusters.json` | Import or call it; no second store |
 | Re-check flags | `scripts/diff_snapshots.py --verified` | Surface its output in the UI |
 | Tests | `unittest` | `python3 -m unittest discover -s scripts -p 'test_*.py'` plus app tests |

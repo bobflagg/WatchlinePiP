@@ -22,7 +22,7 @@ class Records(unittest.TestCase):
         self.path = Path(self.tmp.name, "v.json")
         self.path.write_text(json.dumps(SEED, indent=1) + "\n")
         self.snap = data.load_snapshot()
-        self.cluster = data.district_clusters(self.snap, 86)[1]
+        self.cluster = data.district_clusters(self.snap, 86)[2]
         self.assertEqual(self.cluster["pid"], PID)
 
     def tearDown(self):

@@ -105,7 +105,7 @@ GAP_TEXT = {
 
 def building_gaps(l):
     """Data-gap keys that apply to one saved building (a dict from the fixture). Only what the data can tell:
-    the AEP address mismatch and the missing 7A cases cannot be pinned to a building and stay general notes."""
+    the missing 7A cases cannot be pinned to a building and stay a general note."""
     m = wl_map()
     keys = []
     if m.erp_only(l):
@@ -298,7 +298,6 @@ def links(bbl, address, building_ids=()):
 
 
 GAPS = [
-    "32 of 250 AEP addresses did not match a PLUTO address (mostly spelling), so AEP can be missed.",
     "ERP counts any work order since 2024-12-09 and is broad; ERP-only buildings are flagged as weakest.",
     "Saved building data has no 7A cases, so 'Open 7A' never shows here.",
     "Rent stabilization uses 2024 tax-bill unit counts, not DHCR registrations; it can exceed the PLUTO unit count.",
@@ -307,7 +306,7 @@ PROGRAM_LABELS = {
     "rs": "Pre-1974 and >50% rent stabilized (2024 tax bills)",
     "afford": "DOF exemption (Art. XI, 420-c, Mitchell-Lama, NYCHA, UDAAP, HDFC)",
     "sevena": "Open HPD 7A case",
-    "aep": "HPD Alternative Enforcement Program list",
+    "aep": "Active in HPD Alternative Enforcement Program",
     "erp": "HPD emergency repair (ERP) work order since 2024-12-09",
     "fin": "HPD-financed affordable housing",
 }

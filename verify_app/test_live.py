@@ -182,7 +182,7 @@ class Endpoint(unittest.TestCase):
         self.assertFalse(d["neo4j"]["ok"])
         base = self.get(app, "/api/cluster?pid=2963-1")        # the saved-data page is unaffected
         self.assertEqual(len(base["buildings"]), 3)
-        self.assertEqual(len(self.get(app, "/api/clusters")["clusters"]), 22)
+        self.assertEqual(len(self.get(app, "/api/clusters")["clusters"]), 20)
 
 
 if __name__ == "__main__":

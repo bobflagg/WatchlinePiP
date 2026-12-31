@@ -76,7 +76,7 @@ async function showList() {
     h("div", { id: "recheck" }),
     h("details", { class: "gaps" }, h("summary", {}, "Known data gaps (affect how far to trust the program basis)"),
       h("ul", {}, d.gaps_general.map(g => h("li", {}, g))),
-      h("div", { class: "note" }, "The Data gaps column counts a cluster's buildings that a gap applies to; hover a chip for the reason. The AEP and 7A gaps cannot be tied to single buildings.")),
+      h("div", { class: "note" }, "The Data gaps column counts a cluster's buildings that a gap applies to; hover a chip for the reason. The 7A gap cannot be tied to single buildings.")),
     h("div", { class: "note" }, d.order_note, " Show: ", filter),
     h("table", {}, h("thead", {}, h("tr", {}, ["Order", "Rank", "Cluster", "Ownership link", "Status", "Data gaps", "Score", "Buildings", "Units", "Open Class C"].map((t, i) => h("th", { class: i > 5 ? "n" : "" }, t)))), body));
 }

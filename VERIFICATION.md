@@ -25,11 +25,11 @@ Setup (Python 3.13, `uv`, `.env` with Neo4j and Postgres credentials) is in `REA
 or a clean diff needs the credentials only to *create* a new snapshot; diffing and recording need none.
 
 ## Priorities
-AD86 is the district for the kickoff. It has 22 ranked clusters (105 buildings); the top 10 cover
-53 buildings and the top 20 cover 99. Suggested order:
+AD86 is the district for the kickoff. It has 20 ranked clusters (97 buildings); the top 10 cover
+54 buildings. Suggested order:
 1. The top 10 in AD86, in rank order, then ranks 11 to 20.
-2. Within those, the weaker ownership links first (see "Ownership" below), such as `1167-1` (#4),
-   `1036-2` (#8) and `2678-1` (#10).
+2. Within those, the weaker ownership links first (see "Ownership" below), such as `1168-1` (#4),
+   `1037-2` (#9) and `2679-1` (#10).
 3. Other districts only when someone asks about them.
 
 List a district's ranked portfolios from the snapshot:
@@ -48,7 +48,7 @@ For each building (BBL) in the cluster, using the snapshot for the BBL list:
 **2. Violations**
 - Open Class C count against [HPD Online](https://hpdonline.nyc.gov) or NYC Open Data
   (HPD Violations, `wvxf-dwi5`). Small differences are normal because our database is a snapshot
-  (inspections through 2026-11-26); large ones need an explanation.
+  (inspections through 2026-12-29); large ones need an explanation.
 - The rate claim: each core building's open Class C / units should be above its district's overall rate
   (total open Class C / total units over all 6+ unit buildings in the district; shown in the map's subtitle).
   The rate is per district, so the bar differs between districts.
@@ -60,9 +60,9 @@ For each building (BBL) in the cluster, using the snapshot for the BBL list:
 - Pre-1974 and more than half of units rent stabilized (2024 tax-bill counts, not DHCR registrations).
 - DOF exemption (Article XI, 420-c, Mitchell-Lama, NYCHA, UDAAP, HDFC).
 - Open (PENDING) HPD 7A case.
-- On the HPD Alternative Enforcement Program list (`artifacts/`, addresses matched to PLUTO; 32 of 250 unmatched).
+- Currently active in the HPD Alternative Enforcement Program, any round (`hpd_aep`); discharged buildings do not count.
 - HPD Emergency Repair (ERP) work order since 2024-12-09. This is broad, so check whether a building
-  qualifies *only* through ERP; those are weakest.
+  qualifies *only* through ERP; those are weakest. Commercial demolition orders are excluded.
 - HPD-financed affordable housing (HPD Affordable Housing Production by Building).
 
 **4. Ownership** (the most important check)
@@ -88,7 +88,7 @@ For each building (BBL) in the cluster, using the snapshot for the BBL list:
 ## Recording the result
 ```bash
 uv run python scripts/verify_cluster.py data/snapshots/ad86.json \
-    --district 86 --pid 2061-1 --reviewer "Your name" --notes "what you checked and found"
+    --district 86 --pid 2062-1 --reviewer "Your name" --notes "what you checked and found"
 ```
 This copies the cluster's buildings, rank and score from the snapshot into `data/verified_clusters.json`,
 with your name, date and notes. Re-recording replaces any entry in the district that shares a building
@@ -118,17 +118,16 @@ uv run python scripts/diff_snapshots.py data/snapshots/ad86.json data/snapshots/
 - Cluster `2061-1` (David Tennenbaum, 2300 and 2295 Grand Concourse, 2390 Creston), AD86, at the old top-25%
   cut: cross-checked on 2026-12-09 against PLUTO, HPD registrations, HPD violations and litigation. Everything
   consistent. That was an automated cross-check, **not human review**. Under the ranked map (top-50% building
-  cut) the cluster is #11 in AD86 and has a fourth building, 2380 Creston, so the diff flags it for
+  cut) the cluster is #12 in AD86 (now id `2062-1`) and has a fourth building, 2380 Creston, so the diff flags it for
   re-checking. Still to do: 2380 Creston, then ACRIS and Department of State filings for the LLCs.
 - Findings from that check that apply to other clusters: the open-data violation counts can run a little
   ahead of our database; the rent-stabilized unit count can exceed the PLUTO unit count (21 of 20).
 
 ## Known gaps in the results
-- 32 of 250 AEP addresses did not match a PLUTO address (mostly spelling differences).
 - ERP counts any work order in the window (about 18,000 buildings citywide); it may be too broad.
 - Fixture mode has no 7A data, and the fixture covers AD86 only.
 - Rent stabilization uses tax-bill unit counts, not DHCR registrations.
 - Several definitions are still open: whether weaker ownership links count, and
   whether nonprofit or HDFC owners belong. "Top clusters" is settled (ranked by the weakest core building's open Class C per unit).
 - Ranking by the weakest building ignores how many tenants are affected; the pooled rate is shown for comparison only.
-  Portfolio `17792-1` (43 buildings before) is now split into four clusters, `17790-1` (a) to (d).
+  Portfolio `17792-1` (43 buildings before) is now split into three clusters, `40074-1` (a) to (c).

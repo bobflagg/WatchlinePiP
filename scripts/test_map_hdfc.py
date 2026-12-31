@@ -33,7 +33,7 @@ class StubDB:
         return []
 
 
-ARGS = dict(min_units=6, recent_since="2024-12-01", cut=0.0, radius=400, min_cluster=3)
+ARGS = dict(min_units=6, recent_since="2024-12-01", erp_since="2024-12-09", cut=0.0, radius=400, min_cluster=3)
 
 
 class Pattern(unittest.TestCase):

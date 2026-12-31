@@ -35,9 +35,9 @@ checklist in `VERIFICATION.md` (building, violations, program basis, ownership, 
   start and read-only. Neo4j uses the same env vars as `map.py`
    (`NEO4J_URI/USER/PASSWORD`); Postgres comes from `JUSTFIX_DATABASE_URL` in `.env`
   (the only Postgres variable; `DATABASE_URL`/`POSTGRES_DSN` are no longer read). Fail soft with a clear "not available" message.
-- Program flags per BBL are in `data/programs/program_flags.json`; district boundaries in
-  `data/boundary/`; the AEP list and district names in `artifacts/`.
-- Our database is a snapshot (inspections through 2026-11-26). Small differences from live open data are
+- Program flags come from the database via `SQL_LOTS` in `map.py` (saved per BBL in the fixture); district
+  boundaries in `data/boundary/`; district names in `artifacts/`.
+- Our database is a snapshot (inspections through 2026-12-29). Small differences from live open data are
   normal; label them as such rather than flagging errors. Large ones need an explanation.
 - Reuse logic from `map.py` (program test, rate, distance) instead of reimplementing it. If something
   needs to be importable, make a minimal refactor and say so.
@@ -47,13 +47,13 @@ checklist in `VERIFICATION.md` (building, violations, program basis, ownership, 
   District rate = total open Class C / total units over all 6+ unit buildings in the district (per district).
 - Spatial rule: each core building within 400 m of the **anchor**; not a pairwise rule.
 - Program test (any one): pre-1974 and >50% rent stabilized (2024 tax-bill counts); DOF exemption
-  (Article XI, 420-c, Mitchell-Lama, NYCHA, UDAAP, HDFC); open 7A; AEP; ERP since 2024-12-09
+  (Article XI, 420-c, Mitchell-Lama, NYCHA, UDAAP, HDFC); open 7A; currently active AEP; ERP since 2024-12-09
   (flag buildings that qualify *only* via ERP as weakest); HPD-financed.
 - Ownership is the most important check. Order of evidence strength: one Landlord node covers all;
   same name and address; probabilistic Splink match only; shared business address only. The last two
   need a human decision. The UI should make "could not confirm" an explicit, easy answer.
 - Portfolio ids are reassigned when the graph is rebuilt. Match clusters by their BBL sets, never by id alone.
-- Known gaps to display, not hide: 32 of 250 AEP addresses unmatched; ERP is broad; fixture mode has no 7A;
+- Known gaps to display, not hide: ERP is broad; fixture mode has no 7A;
   rent stabilization is not DHCR-based.
 
 ## Commands
@@ -61,7 +61,7 @@ checklist in `VERIFICATION.md` (building, violations, program basis, ownership, 
 uv sync                                   # Python 3.13
 uv run python scripts/map.py --districts 86 --out output/ad86.html
 uv run python scripts/diff_snapshots.py OLD.json NEW.json --district 86 --verified data/verified_clusters.json
-uv run python scripts/verify_cluster.py SNAPSHOT --district 86 --pid 2061-1 --reviewer "Name" --notes "..."
+uv run python scripts/verify_cluster.py SNAPSHOT --district 86 --pid 2062-1 --reviewer "Name" --notes "..."
 python3 -m unittest discover -s scripts -p 'test_*.py'
 ```
 

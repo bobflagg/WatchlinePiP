@@ -95,7 +95,7 @@ class Gaps(unittest.TestCase):
         p = data.list_payload(snap, 86, None, "x", fx)
         self.assertEqual(p["gaps_general"], data.GAPS)
         self.assertTrue(all(isinstance(c["gaps"], dict) for c in p["clusters"]))
-        self.assertTrue(any("32 of 250 AEP" in g for g in p["gaps_general"]))
+        self.assertFalse(any("AEP" in g for g in p["gaps_general"]))
         none = data.list_payload(snap, 86, None, "x", None)
         self.assertTrue(all(c["gaps"] is None for c in none["clusters"]))
 
@@ -129,8 +129,8 @@ class Data(unittest.TestCase):
             with self.assertRaises(ValueError):
                 data.load_snapshot(p)
 
-    def test_real_snapshot_has_22_clusters_in_ad86(self):
-        self.assertEqual(len(data.district_clusters(data.load_snapshot(), 86)), 22)
+    def test_real_snapshot_has_20_clusters_in_ad86(self):
+        self.assertEqual(len(data.district_clusters(data.load_snapshot(), 86)), 20)
 
 
 class Server(unittest.TestCase):
@@ -207,10 +207,10 @@ class Detail(unittest.TestCase):
     def test_weakest_building_arithmetic_is_exact(self):
         d = self.detail("2963-1")
         sc = d["score_check"]
-        self.assertEqual((sc["open_c"], sc["units"], sc["rate"]["num"], sc["rate"]["den"]), (130, 55, 26, 11))
+        self.assertEqual((sc["open_c"], sc["units"], sc["rate"]["num"], sc["rate"]["den"]), (127, 55, 127, 55))
         self.assertTrue(sc["matches"])
         self.assertTrue(sc["above_district_rate"])
-        self.assertEqual(d["district_rate"]["num"], 20293)
+        self.assertEqual(d["district_rate"]["num"], 5147)
 
     def test_every_snapshot_score_matches_its_weakest_core_building(self):
         for c in data.district_clusters(self.snap, 86):
@@ -224,9 +224,9 @@ class Detail(unittest.TestCase):
                     self.assertTrue(b["in_district"], (c["pid"], b["bbl"]))
 
     def test_roles_and_pooled_comparison(self):
-        d = self.detail("2061-1")
+        d = self.detail("2062-1")
         self.assertEqual([b["role"] for b in d["buildings"]], ["anchor", "core", "core", "extra"])
-        self.assertEqual((d["cluster"]["open_c"], d["cluster"]["units"]), (143, 139))
+        self.assertEqual((d["cluster"]["open_c"], d["cluster"]["units"]), (137, 139))
         self.assertTrue(d["rank_order_ok"])
 
     def test_unknown_cluster(self):
@@ -298,10 +298,10 @@ class DetailServer(unittest.TestCase):
         threading.Thread(target=srv.serve_forever, daemon=True).start()
         try:
             base = f"http://127.0.0.1:{srv.server_address[1]}"
-            with urllib.request.urlopen(base + "/api/cluster?pid=17790-1%20(a)") as r:
+            with urllib.request.urlopen(base + "/api/cluster?pid=40074-1%20(a)") as r:
                 d = json.loads(r.read())
             self.assertEqual(d["rank"], 1)
-            self.assertEqual(len(d["buildings"]), 9)
+            self.assertEqual(len(d["buildings"]), 12)
             with self.assertRaises(urllib.error.HTTPError) as cm:
                 urllib.request.urlopen(base + "/api/cluster?pid=zzz")
             self.assertEqual(cm.exception.code, 404)

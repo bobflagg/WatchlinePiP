@@ -28,7 +28,7 @@ Program test (any of):
 - built before 1974 with more than half of units rent stabilized (2024)
 - DOF exemption: Article XI, 420-c, Mitchell-Lama, NYCHA, UDAAP, HDFC
 - open HPD 7A case
-- on the HPD Alternative Enforcement Program (AEP) list
+- currently active in the HPD Alternative Enforcement Program (AEP), any round
 - HPD Emergency Repair Program (ERP) work order since 2024-12-09
 - HPD-financed affordable housing
 
@@ -40,14 +40,10 @@ uv sync
 cp .env.example .env   # then fill in Neo4j (JustFix knowledge graph) and Postgres (Watchline) credentials
 ```
 
-## Build the program flags
-`data/programs/` holds HPD downloads aggregated by BBL (NYC Open Data: OMO charges `mdbu-nrqn`,
-HWO charges `sbnd-xujn`, Affordable Housing Production by Building `hg8x-zxpr`). The AEP list is in
-`artifacts/` (addresses only; matched to PLUTO). Rebuild the combined flags with:
-
-```bash
-uv run python scripts/build_programs.py [--erp-since 2024-12-09]
-```
+## Program data
+All program tests read the Postgres database at build time: `rentstab_v2`, `dof_exemptions`, `hpd_litigations`,
+`hpd_aep`, `hpd_omo_charges`, `hpd_hwo_charges` (ERP, `--erp-since`, default 2024-12-09) and
+`hpd_affordable_building`. There is no separate download or build step.
 
 ## Build the map
 ```bash
@@ -79,7 +75,7 @@ changed. Record a hand-checked cluster (it copies the buildings, rank and score 
 
 ```bash
 uv run python scripts/verify_cluster.py data/snapshots/ad86.json --district 86 \
-    --pid 2061-1 --reviewer "Name" --notes "what was checked"
+    --pid 2062-1 --reviewer "Name" --notes "what was checked"
 ```
 Entries are stored in `data/verified_clusters.json`. Snapshots:
 - `data/snapshots/baseline.json`: all 65 districts, ranked by weakest building (building cut top 50%).
@@ -191,17 +187,15 @@ the rest; weakest ownership link first within each, from the saved Landlord node
 rank if they are missing). Each cluster shows a status: unreviewed, verified, or needs re-check (a saved record
 whose buildings no longer match the cluster; clusters are matched by their buildings, never by portfolio id).
 A panel shows what `scripts/diff_snapshots.py --verified` reports for the loaded snapshot, and the Data gaps
-column and notes mark where known gaps apply (ERP-only basis, tax-bill rent stabilization; the AEP and 7A gaps
-are general notes).
+column and notes mark where known gaps apply (ERP-only basis, tax-bill rent stabilization; the 7A gap
+is a general note).
 
 ## Layout
 - `scripts/map.py` – queries, clustering, HTML page
 - `scripts/diff_snapshots.py` – compare two cluster snapshots; `scripts/verify_cluster.py` – record verified clusters
 - `verify_app/` – local verification web app; `scripts/run_verify_app.sh` – launcher
-- `scripts/build_programs.py` – builds `data/programs/program_flags.json`
 - `data/boundary/` – Assembly district boundaries; `data/fixtures/` – saved AD86 query results
-- `artifacts/` – AEP list and district names
+- `artifacts/` – district names (and the old AEP list, no longer read)
 
 ## Known gaps
-- 32 of 250 AEP addresses did not match a PLUTO address.
 - ERP is broad (any work order in the window). Fixture mode lacks 7A data.
